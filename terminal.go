@@ -1487,19 +1487,63 @@ func DrawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired
 }
 
 /*
-drawLayerToScreen is a method which allows you to render a text layer to the visible terminal screen without acquiring
-displayUpdate itself. In addition, the following should be noted:
+getCharacterToDraw is a method which allows you to obtain the rune that should be sent to the terminal for one cell of
+a fully composited frame. Every narrow rune is returned unchanged, as is a double width rune whose right hand
+neighbour is still its own placeholder. A double width rune whose placeholder has been lost is returned as a space
+instead, so it can never be drawn across a neighbouring cell that now belongs to something else. In addition, the
+following should be noted:
 
-- Callers must already hold commonResource.displayUpdate and must have already confirmed commonResource.isTerminated
-  is false, since this method assumes both and performs neither check itself. It exists only so that UpdateDisplay,
-  which already holds the lock for the duration of a full render pass, and the exported DrawLayerToScreen, which
-  acquires it fresh for direct callers, can share one implementation without one of them deadlocking on a re-entrant
-  Lock call.
+  - The placeholder is lost when the rune sits in the row's last column, so there is no cell to its right, or when
+    the cell to its right no longer holds a space whose background colour matches the rune's, as happens when a
+    higher layer such as a dialog covers only that second cell during compositing.
 
-- If debug is enabled, this method does nothing since the terminal is virtual.
+  - The check is needed because tcell always paints a double width rune across two columns and then skips the
+    second one, so a dialog border composited into that second cell would otherwise never reach the screen and the
+    glyph would appear on top of the dialog.
+
+  - The row is only read, never modified, so the stored layers keep their wide runes and the row draws correctly
+    again once whatever covered the placeholder is removed.
 
 Example:
-    drawLayerToScreen(layerEntry, false)
+
+	character := getCharacterToDraw(layerEntry.CharacterMemory[row], column)
+*/
+func getCharacterToDraw(characterRow []types.CharacterEntryType, xLocation int) rune {
+	character := characterRow[xLocation].Character
+	if stringformat.GetWidthOfRuneWhenPrinted(character) != 2 {
+		return character
+	}
+	placeholderXLocation := xLocation + 1
+	if placeholderXLocation >= len(characterRow) {
+		return ' '
+	}
+	placeholderEntry := characterRow[placeholderXLocation]
+	if placeholderEntry.Character != ' ' ||
+		placeholderEntry.AttributeEntry.BackgroundColor != characterRow[xLocation].AttributeEntry.BackgroundColor {
+		return ' '
+	}
+	return character
+}
+
+/*
+drawLayerToScreen is a method which allows you to render a text layer to the visible terminal screen without acquiring
+displayUpdate itself. Each cell is sent to tcell with the colours and styles stored for it, and the layer passed in is
+never modified. In addition, the following should be noted:
+
+  - Callers must already hold commonResource.displayUpdate and must have already confirmed
+    commonResource.isTerminated is false, since this method assumes both and performs neither check itself. It exists
+    only so that UpdateDisplay, which already holds the lock for the duration of a full render pass, and the exported
+    DrawLayerToScreen, which acquires it fresh for direct callers, can share one implementation without one of them
+    deadlocking on a re-entrant Lock call.
+
+  - A double width rune whose placeholder cell was covered by something else is drawn as a space with the rune's own
+    attributes, as decided by getCharacterToDraw, so it cannot paint over the content that covered it.
+
+  - If debug is enabled, this method does nothing since the terminal is virtual.
+
+Example:
+
+	drawLayerToScreen(layerEntry, false)
 */
 func drawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired bool) {
 	if !commonResource.isDebugEnabled {
@@ -1509,18 +1553,18 @@ func drawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired
 		// tcell dirty-tracks per column, so the placeholder must still reach SetContent or the column it
 		// occupies can be left showing stale content. Do not skip placeholder cells here.
 		for currentRow := 0; currentRow < height; currentRow++ {
+			characterRow := layerEntry.CharacterMemory[currentRow][:width]
 			for currentCharacter := 0; currentCharacter < width; currentCharacter++ {
 				style := tcell.StyleDefault
-				attributeEntry := layerEntry.CharacterMemory[currentRow][currentCharacter].AttributeEntry
+				attributeEntry := characterRow[currentCharacter].AttributeEntry
 				style = style.Foreground(tcell.Color(attributeEntry.ForegroundColor))
 				style = style.Background(tcell.Color(attributeEntry.BackgroundColor))
 				style = style.Blink(attributeEntry.IsBlinking)
 				style = style.Bold(attributeEntry.IsBold)
 				style = style.Reverse(attributeEntry.IsReversed)
 				style = style.Underline(attributeEntry.IsUnderlined)
-				var character = layerEntry.CharacterMemory[currentRow][currentCharacter].Character
-				r2 := []rune("")
-				commonResource.screen.SetContent(currentCharacter, currentRow, character, r2, style)
+				character := getCharacterToDraw(characterRow, currentCharacter)
+				commonResource.screen.SetContent(currentCharacter, currentRow, character, nil, style)
 			}
 		}
 		if isForcedRefreshRequired {

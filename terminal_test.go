@@ -737,12 +737,11 @@ TestUpdateDisplayBlanksDeadZoneCells is a test which verifies that UpdateDisplay
 screen cell lying outside a logical canvas pinned smaller than the real terminal, instead of leaving it as an
 unmanaged cell that can be left showing stale content forever. In addition, the following should be noted:
 
-  - tcell treats the physical column immediately after a double width rune as spoken for by that rune, and skips
-    visiting it independently in its own render loop for as long as the wide rune remains in place. A cell there can
-    only be observed to reach the front buffer once the wide rune is later replaced by something narrower, which is
-    why this test draws its double width CJK rune at the pinned canvas's last column on a first frame and then
-    overwrites that same cell with a single width rune on a second frame, exactly reproducing the sequence that lets
-    the neighbouring physical column reach the screen again.
+  - The first frame writes a double width CJK rune to the pinned canvas's last column, where it has no placeholder
+    column. drawLayerToScreen sends such a rune to tcell as a blank, as decided by getCharacterToDraw, so tcell never
+    treats the dead zone column to its right as covered by the rune, and that dead zone cell must still be blanked.
+    The second frame replaces the rune with a single width rune, the sequence that once let stale content in that
+    column reach the screen while a wide rune was really drawn there, so the test keeps guarding that path.
 
   - The physical cell adjacent to the wide rune, a cell in the horizontal dead zone below the canvas, and the far
     corner shared by both dead zones are each poisoned directly through the simulation screen before the first frame,
@@ -818,4 +817,231 @@ func TestUpdateDisplayBlanksDeadZoneCells(test *testing.T) {
 	}
 	assert.Equalf(test, 'A', obtainedCanvasRune,
 		"Expected the pinned canvas's last column to keep showing its own legitimate content after the dead zone reconciliation!")
+}
+
+/*
+getSimulationScreenRune is a method which allows you to obtain the rune and background colour that a
+tcell.SimulationScreen holds in its front buffer at the given cell, as the terminal would actually display it. A cell
+holding no rune at all is reported as rune zero.
+
+Example:
+
+	obtainedRune, obtainedBackground := getSimulationScreenRune(simulationScreen, 3, 1)
+*/
+func getSimulationScreenRune(simulationScreen tcell.SimulationScreen, xLocation int,
+	yLocation int) (rune, tcell.Color) {
+	frontCells, frontWidth, _ := simulationScreen.GetContents()
+	simCell := frontCells[(yLocation*frontWidth)+xLocation]
+	obtainedRune := rune(0)
+	if len(simCell.Runes) > 0 {
+		obtainedRune = simCell.Runes[0]
+	}
+	_, obtainedBackground, _ := simCell.Style.Decompose()
+	return obtainedRune, obtainedBackground
+}
+
+/*
+addWideRuneTestDialog is a method which allows you to add a filled dialog layer above every other layer, with a
+vertical border rune down its left hand column and blank cells elsewhere, all drawn on the given background colour.
+It stands in for a modal dialog so tests can control exactly which screen cells it covers.
+
+Example:
+
+	dialogInstance := addWideRuneTestDialog(4, 0, 4, 3, GetRGBColor(0, 0, 255))
+*/
+func addWideRuneTestDialog(xLocation int, yLocation int, width int, height int,
+	backgroundColor constants.ColorType) *LayerInstanceType {
+	dialogInstance := AddLayer(xLocation, yLocation, width, height, 2, nil)
+	dialogEntry := layerRegistry.Get(dialogInstance.GetAlias())
+	dialogAttribute := types.NewAttributeEntry()
+	dialogAttribute.BackgroundColor = backgroundColor
+	for currentRow := 0; currentRow < height; currentRow++ {
+		for currentColumn := 0; currentColumn < width; currentColumn++ {
+			character := ' '
+			if currentColumn == 0 {
+				character = '│'
+			}
+			putRune(dialogEntry.CharacterMemory, currentColumn, currentRow, character, dialogAttribute, width, height)
+		}
+	}
+	return dialogInstance
+}
+
+/*
+TestGetCharacterToDraw is a test which verifies that getCharacterToDraw only replaces a double width rune with a
+space when that rune's placeholder cell has been lost, and leaves every other cell's rune as it is.
+
+Example:
+
+	Expected Inputs:
+	    Rows built from putRune with a black background:
+	    "A" + '便' at column 1 with its own placeholder at column 2, in a 4 column row.
+	    '便' at column 3 of a 4 column row, so it has no placeholder column.
+	    '便' at column 0 whose placeholder at column 1 was overwritten with '│'.
+	    '便' at column 0 whose placeholder at column 1 is still ' ' but now has a blue background.
+	Expected Outputs:
+	    'A' at column 0 and '便' at column 1 for the intact row, ' ' at the placeholder column 2.
+	    ' ' for each of the three wide runes that lost their placeholder.
+	    None of the rows passed in are modified.
+*/
+func TestGetCharacterToDraw(test *testing.T) {
+	newRow := func() []types.CharacterEntryType {
+		row := make([]types.CharacterEntryType, 4)
+		for currentColumn := range row {
+			row[currentColumn] = types.CharacterEntryType{Character: ' ', AttributeEntry: types.NewAttributeEntry()}
+		}
+		return row
+	}
+	attributeEntry := types.NewAttributeEntry()
+
+	intactRow := newRow()
+	putRune([][]types.CharacterEntryType{intactRow}, 0, 0, 'A', attributeEntry, 4, 1)
+	putRune([][]types.CharacterEntryType{intactRow}, 1, 0, '便', attributeEntry, 4, 1)
+	assert.Equal(test, 'A', getCharacterToDraw(intactRow, 0), "Expected a narrow rune to be drawn unchanged!")
+	assert.Equal(test, '便', getCharacterToDraw(intactRow, 1),
+		"Expected a wide rune with its own placeholder to be drawn unchanged!")
+	assert.Equal(test, ' ', getCharacterToDraw(intactRow, 2), "Expected the placeholder to be drawn as a space!")
+
+	lastColumnRow := newRow()
+	putRune([][]types.CharacterEntryType{lastColumnRow}, 3, 0, '便', attributeEntry, 4, 1)
+	assert.Equal(test, ' ', getCharacterToDraw(lastColumnRow, 3),
+		"Expected a wide rune in the row's last column to be drawn as a space!")
+	assert.Equal(test, '便', lastColumnRow[3].Character, "Expected the row passed in to be left unmodified!")
+
+	coveredRow := newRow()
+	putRune([][]types.CharacterEntryType{coveredRow}, 0, 0, '便', attributeEntry, 4, 1)
+	coveredRow[1].Character = '│'
+	assert.Equal(test, ' ', getCharacterToDraw(coveredRow, 0),
+		"Expected a wide rune whose placeholder holds another rune to be drawn as a space!")
+	assert.Equal(test, '便', coveredRow[0].Character, "Expected the row passed in to be left unmodified!")
+
+	recolouredRow := newRow()
+	putRune([][]types.CharacterEntryType{recolouredRow}, 0, 0, '便', attributeEntry, 4, 1)
+	recolouredRow[1].AttributeEntry.BackgroundColor = GetRGBColor(0, 0, 255)
+	assert.Equal(test, ' ', getCharacterToDraw(recolouredRow, 0),
+		"Expected a wide rune whose placeholder has a different background colour to be drawn as a space!")
+}
+
+/*
+TestUpdateDisplayDialogCoveringWideRunePlaceholder is a test which verifies that a dialog whose left edge covers only
+the second cell of a double width rune still shows its border, with the rune's first cell drawn as a blank, and that
+the rune reappears once the dialog is removed because the stored layer was never changed. In addition, the following
+should be noted:
+
+  - tcell paints a double width rune across two columns and skips the second, so before the fix the border cell was
+    never drawn and the glyph appeared on top of the dialog.
+
+Example:
+
+	Expected Inputs:
+	    A 10x3 canvas on a 10x3 simulation screen. '便' is written to the base layer at cell (3, 1), so its
+	    placeholder is cell (4, 1). A 4x3 dialog at screen location (4, 0) with a blue background and a '│' border
+	    down its left hand column is added above it, and UpdateDisplay runs. The dialog is then deleted and
+	    UpdateDisplay runs again.
+	Expected Outputs:
+	    With the dialog shown, screen cell (3, 1) reads ' ' on the base layer's black background and screen cell
+	    (4, 1) reads '│' on blue. The base layer still holds '便' at (3, 1). After the dialog is deleted, screen cell
+	    (3, 1) reads '便' again.
+*/
+func TestUpdateDisplayDialogCoveringWideRunePlaceholder(test *testing.T) {
+	simulationScreen, layerInstance := setupPinnedCanvasOnLargerSimulationScreen(test, 10, 3, 10, 3)
+	layerEntry := layerRegistry.Get(layerInstance.GetAlias())
+	baseAttribute := types.NewAttributeEntry()
+	putRune(layerEntry.CharacterMemory, 3, 1, '便', baseAttribute, layerEntry.Width, layerEntry.Height)
+
+	dialogBackground := GetRGBColor(0, 0, 255)
+	dialogInstance := addWideRuneTestDialog(4, 0, 4, 3, dialogBackground)
+	UpdateDisplay(true)
+
+	obtainedLeadRune, obtainedLeadBackground := getSimulationScreenRune(simulationScreen, 3, 1)
+	assert.Equal(test, ' ', obtainedLeadRune,
+		"Expected the wide rune's first cell to be drawn as a blank while the dialog covers its second cell!")
+	assert.Equal(test, tcell.Color(baseAttribute.BackgroundColor), obtainedLeadBackground,
+		"Expected the blank to keep the wide rune's own background colour!")
+	obtainedBorderRune, obtainedBorderBackground := getSimulationScreenRune(simulationScreen, 4, 1)
+	assert.Equal(test, '│', obtainedBorderRune, "Expected the dialog's border to be drawn over the placeholder cell!")
+	assert.Equal(test, tcell.Color(dialogBackground), obtainedBorderBackground,
+		"Expected the dialog's border to carry the dialog's background colour!")
+	assert.Equal(test, '便', layerEntry.CharacterMemory[1][3].Character,
+		"Expected the stored layer to keep its wide rune while the dialog covers it!")
+
+	dialogInstance.Delete()
+	UpdateDisplay(true)
+
+	obtainedRestoredRune, _ := getSimulationScreenRune(simulationScreen, 3, 1)
+	assert.Equal(test, '便', obtainedRestoredRune, "Expected the wide rune to be drawn again once the dialog closes!")
+}
+
+/*
+TestUpdateDisplayUncoveredWideRuneUnchanged is a test which verifies that a double width rune with nothing covering
+either of its cells is drawn exactly as before, with its placeholder cell left to the rune.
+
+Example:
+
+	Expected Inputs:
+	    A 10x3 canvas on a 10x3 simulation screen. '便' is written to the base layer at cell (3, 1) and
+	    UpdateDisplay runs with no other layer present.
+	Expected Outputs:
+	    Screen cell (3, 1) reads '便'.
+*/
+func TestUpdateDisplayUncoveredWideRuneUnchanged(test *testing.T) {
+	simulationScreen, layerInstance := setupPinnedCanvasOnLargerSimulationScreen(test, 10, 3, 10, 3)
+	layerEntry := layerRegistry.Get(layerInstance.GetAlias())
+	putRune(layerEntry.CharacterMemory, 3, 1, '便', types.NewAttributeEntry(), layerEntry.Width, layerEntry.Height)
+	UpdateDisplay(true)
+
+	obtainedRune, _ := getSimulationScreenRune(simulationScreen, 3, 1)
+	assert.Equal(test, '便', obtainedRune, "Expected an uncovered wide rune to be drawn unchanged!")
+}
+
+/*
+TestUpdateDisplayWideRuneInLayerLastColumn is a test which verifies that a double width rune written to a layer's last
+column, where putRune has no room for its placeholder, is drawn as a blank instead of spilling past the layer. Both a
+layer that spans the whole canvas and a narrower layer sitting over a differently coloured layer are checked.
+
+Example:
+
+	Expected Inputs:
+	    A 10x3 canvas on a 10x3 simulation screen. '便' is written to the full width base layer at cell (9, 0). A
+	    5x1 layer at screen location (0, 2), drawn on a blue background, gets '便' at its last column, cell (4, 0),
+	    which is screen cell (4, 2). The base layer beneath screen cell (5, 2) keeps its black background.
+	    UpdateDisplay then runs.
+	Expected Outputs:
+	    Screen cell (9, 0) reads ' '. Screen cell (4, 2) reads ' ' on blue. Screen cell (5, 2) reads ' ' on black.
+	    Both layers still hold '便' at the cells it was written to.
+*/
+func TestUpdateDisplayWideRuneInLayerLastColumn(test *testing.T) {
+	simulationScreen, layerInstance := setupPinnedCanvasOnLargerSimulationScreen(test, 10, 3, 10, 3)
+	layerEntry := layerRegistry.Get(layerInstance.GetAlias())
+	baseAttribute := types.NewAttributeEntry()
+	putRune(layerEntry.CharacterMemory, 9, 0, '便', baseAttribute, layerEntry.Width, layerEntry.Height)
+
+	narrowBackground := GetRGBColor(0, 0, 255)
+	narrowInstance := AddLayer(0, 2, 5, 1, 2, nil)
+	narrowEntry := layerRegistry.Get(narrowInstance.GetAlias())
+	narrowAttribute := types.NewAttributeEntry()
+	narrowAttribute.BackgroundColor = narrowBackground
+	for currentColumn := 0; currentColumn < narrowEntry.Width; currentColumn++ {
+		putRune(narrowEntry.CharacterMemory, currentColumn, 0, ' ', narrowAttribute, narrowEntry.Width,
+			narrowEntry.Height)
+	}
+	putRune(narrowEntry.CharacterMemory, 4, 0, '便', narrowAttribute, narrowEntry.Width, narrowEntry.Height)
+	UpdateDisplay(true)
+
+	obtainedEdgeRune, _ := getSimulationScreenRune(simulationScreen, 9, 0)
+	assert.Equal(test, ' ', obtainedEdgeRune,
+		"Expected a wide rune in the canvas's last column to be drawn as a blank!")
+	obtainedNarrowRune, obtainedNarrowBackground := getSimulationScreenRune(simulationScreen, 4, 2)
+	assert.Equal(test, ' ', obtainedNarrowRune,
+		"Expected a wide rune in a narrower layer's last column to be drawn as a blank!")
+	assert.Equal(test, tcell.Color(narrowBackground), obtainedNarrowBackground,
+		"Expected the blank to keep the wide rune's own background colour!")
+	obtainedBeyondRune, obtainedBeyondBackground := getSimulationScreenRune(simulationScreen, 5, 2)
+	assert.Equal(test, ' ', obtainedBeyondRune, "Expected the cell past the narrower layer to keep its own content!")
+	assert.Equal(test, tcell.Color(baseAttribute.BackgroundColor), obtainedBeyondBackground,
+		"Expected the cell past the narrower layer to keep the base layer's background colour!")
+	assert.Equal(test, '便', layerEntry.CharacterMemory[0][9].Character,
+		"Expected the base layer to keep its wide rune!")
+	assert.Equal(test, '便', narrowEntry.CharacterMemory[0][4].Character,
+		"Expected the narrower layer to keep its wide rune!")
 }
