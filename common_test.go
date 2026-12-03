@@ -469,6 +469,31 @@ func assertMarkupRowCells(test *testing.T, context string, getCell func(column i
 }
 
 /*
+assertCellColours is a method which allows you to fail a test unless a row of cells is drawn in the expected
+colours, read from the given starting column. Each rune of the pattern names the colour pair the cell in that column
+must carry, looked up in the given map, so a whole row of expectations can be written as one short string.
+
+Example:
+
+	colours := map[rune][2]constants.ColorType{'T': {textColor, backColor}, 'F': {fillColor, backColor}}
+	assertCellColours(test, "empty field", getCell, 2, "FFFFFF", colours)
+*/
+func assertCellColours(test *testing.T, context string, getCell func(column int) types.CharacterEntryType, startColumn int, pattern string, colours map[rune][2]constants.ColorType) {
+	test.Helper()
+	column := startColumn
+	for _, colourKey := range pattern {
+		expectedColours, isFound := colours[colourKey]
+		if !isFound {
+			test.Fatalf("%s: colour key %q has no entry in the colour map", context, colourKey)
+		}
+		attributeEntry := getCell(column).AttributeEntry
+		assert.Equalf(test, expectedColours[0], attributeEntry.ForegroundColor, "%s: wrong foreground colour at column %d (expected %q)", context, column, colourKey)
+		assert.Equalf(test, expectedColours[1], attributeEntry.BackgroundColor, "%s: wrong background colour at column %d (expected %q)", context, column, colourKey)
+		column++
+	}
+}
+
+/*
 assertCellsShowText is a method which allows you to fail a test unless a row of cells shows the expected text, read
 from the given starting column. Each expected rune is compared with the cell it should occupy, and the column then
 advances by the rune's printed width, so a wide rune's placeholder cell is stepped over rather than compared. It

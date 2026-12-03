@@ -437,3 +437,40 @@ func TestGetControlFillCharacter(test *testing.T) {
 		assert.Equal(test, testCase.expectedCharacter, getControlFillCharacter(testCase.fillCharacter), fmt.Sprintf("wrong fill character for %U", testCase.fillCharacter))
 	}
 }
+
+/*
+TestGetControlFillForegroundColor is a test which verifies that a control's fill foreground colour resolves to the
+style's fill colour only when its flag is set, that a zero fill colour is honoured when flagged, and that a default
+style leaves the flag false on both the text field and textbox styles.
+
+Example:
+
+	Expected Inputs:
+	    Foreground colour RGB(10, 20, 30) with fill colour RGB(200, 210, 220) flagged and unflagged, and fill colour
+	    ColorType 0 flagged and unflagged, plus NewTuiStyleEntry() with no arguments.
+	Expected Outputs:
+	    RGB(200, 210, 220), RGB(10, 20, 30), ColorType 0 and RGB(10, 20, 30) respectively, and
+	    IsFillForegroundColorSet false on both TextField and Textbox of the default style.
+*/
+func TestGetControlFillForegroundColor(test *testing.T) {
+	foregroundColour := GetRGBColor(10, 20, 30)
+	fillColour := GetRGBColor(200, 210, 220)
+	testCases := []struct {
+		name                     string
+		fillForegroundColour     constants.ColorType
+		isFillForegroundColorSet bool
+		expectedColour           constants.ColorType
+	}{
+		{"flagged fill colour", fillColour, true, fillColour},
+		{"unflagged fill colour", fillColour, false, foregroundColour},
+		{"flagged zero colour", constants.ColorType(0), true, constants.ColorType(0)},
+		{"unflagged zero colour", constants.ColorType(0), false, foregroundColour},
+	}
+
+	for _, testCase := range testCases {
+		assert.Equal(test, testCase.expectedColour, getControlFillForegroundColor(foregroundColour, testCase.fillForegroundColour, testCase.isFillForegroundColorSet), testCase.name)
+	}
+	defaultStyle := types.NewTuiStyleEntry()
+	assert.False(test, defaultStyle.TextField.IsFillForegroundColorSet, "the default text field style must not set a fill colour")
+	assert.False(test, defaultStyle.Textbox.IsFillForegroundColorSet, "the default textbox style must not set a fill colour")
+}

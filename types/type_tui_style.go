@@ -119,11 +119,19 @@ type ProgressBarStyle struct {
 }
 
 /*
-TextFieldStyle is a structure which contains styles for text fields.
+TextFieldStyle is a structure which contains styles for text fields. FillCharacter is drawn in the cells the text
+does not cover, and FillForegroundColor is the colour it is drawn in when IsFillForegroundColorSet is true. In
+addition, the following should be noted:
+
+  - IsFillForegroundColorSet is an explicit flag because a zero ColorType is a valid colour, so a style that never
+    sets it draws its fill characters in ForegroundColor exactly as before.
 
 Example:
 
 	var textFieldStyle TextFieldStyle
+	textFieldStyle.FillCharacter = '_'
+	textFieldStyle.FillForegroundColor = GetRGBColor(128, 128, 128)
+	textFieldStyle.IsFillForegroundColorSet = true
 */
 type TextFieldStyle struct {
 	ForegroundColor          constants.ColorType
@@ -133,14 +141,24 @@ type TextFieldStyle struct {
 	CursorForegroundColor    constants.ColorType
 	CursorBackgroundColor    constants.ColorType
 	FillCharacter            rune
+	FillForegroundColor      constants.ColorType
+	IsFillForegroundColorSet bool
 }
 
 /*
-TextboxStyle is a structure which contains styles for textboxes.
+TextboxStyle is a structure which contains styles for textboxes. FillCharacter is drawn in the cells the text
+does not cover, and FillForegroundColor is the colour it is drawn in when IsFillForegroundColorSet is true. In
+addition, the following should be noted:
+
+  - IsFillForegroundColorSet is an explicit flag because a zero ColorType is a valid colour, so a style that never
+    sets it draws its fill characters in ForegroundColor exactly as before.
 
 Example:
 
 	var textboxStyle TextboxStyle
+	textboxStyle.FillCharacter = '_'
+	textboxStyle.FillForegroundColor = GetRGBColor(128, 128, 128)
+	textboxStyle.IsFillForegroundColorSet = true
 */
 type TextboxStyle struct {
 	ForegroundColor          constants.ColorType
@@ -150,6 +168,8 @@ type TextboxStyle struct {
 	CursorForegroundColor    constants.ColorType
 	CursorBackgroundColor    constants.ColorType
 	FillCharacter            rune
+	FillForegroundColor      constants.ColorType
+	IsFillForegroundColorSet bool
 }
 
 /*

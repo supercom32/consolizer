@@ -603,6 +603,22 @@ func getControlFillCharacter(fillCharacter rune) rune {
 }
 
 /*
+getControlFillForegroundColor is a method which allows you to resolve the foreground colour a control's fill characters
+are drawn in. The style's fill foreground colour is returned when its flag says it was set, and the control's normal
+foreground colour is returned otherwise, so a style that never sets a fill colour draws its fill exactly as its text.
+
+Example:
+
+	color := getControlFillForegroundColor(s.ForegroundColor, s.FillForegroundColor, s.IsFillForegroundColorSet)
+*/
+func getControlFillForegroundColor(foregroundColor constants.ColorType, fillForegroundColor constants.ColorType, isFillForegroundColorSet bool) constants.ColorType {
+	if isFillForegroundColorSet {
+		return fillForegroundColor
+	}
+	return foregroundColor
+}
+
+/*
 fillArea is a method which fills an area of a given text layer with characters of your choice. If you wish
 to fill the area with repeating text, simply provide the string you wish to repeat. In addition, the following should be
 noted:

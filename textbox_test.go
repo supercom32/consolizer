@@ -1420,3 +1420,102 @@ func TestTextboxFillCharacter(test *testing.T) {
 		})
 	}
 }
+
+/*
+TestTextboxFillForegroundColor is a test which verifies that a textbox draws its fill characters, including each
+line's trailing sentinel blank, in the style's fill foreground colour once IsFillForegroundColorSet is true, while
+typed text, the cursor cell and highlighted cells keep their own colours, and that a style which leaves the flag false
+draws its fill exactly as before, in the normal foreground colour.
+
+Example:
+
+	Expected Inputs:
+	    A textbox at (2, 2), six columns by three rows, fill character '_', normal colours T, cursor colours C,
+	    highlight colours H and fill foreground colour F over the normal background, drawn once for each case:
+	    empty text, "a_b\nc" unfocused, "a_b\nc" focused with the cursor at (3, 0), "a_b\nc" focused with
+	    SetSelection(0, 0, 1, 0), "a_b\nc" with the flag left false (the unchanged default style), "a_b\nc"
+	    with a fill colour set but the flag false, and "a_b\nc" with the flag true and a fill colour of ColorType 0.
+	Expected Outputs:
+	    Rows 2 to 4 from column 2 show, with their colour patterns:
+	    empty: "______" FFFFFF on every row.
+	    unfocused: "a_b___" TTTFFF, "c_____" TFFFFF, "______" FFFFFF.
+	    cursor: "a_b __" TTTCFF, "c_____" TFFFFF, "______" FFFFFF.
+	    selection: "a_b___" HHTFFF, "c_____" TFFFFF, "______" FFFFFF.
+	    default and colour without the flag: the unfocused text with every cell T.
+	    zero colour: the unfocused text with TTTZZZ, TZZZZZ, ZZZZZZ, where Z is ColorType 0 over the normal
+	    background.
+*/
+func TestTextboxFillForegroundColor(test *testing.T) {
+	textColour := GetRGBColor(10, 20, 30)
+	backgroundColour := GetRGBColor(40, 50, 60)
+	cursorForegroundColour := GetRGBColor(70, 80, 90)
+	cursorBackgroundColour := GetRGBColor(100, 110, 120)
+	highlightForegroundColour := GetRGBColor(130, 140, 150)
+	highlightBackgroundColour := GetRGBColor(160, 170, 180)
+	fillColour := GetRGBColor(200, 210, 220)
+	colours := map[rune][2]constants.ColorType{
+		'T': {textColour, backgroundColour},
+		'C': {cursorForegroundColour, cursorBackgroundColour},
+		'H': {highlightForegroundColour, highlightBackgroundColour},
+		'F': {fillColour, backgroundColour},
+		'Z': {constants.ColorType(0), backgroundColour},
+	}
+	unfocusedRows := []string{"a_b___", "c_____", "______"}
+	testCases := []struct {
+		name                     string
+		text                     string
+		fillForegroundColour     constants.ColorType
+		isFillForegroundColorSet bool
+		isCursorShown            bool
+		isSelected               bool
+		expectedRows             []string
+		expectedColours          []string
+	}{
+		{"empty textbox", "", fillColour, true, false, false, []string{"______", "______", "______"}, []string{"FFFFFF", "FFFFFF", "FFFFFF"}},
+		{"typed underscore stays text coloured", "a_b\nc", fillColour, true, false, false, unfocusedRows, []string{"TTTFFF", "TFFFFF", "FFFFFF"}},
+		{"cursor on the sentinel", "a_b\nc", fillColour, true, true, false, []string{"a_b __", "c_____", "______"}, []string{"TTTCFF", "TFFFFF", "FFFFFF"}},
+		{"selection", "a_b\nc", fillColour, true, false, true, unfocusedRows, []string{"HHTFFF", "TFFFFF", "FFFFFF"}},
+		{"unchanged default style", "a_b\nc", 0, false, false, false, unfocusedRows, []string{"TTTTTT", "TTTTTT", "TTTTTT"}},
+		{"colour without the flag", "a_b\nc", fillColour, false, false, false, unfocusedRows, []string{"TTTTTT", "TTTTTT", "TTTTTT"}},
+		{"zero colour with the flag", "a_b\nc", constants.ColorType(0), true, false, false, unfocusedRows, []string{"TTTZZZ", "TZZZZZ", "ZZZZZZ"}},
+	}
+
+	for _, testCase := range testCases {
+		test.Run(testCase.name, func(test *testing.T) {
+			resetInputState()
+			test.Cleanup(resetInputState)
+			layer1, _, _, styleEntry := CommonTestSetup(test)
+			styleEntry.Textbox.ForegroundColor = textColour
+			styleEntry.Textbox.BackgroundColor = backgroundColour
+			styleEntry.Textbox.CursorForegroundColor = cursorForegroundColour
+			styleEntry.Textbox.CursorBackgroundColor = cursorBackgroundColour
+			styleEntry.Textbox.HighlightForegroundColor = highlightForegroundColour
+			styleEntry.Textbox.HighlightBackgroundColor = highlightBackgroundColour
+			styleEntry.Textbox.FillCharacter = '_'
+			if testCase.isFillForegroundColorSet || testCase.fillForegroundColour != 0 {
+				styleEntry.Textbox.FillForegroundColor = testCase.fillForegroundColour
+				styleEntry.Textbox.IsFillForegroundColorSet = testCase.isFillForegroundColorSet
+			}
+			textboxInstance := layer1.AddTextbox(styleEntry, 2, 2, 6, 3, false)
+			textboxInstance.SetText(testCase.text)
+			if testCase.isCursorShown || testCase.isSelected {
+				setFocusedControl(layer1.layerAlias, textboxInstance.controlAlias, constants.CellTypeTextbox)
+			}
+			if testCase.isCursorShown {
+				textboxInstance.SetCursorPosition(3, 0)
+			}
+			if testCase.isSelected {
+				textboxInstance.SetSelection(0, 0, 1, 0)
+			}
+			UpdateDisplay(false)
+
+			for rowIndex, expectedRow := range testCase.expectedRows {
+				row := 2 + rowIndex
+				context := fmt.Sprintf("%s row %d", testCase.name, row)
+				getCell := func(column int) types.CharacterEntryType { return getCellInformationUnderMouseCursor(column, row) }
+				assertCellsShowText(test, context, getCell, 2, expectedRow)
+				assertCellColours(test, context, getCell, 2, testCase.expectedColours[rowIndex], colours)
+			}
+		})
+	}
+}

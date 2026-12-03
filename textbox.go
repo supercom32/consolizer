@@ -1210,7 +1210,9 @@ func (shared *textboxType) draw(layerEntry *types.LayerEntryType, textboxAlias s
 	}
 	attributeEntry.CellType = constants.CellTypeTextbox
 	fillCharacter := getControlFillCharacter(textboxEntry.StyleEntry.Textbox.FillCharacter)
-	fillArea(layerEntry, attributeEntry, string(fillCharacter), textboxEntry.XLocation, textboxEntry.YLocation, textboxEntry.Width, textboxEntry.Height, textboxEntry.ViewportYLocation)
+	fillAttributeEntry := attributeEntry
+	fillAttributeEntry.ForegroundColor = getControlFillForegroundColor(textboxEntry.StyleEntry.Textbox.ForegroundColor, textboxEntry.StyleEntry.Textbox.FillForegroundColor, textboxEntry.StyleEntry.Textbox.IsFillForegroundColorSet)
+	fillArea(layerEntry, fillAttributeEntry, string(fillCharacter), textboxEntry.XLocation, textboxEntry.YLocation, textboxEntry.Width, textboxEntry.Height, textboxEntry.ViewportYLocation)
 	attributeEntry.CellControlAlias = textboxAlias
 
 	// The textbox draws in DISPLAY coordinates: ViewportYLocation is an index into the wrapped rows and
@@ -1410,8 +1412,10 @@ TextData line and rune index. In addition, the following should be noted:
   - The cursor and highlight are painted by comparing these logical cell coordinates against the textbox's
     logical cursor and highlight bounds.
 
-  - The line's trailing sentinel blank is drawn as the style's fill character, except where the cursor or a
-    highlight is drawn on it, so the fill runs on directly from the last character of the line.
+  - The line's trailing sentinel blank is drawn as the style's fill character in the style's fill foreground
+    colour, except where the cursor or a highlight is drawn on it, so the fill runs on directly from the last
+    character of the line. The fill foreground colour is FillForegroundColor when IsFillForegroundColorSet is true
+    and the normal foreground colour otherwise; typed text never uses it.
 
 Example:
 
@@ -1426,6 +1430,7 @@ func (shared *textboxType) printControlText(layerEntry *types.LayerEntryType, te
 		sentinelRuneIndex = len(textboxEntry.TextData[logicalLineIndex]) - 1
 	}
 	fillCharacter := getControlFillCharacter(styleEntry.Textbox.FillCharacter)
+	fillForegroundColor := getControlFillForegroundColor(styleEntry.Textbox.ForegroundColor, styleEntry.Textbox.FillForegroundColor, styleEntry.Textbox.IsFillForegroundColorSet)
 	for _, currentCharacter := range arrayOfRunes {
 		attributeEntry.CellControlId = currentControlId
 		attributeEntry.CellControlLocation = logicalLineIndex
@@ -1497,10 +1502,12 @@ func (shared *textboxType) printControlText(layerEntry *types.LayerEntryType, te
 		// putRune writes the wide-rune placeholder itself, with the same attributes (and therefore the same
 		// CellControlId) as the lead cell, so a click on either half of a wide rune resolves to this id.
 		characterToDraw := currentCharacter
+		cellAttributeEntry := attributeEntry
 		if isPlainCell && currentControlId == sentinelRuneIndex && currentCharacter == ' ' {
 			characterToDraw = fillCharacter
+			cellAttributeEntry.ForegroundColor = fillForegroundColor
 		}
-		putRune(layerEntry.CharacterMemory, xLocation+currentXOffset, yLocation, characterToDraw, attributeEntry, layerEntry.Width, layerEntry.Height)
+		putRune(layerEntry.CharacterMemory, xLocation+currentXOffset, yLocation, characterToDraw, cellAttributeEntry, layerEntry.Width, layerEntry.Height)
 		if stringformat.IsRuneCharacterWide(currentCharacter) {
 			currentXOffset += 2
 		} else {
