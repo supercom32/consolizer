@@ -5,6 +5,7 @@ import (
 	"github.com/atotto/clipboard"
 	"github.com/gdamore/tcell/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/supercom32/consolizer/backend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
 	"github.com/supercom32/consolizer/types"
@@ -943,10 +944,10 @@ func TestTextFieldStaleIndexesAreClamped(test *testing.T) {
 		}, "abcdef"},
 		{"highlight ending before the start", func(textField TextFieldInstanceType, layerAlias string) {
 			textField.SetCursorPosition(0)
-			setModifierKeys(tcell.ModShift)
+			setModifierKeys(backend.ModShift)
 			TextField.updateKeyboardEventManually(layerAlias, "field", []rune("shift+right"))
 			TextField.updateKeyboardEventManually(layerAlias, "field", []rune("shift+left"))
-			setModifierKeys(tcell.ModNone)
+			setModifierKeys(backend.ModNone)
 			TextField.updateKeyboardEventManually(layerAlias, "field", []rune("delete"))
 		}, "bcdef"},
 	}

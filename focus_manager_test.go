@@ -2,6 +2,7 @@ package consolizer
 
 import (
 	"github.com/gdamore/tcell/v2"
+	"github.com/supercom32/consolizer/backend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/types"
 	"testing"
@@ -995,7 +996,7 @@ func TestFocusStateConcurrentAccessIsConsistent(test *testing.T) {
 				setEventStateId(constants.EventStateDragAndDrop)
 				setEventStateId(constants.EventStateNone)
 				setPreviouslyHighlightedControl(layerAlias, "a", constants.CellTypeButton)
-				setModifierKeys(tcell.ModShift)
+				setModifierKeys(backend.ModShift)
 			}
 		}
 	}()

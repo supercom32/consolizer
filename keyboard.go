@@ -1,7 +1,7 @@
 package consolizer
 
 import (
-	"github.com/gdamore/tcell/v2"
+	"github.com/supercom32/consolizer/backend"
 	"sync"
 	"time"
 )
@@ -153,11 +153,11 @@ would have been on arrival.
 
 Example:
 
-	keyEvent := keyEventType{keystroke: []rune("down"), modifiers: tcell.ModNone}
+	keyEvent := keyEventType{keystroke: []rune("down"), modifiers: backend.ModNone}
 */
 type keyEventType struct {
 	keystroke []rune
-	modifiers tcell.ModMask
+	modifiers backend.ModifierMask
 }
 
 /*

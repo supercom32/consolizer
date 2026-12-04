@@ -2,6 +2,7 @@ package consolizer
 
 import (
 	"github.com/gdamore/tcell/v2"
+	"github.com/supercom32/consolizer/backend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/types"
 	"strings"
@@ -45,7 +46,7 @@ type eventStateType struct {
 	// un-highlighted later. Currently, only used by selectors and tooltips
 	previouslyHighlightedControl controlIdentifierType
 	// Track modifier key states
-	modifierKeys tcell.ModMask
+	modifierKeys backend.ModifierMask
 }
 
 var eventStateMemory eventStateType
@@ -312,7 +313,7 @@ Example:
 	keyEvent := newKeyEvent(tcell.NewEventKey(tcell.KeyDown, 0, tcell.ModNone))
 */
 func newKeyEvent(event *tcell.EventKey) keyEventType {
-	keyEvent := keyEventType{modifiers: event.Modifiers()}
+	keyEvent := keyEventType{modifiers: backend.ModifierMask(event.Modifiers())}
 	if strings.Contains(event.Name(), "Rune") {
 		keyEvent.keystroke = []rune{event.Rune()}
 	} else {
@@ -580,9 +581,9 @@ IsModifierKeyPressed and its helpers can report them.
 
 Example:
 
-	setModifierKeys(tcell.ModShift)
+	setModifierKeys(backend.ModShift)
 */
-func setModifierKeys(modifierKeys tcell.ModMask) {
+func setModifierKeys(modifierKeys backend.ModifierMask) {
 	eventStateMemory.mutex.Lock()
 	defer eventStateMemory.mutex.Unlock()
 	eventStateMemory.modifierKeys = modifierKeys
@@ -739,13 +740,15 @@ func getCellInformationUnderMouseCursor(mouseXLocation int, mouseYLocation int) 
 }
 
 /*
-IsModifierKeyPressed is a method which checks if a specific modifier key is currently pressed.
+IsModifierPressed is a method which allows you to check whether any of the given modifier keys was held during the
+most recent key event. Pass one modifier, such as backend.ModShift, or several combined with "|", in which case the
+result is true if any of them was held.
 
 Example:
 
-	IsModifierKeyPressed(tcell.ModShift)
+	isShiftOrCtrlPressed := IsModifierPressed(backend.ModShift | backend.ModCtrl)
 */
-func IsModifierKeyPressed(modifier tcell.ModMask) bool {
+func IsModifierPressed(modifier backend.ModifierMask) bool {
 	eventStateMemory.mutex.Lock()
 	defer eventStateMemory.mutex.Unlock()
 	return (eventStateMemory.modifierKeys & modifier) != 0
@@ -759,7 +762,7 @@ Example:
 	IsShiftPressed()
 */
 func IsShiftPressed() bool {
-	return IsModifierKeyPressed(tcell.ModShift)
+	return IsModifierPressed(backend.ModShift)
 }
 
 /*
@@ -770,7 +773,7 @@ Example:
 	IsCtrlPressed()
 */
 func IsCtrlPressed() bool {
-	return IsModifierKeyPressed(tcell.ModCtrl)
+	return IsModifierPressed(backend.ModCtrl)
 }
 
 /*
@@ -781,5 +784,5 @@ Example:
 	IsAltPressed()
 */
 func IsAltPressed() bool {
-	return IsModifierKeyPressed(tcell.ModAlt)
+	return IsModifierPressed(backend.ModAlt)
 }

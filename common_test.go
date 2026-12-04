@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/gdamore/tcell/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/supercom32/consolizer/backend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
 	"github.com/supercom32/consolizer/types"
@@ -174,7 +175,7 @@ func resetInputState() {
 	focusManager.mutex.Unlock()
 	setFocusedControl("", "", constants.NullControlType)
 	setPreviouslyHighlightedControl("", "", constants.NullControlType)
-	setModifierKeys(tcell.ModNone)
+	setModifierKeys(backend.ModNone)
 	orderedKeyboard.reset()
 	readKeyboardBuffer()
 	buttonHistory.clear()
