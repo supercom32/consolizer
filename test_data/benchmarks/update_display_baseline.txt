@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: github.com/supercom32/consolizer
+cpu: Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz
+BenchmarkUpdateDisplay/80x25-10         	     226	   5772126 ns/op	 1192451 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     206	   5526592 ns/op	 1192473 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     226	   7071579 ns/op	 1192455 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     254	   5292591 ns/op	 1192421 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     218	   5779089 ns/op	 1192420 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     224	   5669148 ns/op	 1192425 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     200	   5427743 ns/op	 1192428 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     157	   6731635 ns/op	 1192406 B/op	    2419 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     208	   5504998 ns/op	 1192423 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/80x25-10         	     186	   5534021 ns/op	 1192431 B/op	    2420 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  12576500 ns/op	 3237313 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  14090493 ns/op	 3237321 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	      97	  13944186 ns/op	 3237320 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  13426915 ns/op	 3237306 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  14154424 ns/op	 3237362 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  13180460 ns/op	 3237316 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  12941373 ns/op	 3237306 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  12416408 ns/op	 3237308 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	     100	  15112997 ns/op	 3237316 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/132x50-10        	      76	  15082625 ns/op	 3237313 B/op	    7188 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      51	  21899417 ns/op	 5604662 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      72	  21066050 ns/op	 5604698 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      58	  20385702 ns/op	 5604647 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      56	  20252479 ns/op	 5604630 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      66	  22703503 ns/op	 5604628 B/op	   12652 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      76	  19467391 ns/op	 5604653 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      67	  21820166 ns/op	 5604692 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      56	  21908999 ns/op	 5604644 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      63	  20284448 ns/op	 5604662 B/op	   12653 allocs/op
+BenchmarkUpdateDisplay/200x60-10        	      61	  20759648 ns/op	 5604656 B/op	   12653 allocs/op
+PASS
+ok  	github.com/supercom32/consolizer	47.749s
