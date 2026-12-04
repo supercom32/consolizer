@@ -27,6 +27,12 @@ PreviousMouseMemory is a variable which acts as the global instance for managing
 var PreviousMouseMemory mouseMemoryType
 
 /*
+mouseButtonsChanged is a variable which wakes WaitForClickRelease whenever the pressed mouse buttons are set. It uses
+the lock of MouseMemory, which guards the state it signals.
+*/
+var mouseButtonsChanged = sync.NewCond(&MouseMemory.Mutex)
+
+/*
 ClearMouseMemory is a method which resets both the current and previous mouse memory states to their default values. In
 addition, the following should be noted:
 
@@ -49,6 +55,7 @@ func ClearMouseMemory() {
 	MouseMemory.yLocation = -1
 	MouseMemory.buttonPressed = 0
 	MouseMemory.wheelState = ""
+	mouseButtonsChanged.Broadcast()
 	PreviousMouseMemory.Lock()
 	defer func() {
 		PreviousMouseMemory.Unlock()
@@ -90,6 +97,7 @@ func SetMouseStatus(xLocation int, yLocation int, buttonPressed uint, wheelState
 	MouseMemory.yLocation = yLocation
 	MouseMemory.buttonPressed = buttonPressed
 	MouseMemory.wheelState = wheelState
+	mouseButtonsChanged.Broadcast()
 }
 
 /*
@@ -131,19 +139,25 @@ func GetPreviousMouseStatus() (int, int, uint, string) {
 }
 
 /*
-WaitForClickRelease is a method which pauses execution until the user releases any currently pressed mouse buttons. In
-addition, the following should be noted:
+WaitForClickRelease is a method which allows you to pause execution until the user releases every mouse button. It
+returns at once when no button is pressed, and otherwise sleeps until the mouse state reports that none is. This is
+useful for drag and drop operations. In addition, the following should be noted:
 
-- This method will block until the button pressed state becomes 0 (no buttons pressed).
+  - It must not be called on consolizer's event goroutine, such as from a callback run while an event is handled,
+    because that goroutine is the one that records the release.
 
-- This is useful for implementing drag and drop operations or waiting for user input.
+  - A call waiting when the session ends keeps waiting until ClearMouseMemory or SetMouseStatus reports that no
+    button is pressed.
 
 Example:
 
 	WaitForClickRelease()
 */
 func WaitForClickRelease() {
+	MouseMemory.Lock()
+	defer MouseMemory.Unlock()
 	for MouseMemory.buttonPressed != 0 {
+		mouseButtonsChanged.Wait()
 	}
 }
 
