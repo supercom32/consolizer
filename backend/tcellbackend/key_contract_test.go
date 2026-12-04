@@ -1,4 +1,4 @@
-package consolizer
+package tcellbackend
 
 import (
 	"fmt"
@@ -151,10 +151,10 @@ type keyContractInputType struct {
 }
 
 /*
-TestKeyNameContract is a test which allows you to verify that the keystroke strings consolizer produces from tcell
-input match the contract recorded in Phase 0. The contract has two parts. The first feeds real xterm byte sequences
-through tcell's own terminal input parser, using a fake terminal device, and records every resulting event and the
-keystroke and modifiers consolizer derives from it. The second records the keystroke consolizer derives from every
+TestKeyNameContract is a test which allows you to verify that the keystroke strings the tcell backend produces from
+tcell input match the contract recorded in Phase 0. The contract has two parts. The first feeds real xterm byte
+sequences through tcell's own terminal input parser, using a fake terminal device, and records every resulting event and
+the keystroke and modifiers the backend derives from it. The second records the keystroke the backend derives from every
 named tcell key with every combination of Shift, Ctrl, Alt, and Meta. Run with UPDATE_KEY_CONTRACT=true to record the
 contract again.
 
@@ -329,7 +329,7 @@ func isKeyContractSentinel(keyEvent *tcell.EventKey) bool {
 
 /*
 describeContractEvent is a method which allows you to describe a key or mouse event as contract text. Key events record
-tcell's key, rune, modifiers, and name, and then the keystroke and modifiers consolizer derives from them. Mouse events
+tcell's key, rune, modifiers, and name, and then the keystroke and modifiers the backend derives from them. Mouse events
 record the position, buttons, and modifiers. Other events, such as the initial resize, are not part of the contract.
 
 Example:
@@ -339,10 +339,10 @@ Example:
 func describeContractEvent(event tcell.Event) (string, bool) {
 	switch typedEvent := event.(type) {
 	case *tcell.EventKey:
-		keyEvent := newKeyEvent(typedEvent)
+		keyEvent := translateKeyEvent(typedEvent)
 		return fmt.Sprintf("EVENT %s KEY %d RUNE %q MODIFIERS %d | KEYSTROKE %q MODIFIERS %d", typedEvent.Name(),
-			typedEvent.Key(), typedEvent.Rune(), typedEvent.Modifiers(), string(keyEvent.keystroke),
-			keyEvent.modifiers), true
+			typedEvent.Key(), typedEvent.Rune(), typedEvent.Modifiers(), string(keyEvent.Keystroke),
+			keyEvent.Modifiers), true
 	case *tcell.EventMouse:
 		xLocation, yLocation := typedEvent.Position()
 		return fmt.Sprintf("MOUSE %d,%d BUTTONS 0x%x MODIFIERS %d", xLocation, yLocation, typedEvent.Buttons(),
@@ -353,7 +353,7 @@ func describeContractEvent(event tcell.Event) (string, bool) {
 }
 
 /*
-recordNamedKeyContract is a method which allows you to record the keystroke and modifiers consolizer derives from every
+recordNamedKeyContract is a method which allows you to record the keystroke and modifiers the backend derives from every
 named tcell key, and from a few rune keys, with every combination of Shift, Ctrl, Alt, and Meta. Keys are listed in
 order of their tcell key value so the contract is stable.
 
@@ -368,16 +368,17 @@ func recordNamedKeyContract() []string {
 	}
 	sort.Slice(keys, func(first int, second int) bool { return keys[first] < keys[second] })
 	var lines []string
-	for modifiers := tcell.ModMask(0); modifiers <= tcell.ModShift|tcell.ModCtrl|tcell.ModAlt|tcell.ModMeta; modifiers++ {
+	allModifiers := tcell.ModShift | tcell.ModCtrl | tcell.ModAlt | tcell.ModMeta
+	for modifiers := tcell.ModMask(0); modifiers <= allModifiers; modifiers++ {
 		for _, key := range keys {
-			keyEvent := newKeyEvent(tcell.NewEventKey(key, 0, modifiers))
+			keyEvent := translateKeyEvent(tcell.NewEventKey(key, 0, modifiers))
 			lines = append(lines, fmt.Sprintf("NAMED %s MODIFIERS %d -> KEYSTROKE %q MODIFIERS %d", tcell.KeyNames[key],
-				modifiers, string(keyEvent.keystroke), keyEvent.modifiers))
+				modifiers, string(keyEvent.Keystroke), keyEvent.Modifiers))
 		}
 		for _, character := range []rune{'a', 'A', ' ', '中'} {
-			keyEvent := newKeyEvent(tcell.NewEventKey(tcell.KeyRune, character, modifiers))
+			keyEvent := translateKeyEvent(tcell.NewEventKey(tcell.KeyRune, character, modifiers))
 			lines = append(lines, fmt.Sprintf("RUNE %q MODIFIERS %d -> KEYSTROKE %q MODIFIERS %d", character, modifiers,
-				string(keyEvent.keystroke), keyEvent.modifiers))
+				string(keyEvent.Keystroke), keyEvent.Modifiers))
 		}
 	}
 	return lines

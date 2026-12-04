@@ -202,7 +202,8 @@ Example:
 
 	assertSameColor(test, "ColorValid", constants.ColorValid, tcell.ColorValid)
 */
-func assertSameColor(test *testing.T, description string, obtainedColor constants.ColorType, expectedColor tcell.Color) {
+func assertSameColor(test *testing.T, description string, obtainedColor constants.ColorType,
+	expectedColor tcell.Color) {
 	test.Helper()
 	if uint64(obtainedColor) != uint64(expectedColor) {
 		test.Errorf("%s: constants gave 0x%x, tcell gave 0x%x", description, uint64(obtainedColor),
