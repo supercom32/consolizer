@@ -16,6 +16,7 @@ require (
 	github.com/stretchr/testify v1.11.1
 	github.com/supercom32/filesystem v0.0.0-20250325012859-729667d0d80f
 	github.com/yeka/zip v0.0.0-20231116150916-03d6312748a9
+	go.uber.org/goleak v1.3.0
 	golang.org/x/image v0.0.0-20191009234506-e7c1f5e7dbb8
 )
 
