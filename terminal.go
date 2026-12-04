@@ -90,12 +90,20 @@ the tcell backend. In addition, the following should be noted:
     session and race its setup. When there is no previous session, or it was already restored, this step does
     nothing.
 
+  - 24-bit color is used when the terminal says it supports it, or when SetTrueColorForced asked for it. Otherwise,
+    the warning GetTrueColorWarning returns is printed to standard error when RestoreTerminalSettings ends the
+    session, unless SetTrueColorWarningPrinted turned that off.
+
 Example:
 
 	InitializeTerminal(80, 25)
 */
 func InitializeTerminal(width int, height int) {
-	err := initializeSession(tcellbackend.New(), width, height, true)
+	display := tcellbackend.New()
+	err := display.SetTrueColorForced(isTrueColorForced())
+	if err == nil {
+		err = initializeSession(display, width, height, true)
+	}
 	var sizeError *invalidSizeError
 	if errors.As(err, &sizeError) {
 		safeSttyPanic(sizeError.Error())
@@ -123,6 +131,10 @@ never ended. In addition, the following should be noted:
 
   - SIGINT, SIGTERM, SIGQUIT, and SIGHUP, and the user closing the display, are handled by the close policy
     described for SetCloseRequestedHandler, as they are for InitializeTerminal.
+
+  - SetTrueColorForced does not apply, since the backend is already created; call the tcell backend's own
+    SetTrueColorForced instead. The tcell backend's warning about 24-bit color is recorded and printed as it is for
+    InitializeTerminal.
 
 Example:
 
@@ -174,6 +186,7 @@ Example:
 */
 func initializeSession(display backend.Backend, width int, height int, isSignalHandled bool) error {
 	RestoreTerminalSettings()
+	recordTrueColorWarning(nil)
 	if width < 0 || height < 0 {
 		return &invalidSizeError{width: width, height: height}
 	}
@@ -193,6 +206,7 @@ func initializeSession(display backend.Backend, width int, height int, isSignalH
 		display.Fini()
 		return &invalidSizeError{width: resolvedWidth, height: resolvedHeight}
 	}
+	recordTrueColorWarning(display)
 	InitializeTimerMemory()
 	// Reset in case a prior session was torn down by RestoreTerminalSettings: without this, every screen-touching
 	// function would keep treating the new session as already terminated and silently refuse to draw.
@@ -337,11 +351,15 @@ left in a bad state. In addition, the following should be noted:
     releasing it, so only the first caller ever reaches Fini and every screen-touching call after it becomes a no-op
     instead of racing tcell's teardown.
 
+  - Once the display is released, the session's warning that the terminal is not using 24-bit color, if there is one,
+    is printed to standard error, once, unless SetTrueColorWarningPrinted turned that off.
+
 Example:
 
 	RestoreTerminalSettings()
 */
 func RestoreTerminalSettings() {
+	defer printPendingTrueColorWarning()
 	stopSignalWatcher()
 	stopEventGoroutines()
 	DeleteAllLayers()

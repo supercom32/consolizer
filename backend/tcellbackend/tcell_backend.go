@@ -2,6 +2,8 @@ package tcellbackend
 
 import (
 	"errors"
+	"fmt"
+	"os"
 	"strings"
 	"sync"
 
@@ -14,6 +16,18 @@ import (
 trueColorCount is the number of colors tcell reports for a terminal that can show any 24-bit RGB color.
 */
 const trueColorCount = 1 << 24
+
+/*
+trueColorOverrideVariable is the environment variable tcell reads when it opens a terminal: "disable" turns 24-bit
+color off, and any other value that is not empty turns it on, whatever the terminal's description says.
+*/
+const trueColorOverrideVariable = "TCELL_TRUECOLOR"
+
+/*
+noColorVariable is the environment variable that, when it is not empty, asks programs to draw without color. tcell
+honors it by reporting no colors at all.
+*/
+const noColorVariable = "NO_COLOR"
 
 /*
 buttonBits holds every tcell mouse button bit, Button1 through Button8. tcell reports wheel movement in higher bits,
@@ -33,10 +47,11 @@ through tcell. It implements backend.Backend. In addition, the following should 
     PollEvent and PostInterrupt may be called at any time, including during Fini.
 */
 type BackendType struct {
-	mutex         sync.Mutex
-	screen        tcell.Screen
-	isInitialized bool
-	isFinished    bool
+	mutex             sync.Mutex
+	screen            tcell.Screen
+	isInitialized     bool
+	isFinished        bool
+	isTrueColorForced bool
 }
 
 /*
@@ -89,6 +104,8 @@ func (shared *BackendType) Init() error {
 	}
 	screen := shared.screen
 	if screen == nil {
+		restoreEnvironment := applyTrueColorOverride(shared.isTrueColorForced)
+		defer restoreEnvironment()
 		newScreen, err := tcell.NewScreen()
 		if err != nil {
 			return err
@@ -102,6 +119,67 @@ func (shared *BackendType) Init() error {
 	shared.screen = screen
 	shared.isInitialized = true
 	return nil
+}
+
+/*
+SetTrueColorForced is a method which allows you to make Init use 24-bit color even when the terminal does not say it
+supports it, as often happens over SSH, where the COLORTERM variable that announces 24-bit color is not passed on.
+Without it, such a terminal is quietly limited to the colors its description lists, usually 256. An error is returned
+if the backend has already been initialized or finished. In addition, the following should be noted:
+
+  - Forcing works by setting TCELL_TRUECOLOR to "enable" while Init opens the terminal, and putting the variable back
+    afterwards, so programs started later do not inherit it.
+
+  - A TCELL_TRUECOLOR value the user has set is left alone, so a user can still turn 24-bit color off with
+    TCELL_TRUECOLOR=disable.
+
+  - A terminal that cannot show 24-bit color shows wrong colors, or none, when it is forced, so only force it when
+    the program's users are known to have terminals that can.
+
+  - It has no effect on a backend created with NewWithScreen, since that screen has already read its terminal
+    description.
+
+Example:
+
+	terminal := tcellbackend.New()
+	if err := terminal.SetTrueColorForced(true); err != nil {
+		return err
+	}
+*/
+func (shared *BackendType) SetTrueColorForced(isForced bool) error {
+	shared.mutex.Lock()
+	defer shared.mutex.Unlock()
+	if shared.isInitialized || shared.isFinished {
+		return errors.New("true color can only be forced before the tcell backend is initialized")
+	}
+	shared.isTrueColorForced = isForced
+	return nil
+}
+
+/*
+GetTrueColorWarning is a method which allows you to obtain a message telling the user that the terminal is not using
+24-bit color and how to turn it on, or an empty string when there is nothing to warn about. There is nothing to warn
+about when the terminal uses 24-bit color, when the backend is not initialized or has been finished, or when the user
+asked for fewer colors by setting NO_COLOR, or TCELL_TRUECOLOR to "disable".
+
+Example:
+
+	if warning := terminal.GetTrueColorWarning(); warning != "" {
+		fmt.Fprintln(os.Stderr, warning)
+	}
+*/
+func (shared *BackendType) GetTrueColorWarning() string {
+	screen, isActive := shared.getActiveScreen()
+	if !isActive || os.Getenv(noColorVariable) != "" || os.Getenv(trueColorOverrideVariable) == "disable" {
+		return ""
+	}
+	colorCount := screen.Colors()
+	if colorCount >= trueColorCount {
+		return ""
+	}
+	return fmt.Sprintf("24-bit color was not detected for this terminal (TERM=%q), so only %d colors were used. "+
+		"If the terminal supports 24-bit color, as most modern terminals do, set COLORTERM=truecolor before "+
+		"starting the program; over SSH this variable is usually not passed on.", os.Getenv("TERM"), colorCount)
 }
 
 /*
@@ -256,6 +334,33 @@ func (shared *BackendType) getActiveScreen() (tcell.Screen, bool) {
 	shared.mutex.Lock()
 	defer shared.mutex.Unlock()
 	return shared.screen, shared.isInitialized && !shared.isFinished
+}
+
+/*
+applyTrueColorOverride is a method which allows you to set TCELL_TRUECOLOR to "enable", so that tcell opens the
+terminal with 24-bit color, and obtain a function that puts the variable back as it was. Nothing is changed, and the
+returned function does nothing, when isForced is false or the variable already has a value.
+
+Example:
+
+	restoreEnvironment := applyTrueColorOverride(true)
+	defer restoreEnvironment()
+*/
+func applyTrueColorOverride(isForced bool) func() {
+	originalValue, isOriginallySet := os.LookupEnv(trueColorOverrideVariable)
+	if !isForced || originalValue != "" {
+		return func() {}
+	}
+	if err := os.Setenv(trueColorOverrideVariable, "enable"); err != nil {
+		return func() {}
+	}
+	return func() {
+		if isOriginallySet {
+			_ = os.Setenv(trueColorOverrideVariable, originalValue)
+		} else {
+			_ = os.Unsetenv(trueColorOverrideVariable)
+		}
+	}
 }
 
 /*

@@ -1,7 +1,9 @@
 package tcellbackend
 
 import (
+	"os"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -302,4 +304,130 @@ Example:
 */
 func TestTcellBackendImplementsBackend(test *testing.T) {
 	var _ backend.Backend = New()
+}
+
+/*
+TestSetTrueColorForcedOnlyBeforeInit is a test which allows you to verify that true color can be forced before Init,
+and that an error is returned once the backend is initialized or finished.
+
+Example:
+
+	Expected inputs and outputs:
+	    before Init -> SetTrueColorForced(true) returns nil
+	    after Init -> SetTrueColorForced(true) returns an error
+	    after Fini -> SetTrueColorForced(false) returns an error
+*/
+func TestSetTrueColorForcedOnlyBeforeInit(test *testing.T) {
+	terminal := NewWithScreen(tcell.NewSimulationScreen("UTF-8"))
+	if err := terminal.SetTrueColorForced(true); err != nil {
+		test.Errorf("SetTrueColorForced before Init returned %v, expected nil", err)
+	}
+	if err := terminal.Init(); err != nil {
+		test.Fatalf("Init failed: %v", err)
+	}
+	if err := terminal.SetTrueColorForced(true); err == nil {
+		test.Errorf("SetTrueColorForced after Init returned nil, expected an error")
+	}
+	terminal.Fini()
+	if err := terminal.SetTrueColorForced(false); err == nil {
+		test.Errorf("SetTrueColorForced after Fini returned nil, expected an error")
+	}
+}
+
+/*
+TestApplyTrueColorOverride is a test which allows you to verify that applyTrueColorOverride sets TCELL_TRUECOLOR to
+"enable" only when forcing is asked for and the variable has no value, and that the returned function puts the
+variable back exactly as it was.
+
+Example:
+
+	Expected inputs and outputs:
+	    isForced false, variable unset -> unset while applied, unset after restoring
+	    isForced true, variable unset -> "enable" while applied, unset after restoring
+	    isForced true, variable set to "" -> "enable" while applied, set to "" after restoring
+	    isForced true, variable "disable" -> "disable" while applied, "disable" after restoring
+*/
+func TestApplyTrueColorOverride(test *testing.T) {
+	cases := []struct {
+		name                 string
+		isForced             bool
+		originalValue        string
+		isOriginallySet      bool
+		expectedAppliedValue string
+		isExpectedAppliedSet bool
+	}{
+		{"not forced", false, "", false, "", false},
+		{"forced and unset", true, "", false, "enable", true},
+		{"forced and empty", true, "", true, "enable", true},
+		{"forced and disabled", true, "disable", true, "disable", true},
+	}
+	for _, currentCase := range cases {
+		test.Run(currentCase.name, func(test *testing.T) {
+			test.Setenv(trueColorOverrideVariable, currentCase.originalValue)
+			if !currentCase.isOriginallySet {
+				if err := os.Unsetenv(trueColorOverrideVariable); err != nil {
+					test.Fatalf("could not unset %s: %v", trueColorOverrideVariable, err)
+				}
+			}
+			restoreEnvironment := applyTrueColorOverride(currentCase.isForced)
+			value, isSet := os.LookupEnv(trueColorOverrideVariable)
+			if value != currentCase.expectedAppliedValue || isSet != currentCase.isExpectedAppliedSet {
+				test.Errorf("while applied, %s is (%q, set %v), expected (%q, set %v)", trueColorOverrideVariable,
+					value, isSet, currentCase.expectedAppliedValue, currentCase.isExpectedAppliedSet)
+			}
+			restoreEnvironment()
+			value, isSet = os.LookupEnv(trueColorOverrideVariable)
+			if value != currentCase.originalValue || isSet != currentCase.isOriginallySet {
+				test.Errorf("after restoring, %s is (%q, set %v), expected (%q, set %v)", trueColorOverrideVariable,
+					value, isSet, currentCase.originalValue, currentCase.isOriginallySet)
+			}
+		})
+	}
+}
+
+/*
+TestGetTrueColorWarning is a test which allows you to verify that the backend warns about a terminal without 24-bit
+color only while it is initialized, and not when the user asked for fewer colors.
+
+Example:
+
+	Expected inputs and outputs:
+	    before Init -> ""
+	    initialized simulation screen reporting 256 colors, TERM "xterm-256color"
+	        -> mentions "TERM=\"xterm-256color\"", "256 colors", and "COLORTERM=truecolor"
+	    the same with NO_COLOR "1" -> ""
+	    the same with TCELL_TRUECOLOR "disable" -> ""
+	    after Fini -> ""
+*/
+func TestGetTrueColorWarning(test *testing.T) {
+	test.Setenv("TERM", "xterm-256color")
+	test.Setenv(noColorVariable, "")
+	test.Setenv(trueColorOverrideVariable, "")
+	terminal := NewWithScreen(tcell.NewSimulationScreen("UTF-8"))
+	if warning := terminal.GetTrueColorWarning(); warning != "" {
+		test.Errorf("before Init, GetTrueColorWarning returned %q, expected nothing", warning)
+	}
+	if err := terminal.Init(); err != nil {
+		test.Fatalf("Init failed: %v", err)
+	}
+	warning := terminal.GetTrueColorWarning()
+	for _, expectedText := range []string{`TERM="xterm-256color"`, "256 colors", "COLORTERM=truecolor"} {
+		if !strings.Contains(warning, expectedText) {
+			test.Errorf("GetTrueColorWarning returned %q, expected it to mention %q", warning, expectedText)
+		}
+	}
+	test.Setenv(noColorVariable, "1")
+	if warning := terminal.GetTrueColorWarning(); warning != "" {
+		test.Errorf("with NO_COLOR set, GetTrueColorWarning returned %q, expected nothing", warning)
+	}
+	test.Setenv(noColorVariable, "")
+	test.Setenv(trueColorOverrideVariable, "disable")
+	if warning := terminal.GetTrueColorWarning(); warning != "" {
+		test.Errorf("with TCELL_TRUECOLOR=disable, GetTrueColorWarning returned %q, expected nothing", warning)
+	}
+	test.Setenv(trueColorOverrideVariable, "")
+	terminal.Fini()
+	if warning := terminal.GetTrueColorWarning(); warning != "" {
+		test.Errorf("after Fini, GetTrueColorWarning returned %q, expected nothing", warning)
+	}
 }
