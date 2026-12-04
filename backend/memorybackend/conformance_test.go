@@ -40,3 +40,23 @@ Example:
 func TestMemoryBackendConformance(test *testing.T) {
 	conformance.Run(test, func() backend.Backend { return inspectedBackendType{BackendType: New(20, 5)} })
 }
+
+/*
+TestMemoryBackendConformanceWithPixelTiles is a test which allows you to verify that the memory backend still follows
+every backend rule when it reports pixel tiles as supported, including the pixel tile rules, which are skipped
+otherwise.
+
+Example:
+
+	Expected inputs and outputs:
+	    conformance.Run with a new 20x5 memory backend reporting IsPixelTileSupported for each check -> every check
+	    passes, PixelTilesAreHarmless included
+*/
+func TestMemoryBackendConformanceWithPixelTiles(test *testing.T) {
+	conformance.Run(test, func() backend.Backend {
+		display := New(20, 5)
+		display.SetCapabilities(backend.CapabilitiesType{IsTrueColor: true, IsBlinkSupported: true,
+			IsItalicSupported: true, IsPixelTileSupported: true})
+		return inspectedBackendType{BackendType: display}
+	})
+}

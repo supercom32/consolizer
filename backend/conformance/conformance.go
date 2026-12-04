@@ -8,11 +8,15 @@ runs it from its own tests:
 
 The rules about input that depend on a real device, such as the key-name contract and the mouse bits, cannot be
 produced from here; each backend tests them against its own input source.
+
+A backend that implements backend.PixelTileBackend and reports IsPixelTileSupported is also checked against the
+pixel tile rules; for any other backend that check is skipped.
 */
 package conformance
 
 import (
 	"fmt"
+	"image"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -74,6 +78,7 @@ func Run(test *testing.T, factory func() backend.Backend) {
 		{"WritesOutsideSizeAreIgnored", checkWritesOutsideSizeAreIgnored},
 		{"WideRuneKeepsItsCell", checkWideRuneKeepsItsCell},
 		{"ConcurrentDrawingInterruptsAndPolling", checkConcurrentDrawingInterruptsAndPolling},
+		{"PixelTilesAreHarmless", checkPixelTilesAreHarmless},
 	}
 	for _, currentCheck := range checks {
 		test.Run(currentCheck.name, func(test *testing.T) {
@@ -240,6 +245,40 @@ func checkMethodsAfterFiniAreHarmless(test *testing.T, display backend.Backend) 
 	for attempt := 1; attempt <= 3; attempt++ {
 		waitForInterrupt(test, startPollingForInterrupt(display), fmt.Sprintf("Fini (call %d after Fini)", attempt))
 	}
+}
+
+/*
+checkPixelTilesAreHarmless is a method which allows you to check the PixelTileBackend rules for a backend that draws
+pixel tiles: its cells are at least 1 by 1 pixels, and setting a piece of an image inside the display, outside it,
+clearing one, publishing them, and setting one after Fini all work without failing. A backend that does not draw
+pixel tiles skips the check, which is reported in the log.
+
+Example:
+
+	checkPixelTilesAreHarmless(test, display)
+*/
+func checkPixelTilesAreHarmless(test *testing.T, display backend.Backend) {
+	tileBackend, isSupported := backend.GetPixelTileBackend(display)
+	if !isSupported {
+		test.Skip("the backend does not draw pixel tiles")
+	}
+	cellWidth, cellHeight := tileBackend.GetCellPixelSize()
+	if cellWidth < 1 || cellHeight < 1 {
+		test.Fatalf("GetCellPixelSize reports %d by %d pixels, expected at least 1 by 1", cellWidth, cellHeight)
+	}
+	columns, rows := requireSize(test, display, 1, 1)
+	tile := types.ImageTileType{Source: &types.ImageTileSourceType{Alias: "conformance",
+		Image: image.NewRGBA(image.Rect(0, 0, 4, 4))}, Columns: 1, Rows: 1}
+	display.SetCell(0, 0, 'x', types.NewAttributeEntry())
+	tileBackend.SetCellImageTile(0, 0, tile)
+	for _, location := range [][2]int{{-1, 0}, {0, -1}, {columns, 0}, {0, rows}} {
+		tileBackend.SetCellImageTile(location[0], location[1], tile)
+	}
+	tileBackend.SetCellImageTile(columns-1, rows-1, types.ImageTileType{})
+	display.Show(false)
+	display.Fini()
+	tileBackend.SetCellImageTile(0, 0, tile)
+	tileBackend.GetCellPixelSize()
 }
 
 /*
