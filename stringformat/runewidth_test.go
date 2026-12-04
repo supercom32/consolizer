@@ -231,8 +231,8 @@ func newSingleCellBuffer() *tcell.CellBuffer {
 
 /*
 getTcellCellWidth is a method which allows you to obtain the width tcell gives a cell that holds only the given rune.
-The rune is put into the first cell of the buffer exactly as tcell's screen does when consolizer calls SetContent,
-and the width is read back from the buffer.
+The rune is put into the first cell of the buffer with Put, which is what tcell's screen does when consolizer calls
+SetContent, and the width is read back from the buffer.
 
 Example:
 
@@ -240,7 +240,7 @@ Example:
 	// width is 2.
 */
 func getTcellCellWidth(cellBuffer *tcell.CellBuffer, character rune) int {
-	cellBuffer.SetContent(0, 0, character, nil, tcell.StyleDefault)
+	cellBuffer.Put(0, 0, string(character), tcell.StyleDefault)
 	_, _, width := cellBuffer.Get(0, 0)
 	return width
 }
