@@ -280,30 +280,7 @@ Example:
 func NewLayerEntry(layerAlias string, parentAlias string, width int, height int, existingLayerEntry ...*LayerEntryType) LayerEntryType {
 	var layerEntry LayerEntryType
 	if existingLayerEntry != nil {
-		layerEntry.Width = existingLayerEntry[0].Width
-		layerEntry.Height = existingLayerEntry[0].Height
-		layerEntry.LayerAlias = existingLayerEntry[0].LayerAlias
-		layerEntry.ScreenXLocation = existingLayerEntry[0].ScreenXLocation
-		layerEntry.ScreenYLocation = existingLayerEntry[0].ScreenYLocation
-		layerEntry.CursorXLocation = existingLayerEntry[0].CursorXLocation
-		layerEntry.CursorYLocation = existingLayerEntry[0].CursorYLocation
-		layerEntry.ZOrder = existingLayerEntry[0].ZOrder
-		layerEntry.AlphaValue = existingLayerEntry[0].AlphaValue
-		layerEntry.TransitionProgress = existingLayerEntry[0].TransitionProgress
-		layerEntry.TransitionStyle = existingLayerEntry[0].TransitionStyle
-		layerEntry.TransparencyStrategy = existingLayerEntry[0].TransparencyStrategy
-		layerEntry.IsVisible = existingLayerEntry[0].IsVisible
-		layerEntry.IsTopmost = existingLayerEntry[0].IsTopmost
-		layerEntry.IsFocusable = existingLayerEntry[0].IsFocusable
-		layerEntry.LayerAlias = existingLayerEntry[0].LayerAlias
-		layerEntry.ParentAlias = existingLayerEntry[0].ParentAlias
-		layerEntry.IsParent = existingLayerEntry[0].IsParent
-		layerEntry.DefaultAttribute = existingLayerEntry[0].DefaultAttribute
-		for currentRow := 0; currentRow < existingLayerEntry[0].Height; currentRow++ {
-			var characterObjectArray = make([]CharacterEntryType, existingLayerEntry[0].Width)
-			copy(characterObjectArray, existingLayerEntry[0].CharacterMemory[currentRow])
-			layerEntry.CharacterMemory = append(layerEntry.CharacterMemory, characterObjectArray)
-		}
+		layerEntry.CopyFrom(existingLayerEntry[0])
 	} else {
 		layerEntry.Width = width
 		layerEntry.Height = height
@@ -324,6 +301,63 @@ func NewLayerEntry(layerAlias string, parentAlias string, width int, height int,
 		}
 	}
 	return layerEntry
+}
+
+/*
+CopyFrom is a method which allows you to make this layer entry an independent copy of another, exactly as
+NewLayerEntry does when given an existing entry, while reusing this entry's character memory when it is large enough.
+This lets a renderer that copies the same layers every frame avoid allocating new character memory each time. In
+addition, the following should be noted:
+
+  - Each row holds exactly the source's width. Where a source row is shorter, the rest of the row is left as zero
+    entries, as a new copy would be.
+
+  - The source must not share character memory with this entry.
+
+Example:
+
+	scratchLayerEntry.CopyFrom(&layerEntry)
+*/
+func (shared *LayerEntryType) CopyFrom(source *LayerEntryType) {
+	reusableRows := shared.CharacterMemory
+	*shared = LayerEntryType{}
+	shared.Width = source.Width
+	shared.Height = source.Height
+	shared.LayerAlias = source.LayerAlias
+	shared.ScreenXLocation = source.ScreenXLocation
+	shared.ScreenYLocation = source.ScreenYLocation
+	shared.CursorXLocation = source.CursorXLocation
+	shared.CursorYLocation = source.CursorYLocation
+	shared.ZOrder = source.ZOrder
+	shared.AlphaValue = source.AlphaValue
+	shared.TransitionProgress = source.TransitionProgress
+	shared.TransitionStyle = source.TransitionStyle
+	shared.TransparencyStrategy = source.TransparencyStrategy
+	shared.IsVisible = source.IsVisible
+	shared.IsTopmost = source.IsTopmost
+	shared.IsFocusable = source.IsFocusable
+	shared.ParentAlias = source.ParentAlias
+	shared.IsParent = source.IsParent
+	shared.DefaultAttribute = source.DefaultAttribute
+	if source.Height <= 0 {
+		return
+	}
+	characterMemory := reusableRows[:0]
+	if cap(characterMemory) < source.Height {
+		characterMemory = make([][]CharacterEntryType, 0, source.Height)
+	}
+	for currentRow := 0; currentRow < source.Height; currentRow++ {
+		var row []CharacterEntryType
+		if currentRow < len(reusableRows) && cap(reusableRows[currentRow]) >= source.Width {
+			row = reusableRows[currentRow][:source.Width]
+		} else {
+			row = make([]CharacterEntryType, source.Width)
+		}
+		copiedCount := copy(row, source.CharacterMemory[currentRow])
+		clear(row[copiedCount:])
+		characterMemory = append(characterMemory, row)
+	}
+	shared.CharacterMemory = characterMemory
 }
 
 /*

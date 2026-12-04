@@ -1073,36 +1073,81 @@ the following should be noted:
     element transparency resolution which consumes transparency flags. Recursive calls for child layers always render
     intermediate results and therefore never mark themselves as final.
 
+  - The root layer is drawn on in place, and the returned layer shares its character memory, so the root must be a
+    layer made for this frame, never a registered layer.
+
+  - Each layer is copied into a working buffer from renderScratchLayers, which must only be used under the display
+    lock. A buffer is returned once its layer has been composited, so a nested call for a child layer takes a
+    different one, and the buffers are reused on later frames instead of being allocated each time.
+
 Example:
 
 	renderLayers(&rootLayer, aliases, true)
 */
 func renderLayers(rootLayerEntry *types.LayerEntryType, sortedLayerAliasSlice LayerAliasZOrderPairList, isFinalComposite bool) types.LayerEntryType {
-	baseLayerEntry := types.NewLayerEntry("", "", 0, 0, rootLayerEntry)
+	baseLayerEntry := *rootLayerEntry
 	isOpaque := true
 	for currentListIndex := 0; currentListIndex < len(sortedLayerAliasSlice); currentListIndex++ {
 		layerEntry, isFound := layerRegistry.Lookup(sortedLayerAliasSlice[currentListIndex].Key)
 		if !isFound {
 			continue
 		}
-		currentLayerEntry := types.NewLayerEntry("", "", 0, 0, layerEntry)
-		if currentLayerEntry.IsVisible {
-			renderControls(currentLayerEntry)
-			if currentLayerEntry.IsParent && (currentLayerEntry.LayerAlias != baseLayerEntry.LayerAlias && currentLayerEntry.ParentAlias == baseLayerEntry.LayerAlias) {
-				renderedLayer := renderLayers(&currentLayerEntry, sortedLayerAliasSlice, false)
-				overlayLayers(&renderedLayer, &baseLayerEntry, isOpaque, isFinalComposite)
-			} else {
-				if currentLayerEntry.ParentAlias == baseLayerEntry.LayerAlias {
-					overlayLayers(&currentLayerEntry, &baseLayerEntry, isOpaque, isFinalComposite)
-				}
-			}
-		}
-		// After the first layer is rendered to the base, allow for transparencies.
-		if isOpaque {
+		if !layerEntry.IsVisible {
 			isOpaque = false
+			continue
 		}
+		scratchLayerEntry := acquireRenderScratchLayer()
+		scratchLayerEntry.CopyFrom(layerEntry)
+		currentLayerEntry := *scratchLayerEntry
+		renderControls(currentLayerEntry)
+		if currentLayerEntry.IsParent && (currentLayerEntry.LayerAlias != baseLayerEntry.LayerAlias && currentLayerEntry.ParentAlias == baseLayerEntry.LayerAlias) {
+			renderedLayer := renderLayers(&currentLayerEntry, sortedLayerAliasSlice, false)
+			overlayLayers(&renderedLayer, &baseLayerEntry, isOpaque, isFinalComposite)
+		} else if currentLayerEntry.ParentAlias == baseLayerEntry.LayerAlias {
+			overlayLayers(&currentLayerEntry, &baseLayerEntry, isOpaque, isFinalComposite)
+		}
+		releaseRenderScratchLayer(scratchLayerEntry)
+		// After the first layer is rendered to the base, allow for transparencies.
+		isOpaque = false
 	}
 	return baseLayerEntry
+}
+
+/*
+renderScratchLayers is a variable which holds the working layer buffers renderLayers is not using at the moment, so
+they can be reused on the next frame. It is guarded by commonResource.displayUpdate.
+*/
+var renderScratchLayers []*types.LayerEntryType
+
+/*
+acquireRenderScratchLayer is a method which allows you to take a working layer buffer for renderLayers, reusing one
+returned earlier when there is one. It must be called with the display lock held.
+
+Example:
+
+	scratchLayerEntry := acquireRenderScratchLayer()
+*/
+func acquireRenderScratchLayer() *types.LayerEntryType {
+	lastIndex := len(renderScratchLayers) - 1
+	if lastIndex < 0 {
+		return &types.LayerEntryType{}
+	}
+	scratchLayerEntry := renderScratchLayers[lastIndex]
+	renderScratchLayers[lastIndex] = nil
+	renderScratchLayers = renderScratchLayers[:lastIndex]
+	return scratchLayerEntry
+}
+
+/*
+releaseRenderScratchLayer is a method which allows you to give a working layer buffer back once renderLayers has
+finished with it. It must be called with the display lock held.
+
+Example:
+
+	releaseRenderScratchLayer(scratchLayerEntry)
+*/
+func releaseRenderScratchLayer(scratchLayerEntry *types.LayerEntryType) {
+	renderScratchLayers = append(renderScratchLayers, scratchLayerEntry)
 }
 
 /*
