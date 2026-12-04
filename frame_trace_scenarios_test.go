@@ -1,6 +1,7 @@
 package consolizer
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/gdamore/tcell/v2"
@@ -54,6 +55,9 @@ func getFrameTraceScenarios() []frameTraceScenarioType {
 		{"modal_default_buttons", 40, 14, 40, 14, runModalScenario},
 		{"dialog_text", 40, 10, 40, 10, runDialogScenario},
 		{"images_all_styles", 48, 30, 48, 30, runImageScenario},
+		{"input_wheel_scrolling", 40, 14, 40, 14, runWheelScenario},
+		{"input_tab_cycling", 40, 14, 40, 14, runTabCyclingScenario},
+		{"input_ordered_keyboard", 40, 14, 40, 14, runOrderedKeyboardScenario},
 	}
 }
 
@@ -258,7 +262,8 @@ func runCjkScenario(session *traceSessionType) {
 
 /*
 runButtonScenario is a method which allows you to trace buttons in their normal, disabled, focused, and pressed
-states, driven by Tab, mouse presses, and Enter.
+states, driven by Tab, mouse presses, and Enter. Every button, including the disabled one, is added to the tab order,
+so the trace shows Tab skipping the disabled button.
 
 Example:
 
@@ -275,6 +280,7 @@ func runButtonScenario(session *traceSessionType) {
 	session.name(cancelButton.GetAlias(), "cancel")
 	session.name(disabledButton.GetAlias(), "disabled")
 	session.name(wideButton.GetAlias(), "wide")
+	session.addTabStops(&okButton, &cancelButton, &disabledButton, &wideButton)
 	session.render("initial")
 	session.key(tcell.KeyTab, 0, tcell.ModNone)
 	session.key(tcell.KeyTab, 0, tcell.ModNone)
@@ -317,6 +323,7 @@ func runCheckboxRadioScenario(session *traceSessionType) {
 	session.name(firstRadio.GetAlias(), "red")
 	session.name(secondRadio.GetAlias(), "green")
 	session.name(thirdRadio.GetAlias(), "blue")
+	session.addTabStops(&firstCheckbox, &secondCheckbox, &disabledCheckbox, &firstRadio, &secondRadio, &thirdRadio)
 	session.render("initial")
 	session.click(1, 1)
 	session.click(1, 2)
@@ -351,6 +358,7 @@ func runTextFieldScenario(session *traceSessionType) {
 	session.name(nameField.GetAlias(), "name")
 	session.name(passwordField.GetAlias(), "password")
 	session.name(presetField.GetAlias(), "preset")
+	session.addTabStops(&nameField, &passwordField, &presetField)
 	session.render("initial")
 	session.click(2, 1)
 	session.typeText("Hello 世界 and more text")
@@ -367,7 +375,6 @@ func runTextFieldScenario(session *traceSessionType) {
 	session.key(tcell.KeyDelete, 0, tcell.ModNone)
 	session.note("VALUE name=%q cursor=%d", nameField.GetValue(), nameField.GetCursorPosition())
 	session.key(tcell.KeyTab, 0, tcell.ModNone)
-	session.click(2, 3)
 	session.typeText("secret")
 	session.note("VALUE password=%q", passwordField.GetValue())
 	session.render("password typed")
@@ -711,4 +718,117 @@ func runImageScenario(session *traceSessionType) {
 		}
 	}
 	session.render("every image style")
+}
+
+/*
+runWheelScenario is a method which allows you to trace the mouse wheel scrolling a selector and a viewport, and a
+wheel event over a cell that does not use it.
+
+Example:
+
+	runWheelScenario(session)
+*/
+func runWheelScenario(session *traceSessionType) {
+	styleEntry := newTraceStyle()
+	layer := session.addTraceLayer("main", 0, 0, 40, 14, 1, nil)
+	selection := newTraceSelection("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")
+	selector := layer.AddSelector(styleEntry, selection, 1, 1, 4, 10, 1, 0, 0, false, true)
+	viewport := layer.AddViewport(styleEntry, 16, 1, 20, 6, true, true, 100)
+	session.name(selector.GetAlias(), "selector")
+	session.name(viewport.GetAlias(), "viewport")
+	for lineNumber := 1; lineNumber <= 12; lineNumber++ {
+		viewport.Println(fmt.Sprintf("Viewport line %d", lineNumber))
+	}
+	session.render("initial")
+	for step := 0; step < 3; step++ {
+		session.mouse(3, 2, tcell.WheelDown)
+	}
+	session.mouse(3, 2, tcell.ButtonNone)
+	session.render("selector scrolled down")
+	session.mouse(3, 2, tcell.WheelUp)
+	session.mouse(3, 2, tcell.ButtonNone)
+	session.render("selector scrolled up")
+	for step := 0; step < 3; step++ {
+		session.mouse(20, 3, tcell.WheelUp)
+	}
+	session.mouse(20, 3, tcell.ButtonNone)
+	session.render("viewport scrolled up")
+	session.mouse(30, 12, tcell.WheelDown)
+	session.mouse(30, 12, tcell.ButtonNone)
+	session.render("wheel over an empty cell")
+}
+
+/*
+runTabCyclingScenario is a method which allows you to trace Tab and Shift+Tab moving focus through every focusable
+control type on a layer, wrapping around at both ends and skipping disabled controls.
+
+Example:
+
+	runTabCyclingScenario(session)
+*/
+func runTabCyclingScenario(session *traceSessionType) {
+	styleEntry := newTraceStyle()
+	layer := session.addTraceLayer("main", 0, 0, 40, 14, 1, nil)
+	button := layer.AddButton("Go", styleEntry, 1, 1, 8, 3, true)
+	disabledButton := layer.AddButton("Off", styleEntry, 10, 1, 8, 3, false)
+	checkbox := layer.AddCheckbox("Check", styleEntry, 20, 2, false, true)
+	textField := layer.AddTextField(styleEntry, 1, 5, 12, 20, false, "", true)
+	selector := layer.AddSelector(styleEntry, newTraceSelection("A", "B"), 20, 5, 2, 8, 1, 0, 0, false, true)
+	dropdown := layer.AddDropdown(styleEntry, newTraceSelection("X", "Y"), 1, 9, 2, 8, 0)
+	session.name(button.GetAlias(), "button")
+	session.name(disabledButton.GetAlias(), "disabled")
+	session.name(checkbox.GetAlias(), "checkbox")
+	session.name(textField.GetAlias(), "textField")
+	session.name(selector.GetAlias(), "selector")
+	session.name(dropdown.GetAlias(), "dropdown")
+	session.addTabStops(&button, &disabledButton, &checkbox, &textField, &selector, &dropdown)
+	session.render("initial")
+	for step := 0; step < 7; step++ {
+		session.key(tcell.KeyTab, 0, tcell.ModNone)
+	}
+	session.render("after a full forward cycle")
+	for step := 0; step < 7; step++ {
+		session.key(tcell.KeyBacktab, 0, tcell.ModShift)
+	}
+	session.render("after a full backward cycle")
+}
+
+/*
+runOrderedKeyboardScenario is a method which allows you to trace ordered keyboard mode: keys typed while the
+application is calling Inkey are held and handed out one per Inkey call, a key the focused selector uses is consumed
+by it instead of being returned, and keys still held when the application stops calling Inkey are handed to the
+controls in the order typed. Normal mode is traced first for comparison.
+
+Example:
+
+	runOrderedKeyboardScenario(session)
+*/
+func runOrderedKeyboardScenario(session *traceSessionType) {
+	styleEntry := newTraceStyle()
+	layer := session.addTraceLayer("main", 0, 0, 40, 14, 1, nil)
+	selector := layer.AddSelector(styleEntry, newTraceSelection("One", "Two", "Three", "Four", "Five"), 1, 1, 5, 10, 1,
+		0, 0, false, true)
+	session.name(selector.GetAlias(), "selector")
+	session.render("initial")
+	session.click(3, 2)
+	session.note("MODE normal")
+	session.typeText("a")
+	session.key(tcell.KeyDown, 0, tcell.ModNone)
+	session.typeText("b")
+	session.render("normal mode keys")
+	SetOrderedKeyboard(true)
+	defer SetOrderedKeyboard(false)
+	session.note("MODE ordered")
+	session.inkey(1)
+	session.typeText("c")
+	session.key(tcell.KeyDown, 0, tcell.ModNone)
+	session.typeText("d")
+	session.inkey(4)
+	session.render("ordered keys read by Inkey")
+	session.typeText("e")
+	session.key(tcell.KeyDown, 0, tcell.ModNone)
+	session.expireInkey()
+	session.render("held keys released after Inkey stopped")
+	selectedValue, selectedIndex := selector.GetSelected()
+	session.note("VALUE selected=%q index=%d", selectedValue, selectedIndex)
 }

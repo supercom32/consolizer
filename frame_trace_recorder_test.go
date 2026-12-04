@@ -472,6 +472,80 @@ func (shared *traceSessionType) periodic() {
 }
 
 /*
+inkey is a method which allows you to call Inkey the given number of times, as an application's input loop does, and
+record each keystroke it returns, or nil. Afterwards the time of the last Inkey call is moved an hour ahead, so ordered
+keyboard mode keeps holding key events however long the scenario takes to reach its next step.
+
+Example:
+
+	session.inkey(3)
+*/
+func (shared *traceSessionType) inkey(callCount int) {
+	for callIndex := 0; callIndex < callCount; callIndex++ {
+		if keystroke := Inkey(); keystroke != nil {
+			shared.note("INKEY %q", string(keystroke))
+		} else {
+			shared.note("INKEY nil")
+		}
+	}
+	setLastInkeyTimeForTrace(time.Now().Add(time.Hour))
+}
+
+/*
+expireInkey is a method which allows you to make ordered keyboard mode behave as if the application had stopped
+calling Inkey 250 milliseconds ago or more, and then run the periodic update that hands the held key events to the
+controls. The last Inkey time is moved an hour back instead of waiting, so the trace does not depend on timing.
+
+Example:
+
+	session.expireInkey()
+*/
+func (shared *traceSessionType) expireInkey() {
+	shared.note("INKEY EXPIRED")
+	setLastInkeyTimeForTrace(time.Now().Add(-time.Hour))
+	shared.periodic()
+	shared.recordInputState()
+}
+
+/*
+setLastInkeyTimeForTrace is a method which allows you to set the time ordered keyboard mode treats as the application's
+last Inkey call.
+
+Example:
+
+	setLastInkeyTimeForTrace(time.Now().Add(time.Hour))
+*/
+func setLastInkeyTimeForTrace(lastInkeyTime time.Time) {
+	orderedKeyboard.mutex.Lock()
+	defer orderedKeyboard.mutex.Unlock()
+	orderedKeyboard.lastInkeyTime = lastInkeyTime
+}
+
+/*
+tabStopType is a class which allows you to accept any control that can be added to its layer's tab order.
+*/
+type tabStopType interface {
+	AddToTabIndex() error
+}
+
+/*
+addTabStops is a method which allows you to add controls to their layer's tab order in the order given, failing the
+test if any of them cannot take part in it. Tab and Shift+Tab only move between controls added this way.
+
+Example:
+
+	session.addTabStops(okButton, cancelButton)
+*/
+func (shared *traceSessionType) addTabStops(controls ...tabStopType) {
+	shared.test.Helper()
+	for controlIndex, control := range controls {
+		if err := control.AddToTabIndex(); err != nil {
+			shared.test.Fatalf("could not add control %d to the tab order: %v", controlIndex, err)
+		}
+	}
+}
+
+/*
 click is a method which allows you to inject a left button press and release at the same location.
 
 Example:
