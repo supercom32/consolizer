@@ -1,0 +1,73 @@
+package recast // import "github.com/supercom32/consolizer/recast"
+
+
+CONSTANTS
+
+const (
+	StringType = iota
+	IntType
+	Int8Type
+	Int16Type
+	Int32Type
+	Int64Type
+	UIntType
+	UInt8Type
+	UInt16Type
+	UInt32Type
+	UInt64Type
+	Float32Type
+	Float64Type
+)
+
+FUNCTIONS
+
+func GetArrayOfInterfaces(variables ...interface{}) []interface{}
+    GetArrayOfInterfaces is a method which gets an array of interfaces from a
+    variadic list of interfaces.
+
+    Example:
+
+        interfaces := GetArrayOfInterfaces(1, "test", 3.14)
+
+func GetDataType(variable interface{}) int
+    GetDataType is a method which gets the data type of a variable.
+
+    Example:
+
+        dataType := GetDataType("test")
+
+func GetNumberAsFloat64(number interface{}) float64
+    GetNumberAsFloat64 is a method which gets a number as a float64.
+
+    Example:
+
+        floatValue := GetNumberAsFloat64(12)
+
+func GetNumberAsInt(number interface{}) int
+    GetNumberAsInt is a method which gets a number as an integer.
+
+    Example:
+
+        intValue := GetNumberAsInt(12.5)
+
+func GetNumberAsInt64(number interface{}) int64
+    GetNumberAsInt64 is a method which gets a number as an int64.
+
+    Example:
+
+        int64Value := GetNumberAsInt64(12.5)
+
+func GetStringAsInt(stringToConvert string) int
+    GetStringAsInt is a method which gets a string as an integer.
+
+    Example:
+
+        intValue := GetStringAsInt("123")
+
+func GetStringAsInt64(stringToConvert string) int64
+    GetStringAsInt64 is a method which gets a string as an int64.
+
+    Example:
+
+        int64Value := GetStringAsInt64("123")
+

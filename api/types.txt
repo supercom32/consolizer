@@ -1,0 +1,2262 @@
+package types // import "github.com/supercom32/consolizer/types"
+
+
+CONSTANTS
+
+const (
+	LayerMagicHeader = "CONS"
+)
+
+FUNCTIONS
+
+func GetDropdownAlias(entry *DropdownEntryType) string
+    GetDropdownAlias is a method which retrieves the alias of a dropdown
+    control. In addition, the following should be noted:
+
+    - It returns the unique identifier for the dropdown.
+
+    - This is a convenience method that delegates to GetAlias.
+
+    - The alias is used to reference the dropdown in other operations.
+
+    Example:
+
+        GetDropdownAlias(entry)
+
+func GetProgressBarAlias(entry *ProgressBarEntryType) string
+    GetProgressBarAlias is a method which retrieves the alias of a progress bar
+    control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the progress bar.
+
+    - This is a convenience method that delegates to GetAlias.
+
+    - The alias is used to reference the progress bar in other operations.
+
+    Example:
+
+        GetProgressBarAlias(entry)
+
+func GetScrollBarAlias(entry *ScrollbarEntryType) string
+    GetScrollBarAlias is a method which retrieves the alias of a scroll bar
+    control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the scroll bar.
+
+    - This is a convenience method that delegates to GetAlias.
+
+    - The alias is used to reference the scroll bar in other operations.
+
+    Example:
+
+        GetScrollBarAlias(entry)
+
+func GetSelectorAlias(entry *SelectorEntryType) string
+    GetSelectorAlias is a method which allows you to retrieve the alias of a
+    selector control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the selector.
+
+    Example:
+
+        GetSelectorAlias(entry)
+
+func GetTextFieldAlias(entry *TextFieldEntryType) string
+    GetTextFieldAlias is a method which allows you to retrieve the alias of a
+    text field control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the text field.
+
+    - This is a convenience method that delegates to GetAlias.
+
+    - The alias is used to reference the text field in other operations.
+
+    Example:
+
+        GetTextFieldAlias(entry)
+
+func GetTextboxAlias(entry *TextboxEntryType) string
+    GetTextboxAlias is a method which allows you to retrieve the alias of a
+    textbox control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the textbox.
+
+    - This is a convenience method that delegates to GetAlias.
+
+    - The alias is used to reference the textbox in other operations.
+
+    Example:
+
+        GetTextboxAlias(entry)
+
+func GetTooltipAlias(entry *TooltipEntryType) string
+    GetTooltipAlias is a method which allows you to retrieve the alias of a
+    tooltip control.
+
+    In addition, the following should be noted:
+
+    - Returns the unique identifier for the tooltip.
+
+    - This is a convenience method that delegates to GetAlias.
+
+    - The alias is used to reference the tooltip in other operations.
+
+    Example:
+
+        GetTooltipAlias(entry)
+
+func GetViewportAlias(entry *ViewportEntryType) string
+    GetViewportAlias is a method which allows you to retrieve the alias of a
+    viewport control.
+
+    Example:
+
+        GetViewportAlias(entry)
+
+func InitializeCharacterMemory(layerEntry *LayerEntryType)
+    InitializeCharacterMemory is a method which initializes the character memory
+    for a layer.
+
+    Example:
+
+        InitializeCharacterMemory(layerEntry)
+
+func IsButtonEntryEqual(sourceButtonEntry *ButtonEntryType, targetButtonEntry *ButtonEntryType) bool
+    IsButtonEntryEqual is a method which compares two button controls for
+    equality. In addition, the following should be noted:
+
+    - It compares all properties of both buttons.
+
+    - It returns true if all properties match, false otherwise.
+
+    - It is used for change detection and state synchronization.
+
+    Example:
+
+        isEqual := IsButtonEntryEqual(&sourceButton, &targetButton)
+
+func IsCheckboxEqual(sourceCheckboxEntry *CheckboxEntryType, targetCheckboxEntry *CheckboxEntryType) bool
+    IsCheckboxEqual is a method which compares two checkbox controls for
+    equality. In addition, the following should be noted:
+
+    - It compares the base control properties, the selection state, and whether
+    the label is drawn first.
+
+    Example:
+
+        IsCheckboxEqual(sourceCheckboxEntry, targetCheckboxEntry)
+
+func IsDropdownEntryEqual(sourceDropdownEntry *DropdownEntryType, targetDropdownEntry *DropdownEntryType) bool
+    IsDropdownEntryEqual is a method which compares two dropdown controls for
+    equality. In addition, the following should be noted:
+
+    - It compares all properties of both dropdowns.
+
+    - It returns true if all properties match, false otherwise.
+
+    - It is used for change detection and state synchronization.
+
+    Example:
+
+        IsDropdownEntryEqual(sourceDropdownEntry, targetDropdownEntry)
+
+func IsLabelEntryEqual(sourceLabelEntry *LabelEntryType, targetLabelEntry *LabelEntryType) bool
+    IsLabelEntryEqual is a method which compares two label controls for
+    equality.
+
+    Example:
+
+        IsLabelEntryEqual(&sourceLabelEntry, &targetLabelEntry)
+
+func IsProgressBarEntryEqual(sourceProgressBarEntry *ProgressBarEntryType, targetProgressBarEntry *ProgressBarEntryType) bool
+    IsProgressBarEntryEqual is a method which compares two progress bar controls
+    for equality. In addition, the following should be noted:
+
+    - Compares all properties of both progress bars.
+
+    - Returns true if all properties match, false otherwise.
+
+    - Used for change detection and state synchronization.
+
+    Example:
+
+        IsProgressBarEntryEqual(sourceProgressBarEntry, targetProgressBarEntry)
+
+func IsRadioButtonEqual(sourceRadioButtonEntry *RadioButtonEntryType, targetRadioButtonEntry *RadioButtonEntryType) bool
+    IsRadioButtonEqual is a method which compares two radio button entries for
+    equality and returns true if they are equal.
+
+    Example:
+
+        IsRadioButtonEqual(sourceRadioButtonEntry, targetRadioButtonEntry)
+
+func IsScrollbarEntryEqual(sourceScrollbarEntry *ScrollbarEntryType, targetScrollBarEntry *ScrollbarEntryType) bool
+    IsScrollbarEntryEqual is a method which compares two scroll bar entries for
+    equality and returns true if they are equal.
+
+    Example:
+
+        IsScrollbarEntryEqual(sourceScrollbarEntry, targetScrollBarEntry)
+
+func IsSelectorEntryEqual(sourceSelectorEntry *SelectorEntryType, targetSelectorEntry *SelectorEntryType) bool
+    IsSelectorEntryEqual is a method which allows you to compare two selector
+    controls for equality. In addition, the following should be noted:
+
+    - Compares all properties of both selectors.
+
+    Example:
+
+        IsSelectorEntryEqual(sourceSelectorEntry, targetSelectorEntry)
+
+func IsTextFieldEntryEqual(sourceTextFieldEntry *TextFieldEntryType, targetTextFieldEntry *TextFieldEntryType) bool
+    IsTextFieldEntryEqual is a method which allows you to compare two text field
+    controls for equality. In addition, the following should be noted:
+
+    - Compares all properties of both text fields.
+
+    - Returns true if all properties match, false otherwise.
+
+    - Used for change detection and state synchronization.
+
+    Example:
+
+        IsTextFieldEntryEqual(sourceTextFieldEntry, targetTextFieldEntry)
+
+func IsTextboxEntryEqual(sourceTextboxEntry *TextboxEntryType, targetTextboxEntry *TextboxEntryType) bool
+    IsTextboxEntryEqual is a method which allows you to compare two textbox
+    controls for equality. In addition, the following should be noted:
+
+    - Compares all properties of both textboxes.
+
+    - Returns true if all properties match, false otherwise.
+
+    - Used for change detection and state synchronization.
+
+    Example:
+
+        IsTextboxEntryEqual(sourceTextboxEntry, targetTextboxEntry)
+
+func IsTooltipEntryEqual(sourceTooltipEntry *TooltipEntryType, targetTooltipEntry *TooltipEntryType) bool
+    IsTooltipEntryEqual is a method which allows you to compare two tooltip
+    controls for equality.
+
+    In addition, the following should be noted:
+
+    - Compares all properties of both tooltips.
+
+    - Returns true if all properties match, false otherwise.
+
+    - Used for change detection and state synchronization.
+
+    Example:
+
+        IsTooltipEntryEqual(sourceTooltipEntry, targetTooltipEntry)
+
+func IsViewportEntryEqual(sourceViewportEntry *ViewportEntryType, targetViewportEntry *ViewportEntryType) bool
+    IsViewportEntryEqual is a method which allows you to compare two viewport
+    controls for equality.
+
+    Example:
+
+        IsViewportEntryEqual(sourceViewportEntry, targetViewportEntry)
+
+func LogInfo(info string)
+    LogInfo is a method which appends information to a log file.
+
+    Example:
+
+        LogInfo(info)
+
+func WriteAnsiStringFromBase64(base64String string) error
+    WriteAnsiStringFromBase64 is a method which decodes a base64 string to ANSI
+    and writes it to the specified file. In addition, the following should be
+    noted:
+
+    - This is useful for comparing expected and actual values when tests fail.
+
+    Example:
+
+        err := WriteAnsiStringFromBase64(base64String)
+
+
+TYPES
+
+type AssetListType struct {
+	PreloadedImageList []PreloadedImageListEntryType
+	ImageList          []ImageListEntryType
+}
+    AssetListType is a structure which contains a list of images and preloaded
+    images to be loaded by the engine.
+
+func NewAssetList() AssetListType
+    NewAssetList is a constructor which creates a new asset list.
+
+    Example:
+
+        assetList := NewAssetList()
+
+func (shared *AssetListType) AddImage(fileName string)
+    AddImage is a method which adds an image file to the asset list.
+
+    Example:
+
+        assetList.AddImage("image.png")
+
+func (shared *AssetListType) AddPreloadedImage(fileName string, imageStyle ImageStyleEntryType, widthInCharacters int, heightInCharacters int, blurSigma float64)
+    AddPreloadedImage is a method which adds a pre-configured image to the asset
+    list.
+
+    Example:
+
+        assetList.AddPreloadedImage("image.png", style, 80, 24, 0.0)
+
+func (shared *AssetListType) Clear()
+    Clear is a method which removes all images and preloaded images from the
+    asset list.
+
+    Example:
+
+        assetList.Clear()
+
+type AttributeEntryType struct {
+	ForegroundColor         constants.ColorType
+	BackgroundColor         constants.ColorType
+	IsBold                  bool
+	IsUnderlined            bool
+	IsReversed              bool
+	IsBlinking              bool
+	IsItalic                bool
+	IsBackgroundTransparent bool
+	IsForegroundTransparent bool
+	ForegroundAlphaValue    float32
+	BackgroundAlphaValue    float32
+	CellUserId              int
+	CellControlId           int // The unique ID of a control type
+	CellControlLocation     int // The relative location of a cell from within a control
+	CellControlAlias        string
+	CellType                int    // The type of control a cell belongs to
+	CellUserAlias           string // The alias of the cell control.
+}
+    AttributeEntryType is a structure which contains the visual and metadata
+    properties for a single terminal cell.
+
+func NewAttributeEntry(existingAttributeEntry ...*AttributeEntryType) AttributeEntryType
+    NewAttributeEntry is a constructor which creates a new attribute entry.
+    In addition, the following should be noted:
+
+    - Initializes an attribute entry with default values.
+
+    - Can optionally copy properties from an existing attribute entry.
+
+    - Sets up all visual and control-specific attributes.
+
+    Example:
+
+        attributeEntry := NewAttributeEntry(&existingAttributeEntry)
+
+func (shared AttributeEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    an attribute entry. In addition, the following should be noted:
+
+    - Returns a formatted JSON string of the attribute entry's state.
+
+    - Useful for debugging and logging purposes.
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        jsonString := attributeEntry.GetEntryAsJsonDump()
+
+func (shared AttributeEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes an attribute entry to JSON.
+    In addition, the following should be noted:
+
+    - Converts the attribute entry's state to a JSON representation.
+
+    - Includes all visual and control-specific attributes.
+
+    - Used for saving and loading attribute configurations.
+
+    Example:
+
+        jsonData, err := attributeEntry.MarshalJSON()
+
+type BarStyle struct {
+	ForegroundColor constants.ColorType
+	BackgroundColor constants.ColorType
+}
+    BarStyle is a structure which represents styles for bars.
+
+    Example:
+
+        var barStyle BarStyle
+
+type BaseControlType struct {
+	Mutex            *sync.Mutex
+	StyleEntry       TuiStyleEntryType
+	Alias            string
+	XLocation        int
+	YLocation        int
+	Width            int
+	Height           int
+	IsEnabled        bool
+	IsVisible        bool
+	Label            string
+	IsBorderDrawn    bool
+	TooltipAlias     string
+	IsTooltipEnabled bool
+}
+    BaseControlType is a structure which represents the base properties for all
+    UI controls. In addition, the following should be noted:
+
+    - It includes common attributes like position, size, visibility, and
+    styling.
+
+    - It uses a mutex to ensure thread-safe access to its properties.
+
+    Example:
+
+        baseControl := BaseControlType{}
+
+func NewBaseControl() BaseControlType
+    NewBaseControl is a constructor which creates a new base control with
+    default values. In addition, the following should be noted:
+
+    - It initializes all fields with sensible defaults.
+
+    - It creates a new mutex for thread safety.
+
+    - It sets up a default style entry.
+
+    - All numeric fields are initialized to 0.
+
+    - Boolean fields are initialized to true where appropriate.
+
+    Example:
+
+        baseControl := NewBaseControl()
+
+func (shared *BaseControlType) GetAlias() string
+    GetAlias is a method which retrieves the alias of a control. In addition,
+    the following should be noted:
+
+    - It returns the unique identifier for the control.
+
+    - This alias is used to reference the control in other operations.
+
+    - The alias is set when the control is created.
+
+    Example:
+
+        alias := baseControl.GetAlias()
+
+func (shared *BaseControlType) GetBounds() (int, int, int, int)
+    GetBounds is a method which retrieves the position and size of a control.
+    In addition, the following should be noted:
+
+    - It returns the X and Y location coordinates.
+
+    - It returns the width and height of the control.
+
+    - These values can be used for collision detection and layout calculations.
+
+    Example:
+
+        x, y, w, h := baseControl.GetBounds()
+
+func (shared BaseControlType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    a control. In addition, the following should be noted:
+
+    - It returns a formatted JSON string of the control's state.
+
+    - It is useful for debugging and logging purposes.
+
+    - It panics if JSON marshaling fails.
+
+    Example:
+
+        jsonString := baseControl.GetEntryAsJsonDump()
+
+func (shared *BaseControlType) IsEqual(other *BaseControlType) bool
+    IsEqual is a method which compares two controls for equality. In addition,
+    the following should be noted:
+
+    - It compares all base control properties.
+
+    - It returns true if all properties match, false otherwise.
+
+    - It is used for change detection and state synchronization.
+
+    Example:
+
+        isEqual := baseControl.IsEqual(otherControl)
+
+func (shared BaseControlType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a control to JSON. In addition,
+    the following should be noted:
+
+    - It converts the control's state to a JSON representation.
+
+    - It includes all base control properties.
+
+    - It is used for saving and loading control configurations.
+
+    Example:
+
+        jsonData, err := baseControl.MarshalJSON()
+
+func (shared *BaseControlType) SetEnabled(enabled bool)
+    SetEnabled is a method which enables or disables a control. In addition,
+    the following should be noted:
+
+    - When disabled, the control will not respond to user input.
+
+    - The visual appearance may change to indicate the disabled state.
+
+    - This state can be used to implement control dependencies.
+
+    Example:
+
+        baseControl.SetEnabled(false)
+
+func (shared *BaseControlType) SetPosition(x, y int)
+    SetPosition is a method which sets the position of a control. In addition,
+    the following should be noted:
+
+    - It updates the X and Y location coordinates.
+
+    - These values determine where the control is drawn on the screen.
+
+    - The position is relative to the parent layer's origin.
+
+    Example:
+
+        baseControl.SetPosition(10, 20)
+
+func (shared *BaseControlType) SetSize(width, height int)
+    SetSize is a method which sets the dimensions of a control. In addition,
+    the following should be noted:
+
+    - It updates the width and height of the control.
+
+    - These values determine the control's visible area.
+
+    - The size affects how the control is drawn and how it responds to input.
+
+    Example:
+
+        baseControl.SetSize(80, 24)
+
+func (shared *BaseControlType) SetStyle(style TuiStyleEntryType)
+    SetStyle is a method which changes the visual appearance of a control.
+    In addition, the following should be noted:
+
+    - It updates the control's style entry with new visual properties.
+
+    - It affects colors, borders, and other visual attributes.
+
+    - The style can be changed dynamically at runtime.
+
+    Example:
+
+        baseControl.SetStyle(style)
+
+func (shared *BaseControlType) SetVisible(visible bool)
+    SetVisible is a method which shows or hides a control. In addition,
+    the following should be noted:
+
+    - When hidden, the control is not drawn and does not respond to input.
+
+    - The control's state is preserved while hidden.
+
+    - This can be used to implement dynamic interfaces.
+
+    Example:
+
+        baseControl.SetVisible(false)
+
+type ButtonEntryType struct {
+	BaseControlType
+	IsPressed  bool
+	IsSelected bool
+}
+    ButtonEntryType is a structure which represents a button control.
+    In addition, the following should be noted:
+
+    - It includes base control properties and the pressed and selected states of
+    the button.
+
+    Example:
+
+        buttonEntry := ButtonEntryType{}
+
+func NewButtonEntry(existingButtonEntry ...*ButtonEntryType) ButtonEntryType
+    NewButtonEntry is a constructor which creates a new button control.
+    In addition, the following should be noted:
+
+    - It initializes a button with default values.
+
+    - It can optionally copy properties from an existing button.
+
+    - It sets up the base control properties and button-specific fields.
+
+    Example:
+
+        buttonEntry := NewButtonEntry(&existingButtonEntry)
+
+func (shared ButtonEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a button control to JSON.
+    In addition, the following should be noted:
+
+    - It converts the button's state to a JSON representation.
+
+    - It includes the base control properties and button-specific fields.
+
+    - It is used for saving and loading button configurations.
+
+    Example:
+
+        jsonData, err := buttonEntry.MarshalJSON()
+
+type ButtonStyle struct {
+	RaisedColor        constants.ColorType
+	ForegroundColor    constants.ColorType
+	BackgroundColor    constants.ColorType
+	LabelDisabledColor constants.ColorType
+	// StyleMode selects the rendering: constants.ButtonStyleBeveled (default, two-tone 3D frame),
+	// constants.ButtonStyleFlat (single-colour frame, no bevel), or constants.ButtonStyleBorderless (no frame).
+	StyleMode int
+	// PressedForegroundColor and PressedBackgroundColor are used only by the flat and borderless modes, which
+	// have no bevel to flip, to signal the pressed state.
+	PressedForegroundColor constants.ColorType
+	PressedBackgroundColor constants.ColorType
+	// FocusedForegroundColor and FocusedBackgroundColor are drawn while the control has keyboard focus. A colour left
+	// unset (zero) falls back to the normal colour, and if the result would look the same as the unfocused control,
+	// the normal colours are swapped instead, so focus always stays visible.
+	FocusedForegroundColor constants.ColorType
+	FocusedBackgroundColor constants.ColorType
+}
+    ButtonStyle is a structure which contains styles for buttons.
+
+    Example:
+
+        var buttonStyle ButtonStyle
+
+type Cell struct {
+	Char  rune
+	Color byte
+}
+    Cell is a structure which represents a single character cell with a
+    character and color.
+
+type CharacterEntryType struct {
+	Character      rune
+	AttributeEntry AttributeEntryType
+	LayerAlias     string
+	ParentAlias    string
+}
+    CharacterEntryType is a structure which represents a single character cell
+    in the terminal. In addition, the following should be noted:
+
+    - It contains the character rune, its visual attributes, and its layer and
+    parent relationships.
+
+    Example:
+
+        var character types.CharacterEntryType
+
+func NewCharacterEntry(existingCharacterEntry ...*CharacterEntryType) CharacterEntryType
+    NewCharacterEntry is a constructor which creates a new character entry.
+    In addition, the following should be noted:
+
+    - It initializes a character entry with default values.
+
+    - It sets up a character with specified properties like foreground color,
+    background color, and character value.
+
+    - The character can be used to render text in the terminal interface.
+
+    Example:
+
+        NewCharacterEntry(existingCharacterEntry)
+
+func (shared CharacterEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which retrieves a JSON string representation
+    of the character entry. In addition, the following should be noted:
+
+    - It returns a formatted JSON string of the character entry.
+
+    - It is used for debugging and logging purposes.
+
+    - The output is human-readable and includes all character properties.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared CharacterEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a character entry to JSON.
+    In addition, the following should be noted:
+
+    - It implements the json.Marshaler interface for CharacterEntryType.
+
+    - It converts the character entry to a JSON string representation.
+
+    - It is used for serializing character entries when saving state or
+    transmitting data.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type CheckboxEntryType struct {
+	BaseControlType
+	IsSelected   bool
+	IsLabelFirst bool
+}
+    CheckboxEntryType is a structure which represents a checkbox control.
+
+func NewCheckboxEntry(existingCheckboxEntry ...*CheckboxEntryType) CheckboxEntryType
+    NewCheckboxEntry is a constructor which creates a new checkbox control.
+    In addition, the following should be noted:
+
+    - It initializes a checkbox with default values.
+
+    - It can optionally copy properties from an existing checkbox.
+
+    - It uses Unicode characters U+2610 and U+2611 for rendering states.
+
+    Example:
+
+        NewCheckboxEntry(existingCheckboxEntry)
+
+func (shared CheckboxEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which retrieves a JSON string representation
+    of a checkbox control. In addition, the following should be noted:
+
+    - It returns a formatted JSON string of the checkbox's state.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared CheckboxEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a checkbox control to JSON.
+    The result is a single flat JSON object holding every base control property
+    alongside the checkbox's selection state and whether its label is drawn
+    first. In addition, the following should be noted:
+
+      - The base control properties are produced by BaseControlType's own
+        MarshalJSON and then merged with the checkbox fields. Embedding
+        BaseControlType in an anonymous struct instead would promote that
+        MarshalJSON to the anonymous struct, which would silently drop every
+        checkbox field from the output.
+
+      - Because the fields are merged through a map, the keys in the output are
+        in sorted order.
+
+    Example:
+
+        jsonData, err := checkboxEntry.MarshalJSON()
+
+type CheckboxStyle struct {
+	ForegroundColor     constants.ColorType
+	BackgroundColor     constants.ColorType
+	SelectedCharacter   rune
+	UnselectedCharacter rune
+	// FocusedForegroundColor and FocusedBackgroundColor are drawn while the control has keyboard focus. A colour left
+	// unset (zero) falls back to the normal colour, and if the result would look the same as the unfocused control,
+	// the normal colours are swapped instead, so focus always stays visible.
+	FocusedForegroundColor constants.ColorType
+	FocusedBackgroundColor constants.ColorType
+}
+    CheckboxStyle is a structure which contains styles for checkboxes.
+
+    Example:
+
+        var checkboxStyle CheckboxStyle
+
+type DropdownEntryType struct {
+	BaseControlType
+	SelectionEntry   SelectionEntryType
+	ScrollbarAlias   string
+	SelectorAlias    string
+	ItemWidth        int
+	ItemSelected     int
+	IsTrayOpen       bool
+	ViewportPosition int
+}
+    DropdownEntryType is a structure which represents a dropdown control.
+
+func NewDropdownEntry(existingSelectorEntry ...*DropdownEntryType) DropdownEntryType
+    NewDropdownEntry is a constructor which creates a new dropdown control.
+    In addition, the following should be noted:
+
+    - It initializes a dropdown with default values.
+
+    - It can optionally copy properties from an existing dropdown.
+
+    - It sets up the base control properties and dropdown-specific fields.
+
+    Example:
+
+        NewDropdownEntry(existingSelectorEntry)
+
+func (shared DropdownEntryType) GetAlias() string
+    GetAlias is a method which retrieves the alias of a dropdown control.
+    In addition, the following should be noted:
+
+    - It returns the unique identifier for the dropdown.
+
+    - This alias is used to reference the dropdown in other operations.
+
+    - The alias is set when the dropdown is created.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared DropdownEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which retrieves a JSON string representation
+    of a dropdown control. In addition, the following should be noted:
+
+    - It returns a formatted JSON string of the dropdown's state.
+
+    - It is useful for debugging and logging purposes.
+
+    - It panics if JSON marshaling fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared DropdownEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a dropdown control to JSON.
+    In addition, the following should be noted:
+
+    - It converts the dropdown's state to a JSON representation.
+
+    - It includes the base control properties and dropdown-specific fields.
+
+    - It is used for saving and loading dropdown configurations.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type DropdownStyle struct {
+	ForegroundColor constants.ColorType
+	BackgroundColor constants.ColorType
+	TextAlignment   int
+	// FocusedForegroundColor and FocusedBackgroundColor are drawn while the control has keyboard focus. A colour left
+	// unset (zero) falls back to the normal colour, and if the result would look the same as the unfocused control,
+	// the normal colours are swapped instead, so focus always stays visible.
+	FocusedForegroundColor constants.ColorType
+	FocusedBackgroundColor constants.ColorType
+}
+    DropdownStyle is a structure which contains styles for dropdowns.
+
+    Example:
+
+        var dropdownStyle DropdownStyle
+
+type FileMenuEntryType struct {
+	LayerAlias         string
+	Alias              string
+	StyleEntry         TuiStyleEntryType
+	MenuHeadings       []string
+	MenuSelections     []SelectionEntryType
+	XLocation          int
+	YLocation          int
+	DynamicWidth       bool
+	HeadingWidth       int
+	ActiveHeadingIndex int
+	IsSubmenuOpen      bool
+	IsEnabled          bool
+	// Selectors for each menu heading
+	SelectorAliases []string
+	// Tooltip for the file menu
+	TooltipAlias string
+}
+    FileMenuEntryType is a structure which represents a file menu entry in
+    memory.
+
+func NewFileMenuEntry() FileMenuEntryType
+    NewFileMenuEntry is a constructor which creates a new file menu entry.
+    In addition, the following should be noted:
+
+    - Initializes a file menu entry with default values.
+
+    - Used for managing file menus in the TUI.
+
+    - Sets up arrays for selector aliases.
+
+    Example:
+
+        NewFileMenuEntry()
+
+type FileMenuStyle struct {
+	ForegroundColor          constants.ColorType
+	BackgroundColor          constants.ColorType
+	HighlightForegroundColor constants.ColorType
+	HighlightBackgroundColor constants.ColorType
+}
+    FileMenuStyle is a structure which contains styles for file menus.
+
+    Example:
+
+        var fileMenuStyle FileMenuStyle
+
+type FontEntryType struct {
+	Name                  string
+	FontType              byte
+	Spacing               byte
+	Height                int
+	CharList              []uint16
+	FontData              []byte
+	Glyphs                []*Glyph
+	CharacterSpacing      int
+	BlankSizeInCharacters int
+}
+    FontEntryType is a structure which represents a single font and its
+    properties.
+
+func (shared FontEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    the FontEntryType.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared FontEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which marshals the FontEntryType into a JSON byte
+    array.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type FontFamilyType struct {
+	Fonts []*FontEntryType
+}
+    FontFamilyType is a structure which represents a collection of fonts.
+
+type FrameStyle struct {
+	UpperLeftCorner     rune
+	UpperRightCorner    rune
+	HorizontalLine      rune
+	LeftSideTConnector  rune
+	RightSideTConnector rune
+	UpSideTConnector    rune
+	DownSideTConnector  rune
+	VerticalLine        rune
+	LowerRightCorner    rune
+	LowerLeftCorner     rune
+	CrossConnector      rune
+	DesktopPattern      rune
+	IsSquareFont        bool
+	ForegroundColor     constants.ColorType
+	BackgroundColor     constants.ColorType
+}
+    FrameStyle is a structure which contains character definitions for UI
+    elements.
+
+    Example:
+
+        var frameStyle FrameStyle
+
+type Glyph struct {
+	Width, Height int
+	Cells         []Cell
+}
+    Glyph is a structure which represents a single character glyph with its
+    width, height, and cells.
+
+type ImageComposerEntryType struct {
+	// Has unexported fields.
+}
+    ImageComposerEntryType is a structure which represents a collection of
+    images to be composed together.
+
+func NewImageComposerEntry() ImageComposerEntryType
+    NewImageComposerEntry is a constructor which creates a new image composer
+    entry.
+
+    Example:
+
+        NewImageComposerEntry()
+
+type ImageComposerImageEntryType struct {
+	ImageData   image.Image
+	XLocation   int
+	YLocation   int
+	Width       int
+	Height      int
+	ImageStyle  ImageStyleEntryType
+	EffectStyle constants.EffectStyle
+	EffectStep  float64
+	ZOrder      int
+	IsVisible   bool
+	AlphaValue  float32
+}
+    ImageComposerImageEntryType is a structure which represents an individual
+    image within an image composer.
+
+func NewImageComposerImageEntry() ImageComposerImageEntryType
+    NewImageComposerImageEntry is a constructor which creates a new image
+    composer image entry.
+
+    Example:
+
+        NewImageComposerImageEntry()
+
+type ImageEntryType struct {
+	ImageData  image.Image
+	LayerEntry LayerEntryType
+}
+    ImageEntryType is a structure which represents an image and its associated
+    layer entry.
+
+func NewImageEntry(existingImageEntry ...*ImageEntryType) ImageEntryType
+    NewImageEntry is a constructor which creates a new image entry. In addition,
+    the following should be noted:
+
+    - If an existing image entry is provided, the new image entry will be a
+    clone of it.
+
+    Example:
+
+        NewImageEntry()
+
+func (shared ImageEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    the image entry.
+
+    Example:
+
+        GetEntryAsJsonDump()
+
+func (shared ImageEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which marshals the image entry into a JSON byte
+    array.
+
+    Example:
+
+        MarshalJSON()
+
+type ImageListEntryType struct {
+	FileName  string
+	FileAlias string
+}
+    ImageListEntryType is a structure which represents a single image entry in
+    an asset list.
+
+type ImageStyleEntryType struct {
+	DrawingStyle                 constants.ImageStyle
+	IsHistogramEqualized         bool
+	IsGrayscale                  bool
+	IsWidthAspectRatioPreserved  bool
+	IsHeightAspectRatioPreserved bool
+	DitheringStyle               constants.DitheringStyle
+	DitheringIntensity           float64
+	BlurSigmaIntensity           float64
+	TransparentForegroundPenalty float64
+	AggressiveCoverageThreshold  float64
+	AggressiveErrorThreshold     float64
+	RandomSeed                   int64
+}
+    ImageStyleEntryType is a structure which represents the styling
+    configuration for an image. In addition, the following should be noted:
+
+    - DitheringIntensity: This is a multiplier for the dithering effect. A value
+    of 1.0 means no change.
+
+      - BlurSigmaIntensity: This is the sigma value used for blurring after
+        resizing. A value of 0.0 means no blurring.
+
+      - TransparentForegroundPenalty: This is a penalty value used when
+        selecting the best block element. A higher value makes it less likely
+        that a transparent foreground will be chosen if it would result in a
+        loss of detail.
+
+      - AggressiveCoverageThreshold: This is the minimum percentage of opaque
+        pixels (0.0 to 1.0) required within a cell to consider it for rendering.
+        Cells with coverage below this threshold may be culled unless they are a
+        very good fit.
+
+      - AggressiveErrorThreshold: This is the maximum allowed error for a
+        low-coverage cell to survive culling. Lower values make culling more
+        aggressive.
+
+func NewImageStyleEntry(existingImageStyleEntry ...*ImageStyleEntryType) ImageStyleEntryType
+    NewImageStyleEntry is a constructor which creates a new image style entry.
+
+    Example:
+
+        NewImageStyleEntry(existingImageStyleEntry)
+
+type LabelEntryType struct {
+	BaseControlType
+	IsBackgroundTransparent bool
+}
+    LabelEntryType is a structure which represents a label control entry.
+
+func NewLabelEntry(existingLabelEntry ...*LabelEntryType) LabelEntryType
+    NewLabelEntry is a constructor which creates a new label control.
+    In addition, the following should be noted:
+
+    - If an existing label entry is provided, the new label entry will be a
+    clone of it.
+
+    Example:
+
+        NewLabelEntry()
+
+func (shared LabelEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    a label control. In addition, the following should be noted:
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        GetEntryAsJsonDump()
+
+func (shared LabelEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a label control to JSON.
+
+    Example:
+
+        MarshalJSON()
+
+type LabelStyle struct {
+	ForegroundColor constants.ColorType
+	BackgroundColor constants.ColorType
+}
+    LabelStyle is a structure which contains styles for labels.
+
+    Example:
+
+        var labelStyle LabelStyle
+
+type LayerEntryType struct {
+	Width                int
+	Height               int
+	ScreenXLocation      int
+	ScreenYLocation      int
+	CursorXLocation      int
+	CursorYLocation      int
+	ZOrder               int
+	AlphaValue           float32
+	TransitionProgress   float32
+	TransitionStyle      TransitionStyleEntryType
+	TransparencyStrategy constants.TransparencyStrategy
+	IsTopmost            bool
+	IsFocusable          bool
+	IsVisible            bool
+	LayerAlias           string
+	ParentAlias          string
+	IsParent             bool
+	DefaultAttribute     AttributeEntryType
+	CharacterMemory      [][]CharacterEntryType
+}
+    LayerEntryType is a structure which represents a layer entry.
+
+func NewLayerEntry(layerAlias string, parentAlias string, width int, height int, existingLayerEntry ...*LayerEntryType) LayerEntryType
+    NewLayerEntry is a constructor which creates a new layer entry instance.
+
+    Example:
+
+        layerEntry := NewLayerEntry(layerAlias, parentAlias, width, height, existingLayerEntry)
+
+func (shared LayerEntryType) GetAnsiBackgroundColorString(color constants.ColorType) string
+    GetAnsiBackgroundColorString is a method which returns an ANSI background
+    color string.
+
+    Example:
+
+        ansiString := instance.GetAnsiBackgroundColorString(color)
+
+func (shared LayerEntryType) GetAnsiForegroundColorString(color constants.ColorType) string
+    GetAnsiForegroundColorString is a method which returns an ANSI foreground
+    color string.
+
+    Example:
+
+        ansiString := instance.GetAnsiForegroundColorString(color)
+
+func (shared LayerEntryType) GetAnsiLocateString(xLocation int, yLocation int) string
+    GetAnsiLocateString is a method which returns an ANSI string to locate the
+    cursor at a specific position.
+
+    Example:
+
+        ansiString := instance.GetAnsiLocateString(xLocation, yLocation)
+
+func (shared LayerEntryType) GetAnsiStringFromBase64(base64String string) string
+    GetAnsiStringFromBase64 is a method which returns an ANSI string from a
+    base64 string.
+
+    Example:
+
+        ansiString := instance.GetAnsiStringFromBase64(base64String)
+
+func (shared LayerEntryType) GetBasicAnsiString() string
+    GetBasicAnsiString is a method which returns a basic ANSI string
+    representation of the layer.
+
+    Example:
+
+        ansiString := instance.GetBasicAnsiString()
+
+func (shared LayerEntryType) GetBasicAnsiStringAsBase64() string
+    GetBasicAnsiStringAsBase64 is a method which returns a basic ANSI string
+    representation of the layer as a base64 string.
+
+    Example:
+
+        base64String := instance.GetBasicAnsiStringAsBase64()
+
+func (shared LayerEntryType) GetBasicAnsiStringAsBase642() string
+    GetBasicAnsiStringAsBase642 is a method which returns a basic ANSI string
+    representation of the layer as a base64 string.
+
+    Example:
+
+        base64String := instance.GetBasicAnsiStringAsBase642()
+
+func (shared LayerEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    the layer entry.
+
+    Example:
+
+        jsonString := instance.GetEntryAsJsonDump()
+
+func (shared LayerEntryType) GetRGBColorComponents(color constants.ColorType) (int32, int32, int32)
+    GetRGBColorComponents is a method which returns the RGB color components of
+    a given color.
+
+    Example:
+
+        r, g, b := instance.GetRGBColorComponents(color)
+
+func (shared *LayerEntryType) LoadLayer(path string) error
+    LoadLayer is a method which reads a layer from a file.
+
+    Example:
+
+        err := instance.LoadLayer(path)
+
+func (shared *LayerEntryType) LoadLayerFromBytes(data []byte) error
+    LoadLayerFromBytes is a method which reads a layer from a byte slice.
+
+    Example:
+
+        err := instance.LoadLayerFromBytes(data)
+
+func (shared LayerEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes the layer entry to JSON.
+
+    Example:
+
+        jsonData, err := instance.MarshalJSON()
+
+func (shared *LayerEntryType) SaveLayer(path string) error
+    SaveLayer is a method which writes the layer to a file with zstd
+    compression.
+
+    Example:
+
+        err := instance.SaveLayer(path)
+
+type PreloadedImageListEntryType struct {
+	FileName           string
+	FileAlias          string
+	ImageStyle         ImageStyleEntryType
+	WidthInCharacters  int
+	HeightInCharacters int
+	BlurSigma          float64
+}
+    PreloadedImageListEntryType is a structure which represents a single
+    preloaded image entry in an asset list.
+
+type ProgressBarEntryType struct {
+	BaseControlType
+	Label                   string
+	Value                   int
+	MaxValue                int
+	IsBackgroundTransparent bool
+	Length                  int
+	IsVertical              bool
+}
+    ProgressBarEntryType is a structure which represents a progress bar control
+    entry.
+
+    Example:
+
+        var progressBar types.ProgressBarEntryType
+
+func NewProgressBarEntry(ExistingProgressBarEntry ...*ProgressBarEntryType) ProgressBarEntryType
+    NewProgressBarEntry is a constructor which creates a new progress bar
+    control. In addition, the following should be noted:
+
+    - Initializes a progress bar with default values.
+
+    - Can optionally copy properties from an existing progress bar.
+
+    - Sets up the base control properties and progress bar-specific fields.
+
+    Example:
+
+        NewProgressBarEntry(ExistingProgressBarEntry)
+
+func (shared ProgressBarEntryType) GetAlias() string
+    GetAlias is a method which retrieves the alias of a progress bar control.
+    In addition, the following should be noted:
+
+    - Returns the unique identifier for the progress bar.
+
+    - This alias is used to reference the progress bar in other operations.
+
+    - The alias is set when the progress bar is created.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared ProgressBarEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    a progress bar control. In addition, the following should be noted:
+
+    - Returns a formatted JSON string of the progress bar's state.
+
+    - Useful for debugging and logging purposes.
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared ProgressBarEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a progress bar control to JSON.
+    In addition, the following should be noted:
+
+    - Converts the progress bar's state to a JSON representation.
+
+    - Includes the base control properties and progress bar-specific fields.
+
+    - Used for saving and loading progress bar configurations.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type ProgressBarStyle struct {
+	UnfilledPattern         rune
+	FilledPattern           rune
+	UnfilledForegroundColor constants.ColorType
+	UnfilledBackgroundColor constants.ColorType
+	FilledForegroundColor   constants.ColorType
+	FilledBackgroundColor   constants.ColorType
+	TextForegroundColor     constants.ColorType
+	TextBackgroundColor     constants.ColorType
+	IsHighResolution        bool
+}
+    ProgressBarStyle is a structure which contains styles for progress bars.
+
+    Example:
+
+        var progressBarStyle ProgressBarStyle
+
+type RadioButtonEntryType struct {
+	BaseControlType
+	IsSelected bool
+	GroupId    int
+}
+    RadioButtonEntryType is a structure which represents a radio button control
+    entry.
+
+    Example:
+
+        var radioButton types.RadioButtonEntryType
+
+func NewRadioButtonEntry(existingRadioButtonEntry ...*RadioButtonEntryType) RadioButtonEntryType
+    NewRadioButtonEntry is a constructor which creates and returns a new radio
+    button entry instance.
+
+    Example:
+
+        NewRadioButtonEntry(existingRadioButtonEntry)
+
+func (shared RadioButtonEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    the radio button entry.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared RadioButtonEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes the radio button entry to JSON and
+    returns the resulting byte array.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type RadioButtonStyle struct {
+	ForegroundColor     constants.ColorType
+	BackgroundColor     constants.ColorType
+	SelectedCharacter   rune
+	UnselectedCharacter rune
+	// FocusedForegroundColor and FocusedBackgroundColor are drawn while the control has keyboard focus. A colour left
+	// unset (zero) falls back to the normal colour, and if the result would look the same as the unfocused control,
+	// the normal colours are swapped instead, so focus always stays visible.
+	FocusedForegroundColor constants.ColorType
+	FocusedBackgroundColor constants.ColorType
+}
+    RadioButtonStyle is a structure which contains styles for radio buttons.
+
+    Example:
+
+        var radioButtonStyle RadioButtonStyle
+
+type ScrollbarEntryType struct {
+	BaseControlType
+	Length             int
+	MaxScrollValue     int
+	ScrollValue        int
+	HandlePosition     int
+	IsHorizontal       bool
+	ScrollIncrement    int
+	ParentControlAlias string // Empty for standalone scrollbars
+	ParentControlType  int    // Constants.CellTypeTextbox, etc.
+}
+    ScrollbarEntryType is a structure which contains the properties for a scroll
+    bar control. In addition, the following should be noted:
+
+    - This type is used to represent the state of a scroll bar in the TUI.
+
+    Example:
+
+        var scrollbar types.ScrollbarEntryType
+
+func NewScrollbarEntry(existingScrollbarEntry ...*ScrollbarEntryType) ScrollbarEntryType
+    NewScrollbarEntry is a constructor which creates and returns a new scroll
+    bar control. In addition, the following should be noted:
+
+    - Initializes a scroll bar with default values.
+
+    - Can optionally copy properties from an existing scroll bar.
+
+    - Sets up the base control properties and scroll bar-specific fields.
+
+    Example:
+
+        NewScrollbarEntry(existingScrollbarEntry)
+
+func (shared ScrollbarEntryType) GetAlias() string
+    GetAlias is a method which retrieves the alias of a scroll bar control.
+    In addition, the following should be noted:
+
+    - Returns the unique identifier for the scroll bar.
+
+    - This alias is used to reference the scroll bar in other operations.
+
+    - The alias is set when the scroll bar is created.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared ScrollbarEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which returns a JSON string representation of
+    a scroll bar control. In addition, the following should be noted:
+
+    - Returns a formatted JSON string of the scroll bar's state.
+
+    - Useful for debugging and logging purposes.
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared ScrollbarEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which serializes a scroll bar control to JSON and
+    returns the resulting byte array. In addition, the following should be
+    noted:
+
+    - Converts the scroll bar's state to a JSON representation.
+
+    - Includes the base control properties and scroll bar-specific fields.
+
+    - Used for saving and loading scroll bar configurations.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type ScrollbarStyle struct {
+	TrackPattern    rune
+	Handle          rune
+	UpArrow         rune
+	DownArrow       rune
+	LeftArrow       rune
+	RightArrow      rune
+	ForegroundColor constants.ColorType
+	BackgroundColor constants.ColorType
+	HandleColor     constants.ColorType
+}
+    ScrollbarStyle is a structure which contains styles for scrollbars.
+
+    Example:
+
+        var scrollbarStyle ScrollbarStyle
+
+type SelectionEntryType struct {
+	SelectionAlias []string
+	SelectionValue []string
+}
+    SelectionEntryType is a structure which represents a list of selectable
+    items. In addition, the following should be noted:
+
+    - Used by controls like dropdowns and selectors to manage their options.
+
+    Example:
+
+        var selectionEntry types.SelectionEntryType
+
+func NewSelectionEntry() SelectionEntryType
+    NewSelectionEntry is a constructor which allows you to create a new
+    selection entry. In addition, the following should be noted:
+
+    - Initializes a selection entry with empty arrays for aliases and values.
+
+    - Used for managing lists of selectable items in controls like dropdowns and
+    selectors.
+
+    - The entry can be populated using the Add method.
+
+    Example:
+
+        NewSelectionEntry()
+
+func (shared *SelectionEntryType) Add(selectionAlias string, selectionValue string)
+    Add is a method which allows you to add a new selection item to the entry.
+    In addition, the following should be noted:
+
+    - Appends a new alias and value pair to the selection entry.
+
+    - The alias is used to identify the item, while the value is what's
+    displayed.
+
+    - Both arrays (SelectionAlias and SelectionValue) are kept in sync.
+
+    Example:
+
+        instance.Add(selectionAlias, selectionValue)
+
+func (shared *SelectionEntryType) Clear()
+    Clear is a method which allows you to remove all items from the selection
+    entry. In addition, the following should be noted:
+
+    - Sets both SelectionAlias and SelectionValue arrays to nil.
+
+    - Effectively removes all items from the selection.
+
+    - The entry can be repopulated using the Add method.
+
+    Example:
+
+        instance.Clear()
+
+func (shared *SelectionEntryType) GetSelectionCount() int
+    GetSelectionCount is a method which allows you to get the number of
+    selections currently added.
+
+    Example:
+
+        instance.GetSelectionCount()
+
+type SelectorEntryType struct {
+	BaseControlType
+	ScrollbarAlias       string
+	SelectionEntry       SelectionEntryType
+	ItemWidth            int
+	ColumnCount          int
+	NumberOfColumns      int
+	ViewportX            int
+	ViewportY            int
+	ViewportPosition     int
+	ItemHighlighted      int
+	ItemSelected         int
+	HighlightOnClickOnly bool
+	IsNewItemSelected    bool
+	SelectionSource      int
+}
+    SelectorEntryType is a structure which contains the properties for a
+    selector control. In addition, the following should be noted:
+
+    - This type is used to represent the state of a selector in the TUI.
+
+    Example:
+
+        var selector types.SelectorEntryType
+
+func NewSelectorEntry(existingSelectorEntry ...*SelectorEntryType) SelectorEntryType
+    NewSelectorEntry is a constructor which allows you to create a new selector
+    control. In addition, the following should be noted:
+
+    - Initializes a selector with default values.
+
+    - Can optionally copy properties from an existing selector.
+
+    - Sets up the base control properties and selector-specific fields.
+
+    Example:
+
+        NewSelectorEntry(existingSelectorEntry)
+
+func (shared SelectorEntryType) GetAlias() string
+    GetAlias is a method which allows you to retrieve the alias of a selector
+    control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the selector.
+
+    - This alias is used to reference the selector in other operations.
+
+    - The alias is set when the selector is created.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared SelectorEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of a selector control. In addition, the following should be
+    noted:
+
+    - Returns a formatted JSON string of the selector's state.
+
+    - Useful for debugging and logging purposes.
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared SelectorEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which allows you to serialize a selector control to
+    JSON. In addition, the following should be noted:
+
+    - Converts the selector's state to a JSON representation.
+
+    - Includes the base control properties and selector-specific fields.
+
+    - Used for saving and loading selector configurations.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type SelectorStyle struct {
+	ForegroundColor          constants.ColorType
+	BackgroundColor          constants.ColorType
+	HighlightForegroundColor constants.ColorType
+	HighlightBackgroundColor constants.ColorType
+	TextAlignment            int
+	IsSelectionCentered      bool
+	IsShadowDrawn            bool
+	// FocusedForegroundColor and FocusedBackgroundColor are drawn on the selector's border while it has keyboard
+	// focus, with the same fallback rules as the other controls' focused colours. A selector without a border shows
+	// focus through its highlighted item instead.
+	FocusedForegroundColor constants.ColorType
+	FocusedBackgroundColor constants.ColorType
+}
+    SelectorStyle is a structure which contains styles for selectors.
+
+    Example:
+
+        var selectorStyle SelectorStyle
+
+type TextCellStyleEntryType struct {
+	ForegroundColor          constants.ColorType
+	BackgroundColor          constants.ColorType
+	IsBold                   bool
+	IsUnderlined             bool
+	IsReversed               bool
+	IsBlinking               bool
+	IsItalic                 bool
+	ForegroundTransformValue float32
+	BackgroundTransformValue float32
+}
+    TextCellStyleEntryType is a structure which represents the visual style of a
+    single text cell. In addition, the following should be noted:
+
+    - Contains color and formatting information like bold, italic, and
+    underline.
+
+    Example:
+
+        var textCellStyle types.TextCellStyleEntryType
+
+func NewTextCellStyleEntry(existingAttributeEntry ...*TextCellStyleEntryType) TextCellStyleEntryType
+    NewTextCellStyleEntry is a constructor which allows you to create a new text
+    cell style entry. In addition, the following should be noted:
+
+    - Can optionally initialize properties from an existing style entry.
+
+    Example:
+
+        NewTextCellStyleEntry(existingAttributeEntry)
+
+func (shared TextCellStyleEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of a text cell style. In addition, the following should be
+    noted:
+
+    - Panics if the marshaling process fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared TextCellStyleEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which allows you to serialize a text cell style to
+    JSON. In addition, the following should be noted:
+
+    - Converts the style properties into a JSON format for persistence or
+    transmission.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type TextFieldEntryType struct {
+	BaseControlType
+	MaxLengthAllowed    int
+	DefaultValue        string
+	CursorPosition      int
+	ViewportPosition    int
+	IsPasswordProtected bool
+	CurrentValue        []rune
+	// Highlight positions
+	HighlightStart         int
+	HighlightEnd           int
+	IsHighlightActive      bool
+	IsHighlightModeToggled bool
+	// OnValueChanged, when set, is invoked synchronously with the field's trimmed current value
+	// after every keystroke that reaches this field, and any different value it returns replaces
+	// CurrentValue before the pending screen update is drawn.
+	OnValueChanged func(current string) string
+}
+    TextFieldEntryType is a structure which contains the properties for a text
+    field control. In addition, the following should be noted:
+
+    - This type is used to represent the state of a text field in the TUI.
+
+    Example:
+
+        var textField types.TextFieldEntryType
+
+func NewTextFieldEntry(existingTextFieldEntry ...*TextFieldEntryType) TextFieldEntryType
+    NewTextFieldEntry is a constructor which allows you to create a new text
+    field control. In addition, the following should be noted:
+
+    - Initializes a text field with default values.
+
+    - Can optionally copy properties from an existing text field.
+
+    - Sets up the base control properties and text field-specific fields.
+
+    Example:
+
+        NewTextFieldEntry(existingTextFieldEntry)
+
+func (shared TextFieldEntryType) GetAlias() string
+    GetAlias is a method which allows you to retrieve the alias of a text field
+    control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the text field.
+
+    - This alias is used to reference the text field in other operations.
+
+    - The alias is set when the text field is created.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared TextFieldEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of a text field control. In addition, the following should be
+    noted:
+
+    - Returns a formatted JSON string of the text field's state.
+
+    - Useful for debugging and logging purposes.
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared TextFieldEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which allows you to serialize a text field control
+    to JSON. In addition, the following should be noted:
+
+    - Converts the text field's state to a JSON representation.
+
+    - Includes the base control properties and text field-specific fields.
+
+    - Used for saving and loading text field configurations.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type TextFieldStyle struct {
+	ForegroundColor          constants.ColorType
+	BackgroundColor          constants.ColorType
+	HighlightForegroundColor constants.ColorType
+	HighlightBackgroundColor constants.ColorType
+	CursorForegroundColor    constants.ColorType
+	CursorBackgroundColor    constants.ColorType
+	FillCharacter            rune
+	FillForegroundColor      constants.ColorType
+	IsFillForegroundColorSet bool
+}
+    TextFieldStyle is a structure which contains styles for text fields.
+    FillCharacter is drawn in the cells the text does not cover,
+    and FillForegroundColor is the colour it is drawn in when
+    IsFillForegroundColorSet is true. In addition, the following should be
+    noted:
+
+      - IsFillForegroundColorSet is an explicit flag because a zero ColorType is
+        a valid colour, so a style that never sets it draws its fill characters
+        in ForegroundColor exactly as before.
+
+    Example:
+
+        var textFieldStyle TextFieldStyle
+        textFieldStyle.FillCharacter = '_'
+        textFieldStyle.FillForegroundColor = GetRGBColor(128, 128, 128)
+        textFieldStyle.IsFillForegroundColorSet = true
+
+type TextStyle struct {
+	ForegroundColor constants.ColorType
+	BackgroundColor constants.ColorType
+}
+    TextStyle is a structure which represents styles for text.
+
+    Example:
+
+        var textStyle TextStyle
+
+type TextboxEntryType struct {
+	BaseControlType
+	HorizontalScrollbarAlias string
+	VerticalScrollbarAlias   string
+	TextData                 [][]rune
+	ViewportXLocation        int
+	ViewportYLocation        int
+	CursorXLocation          int
+	CursorYLocation          int
+	// Highlight positions
+	HighlightStartX        int
+	HighlightStartY        int
+	HighlightEndX          int
+	HighlightEndY          int
+	IsHighlightActive      bool
+	IsHighlightModeToggled bool
+	// Text wrapping
+	IsWordWrapEnabled bool
+	// Auto-indent
+	IsAutoIndentEnabled bool
+}
+    TextboxEntryType is a structure which represents a textbox control.
+
+    Example:
+
+        var textbox types.TextboxEntryType
+
+func NewTexboxEntry(existingTextboxEntry ...*TextboxEntryType) TextboxEntryType
+    NewTexboxEntry is a constructor which allows you to create a new textbox
+    control. In addition, the following should be noted:
+
+    - Initializes a textbox with default values.
+
+    - Can optionally copy properties from an existing textbox.
+
+    - Sets up the base control properties and textbox-specific fields.
+
+    Example:
+
+        NewTexboxEntry(existingTextboxEntry)
+
+func (shared TextboxEntryType) GetAlias() string
+    GetAlias is a method which allows you to retrieve the alias of a textbox
+    control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the textbox.
+
+    - This alias is used to reference the textbox in other operations.
+
+    - The alias is set when the textbox is created.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared TextboxEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of a textbox control. In addition, the following should be
+    noted:
+
+    - Returns a formatted JSON string of the textbox's state.
+
+    - Useful for debugging and logging purposes.
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared TextboxEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which allows you to serialize a textbox control to
+    JSON. In addition, the following should be noted:
+
+    - Converts the textbox's state to a JSON representation.
+
+    - Includes the base control properties and textbox-specific fields.
+
+    - Used for saving and loading textbox configurations.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type TextboxStyle struct {
+	ForegroundColor          constants.ColorType
+	BackgroundColor          constants.ColorType
+	HighlightForegroundColor constants.ColorType
+	HighlightBackgroundColor constants.ColorType
+	CursorForegroundColor    constants.ColorType
+	CursorBackgroundColor    constants.ColorType
+	FillCharacter            rune
+	FillForegroundColor      constants.ColorType
+	IsFillForegroundColorSet bool
+}
+    TextboxStyle is a structure which contains styles for textboxes.
+    FillCharacter is drawn in the cells the text does not cover,
+    and FillForegroundColor is the colour it is drawn in when
+    IsFillForegroundColorSet is true. In addition, the following should be
+    noted:
+
+      - IsFillForegroundColorSet is an explicit flag because a zero ColorType is
+        a valid colour, so a style that never sets it draws its fill characters
+        in ForegroundColor exactly as before.
+
+    Example:
+
+        var textboxStyle TextboxStyle
+        textboxStyle.FillCharacter = '_'
+        textboxStyle.FillForegroundColor = GetRGBColor(128, 128, 128)
+        textboxStyle.IsFillForegroundColorSet = true
+
+type TimerEntryType struct {
+	IsTimerEnabled bool
+	StartTime      int64
+	TimerLength    int64
+}
+    TimerEntryType is a structure which represents a timer control.
+
+    Example:
+
+        var timer types.TimerEntryType
+
+func NewTimerEntry(existingTimerEntry ...*TimerEntryType) TimerEntryType
+    NewTimerEntry is a constructor which allows you to create a new timer entry.
+    In addition, the following should be noted:
+
+    - Initializes a timer entry with default values.
+
+    - Sets up a timer with a specified duration and callback function.
+
+    - The timer can be started, stopped, and reset using the appropriate
+    methods.
+
+    Example:
+
+        NewTimerEntry(existingTimerEntry)
+
+func (shared TimerEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of the timer entry. In addition, the following should be
+    noted:
+
+    - Returns a formatted JSON string of the timer entry.
+
+    - Used for debugging and logging purposes.
+
+    - The output is human-readable and includes all timer properties.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared TimerEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which allows you to convert a timer entry to JSON
+    format. In addition, the following should be noted:
+
+    - Implements the json.Marshaler interface for TimerEntryType.
+
+    - Converts the timer entry to a JSON string representation.
+
+    - Used for serializing timer entries when saving state or transmitting data.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type TooltipEntryType struct {
+	BaseControlType
+	Text               string
+	ParentControlAlias string
+	HotspotXLocation   int
+	HotspotYLocation   int
+	HotspotWidth       int
+	HotspotHeight      int
+	TooltipXLocation   int
+	TooltipYLocation   int
+	TooltipWidth       int
+	TooltipHeight      int
+	IsLocationAbsolute bool
+	IsDrawn            bool
+	HoverStartTime     time.Time
+	HoverXLocation     int
+	HoverYLocation     int
+	HoverDisplayDelay  int
+}
+    TooltipEntryType is a structure which represents a tooltip control.
+
+    Example:
+
+        var tooltip TooltipEntryType
+
+func NewTooltipEntry(existingButtonEntry ...*TooltipEntryType) TooltipEntryType
+    NewTooltipEntry is a constructor which allows you to create a new tooltip
+    control.
+
+    In addition, the following should be noted:
+
+    - Initializes a tooltip with default values.
+
+    - Can optionally copy properties from an existing tooltip.
+
+    - Sets up the base control properties and tooltip-specific fields.
+
+    Example:
+
+        NewTooltipEntry(existingButtonEntry)
+
+func (shared TooltipEntryType) GetAlias() string
+    GetAlias is a method which allows you to retrieve the alias of a tooltip
+    control. In addition, the following should be noted:
+
+    - Returns the unique identifier for the tooltip.
+
+    - This alias is used to reference the tooltip in other operations.
+
+    - The alias is set when the tooltip is created.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared TooltipEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of a tooltip control.
+
+    In addition, the following should be noted:
+
+    - Returns a formatted JSON string of the tooltip's state.
+
+    - Useful for debugging and logging purposes.
+
+    - Panics if JSON marshaling fails.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared TooltipEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which allows you to serialize a tooltip control to
+    JSON.
+
+    In addition, the following should be noted:
+
+    - Converts the tooltip's state to a JSON representation.
+
+    - Includes the base control properties and tooltip-specific fields.
+
+    - Used for saving and loading tooltip configurations.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type TooltipStyle struct {
+	ForegroundColor     constants.ColorType
+	BackgroundColor     constants.ColorType
+	TextForegroundColor constants.ColorType
+	TextBackgroundColor constants.ColorType
+	DrawWindow          bool
+}
+    TooltipStyle is a structure which contains styles for tooltips.
+
+    Example:
+
+        var tooltipStyle TooltipStyle
+
+type TransitionStyleEntryType struct {
+	TransitionType constants.TransitionType
+	Direction      constants.TransitionDirection
+	SoftEdgeWidth  float32
+	BlindCount     int
+}
+    TransitionStyleEntryType is a structure which contains the configuration for
+    a spatial transition effect.
+
+    Example:
+
+        transitionStyle := NewTransitionStyleEntry()
+
+func NewTransitionStyleEntry(existingTransitionStyleEntry ...*TransitionStyleEntryType) TransitionStyleEntryType
+    NewTransitionStyleEntry is a constructor which creates a new transition
+    style entry with default values.
+
+    Example:
+
+        transitionStyle := NewTransitionStyleEntry()
+
+type TuiStyleEntryType struct {
+	Text        TextStyle
+	Frame       FrameStyle
+	Label       LabelStyle
+	Checkbox    CheckboxStyle
+	RadioButton RadioButtonStyle
+	Scrollbar   ScrollbarStyle
+	ProgressBar ProgressBarStyle
+	TextField   TextFieldStyle
+	Textbox     TextboxStyle
+	Selector    SelectorStyle
+	Button      ButtonStyle
+	Tooltip     TooltipStyle
+	Window      WindowStyle
+	Bar         BarStyle
+	FileMenu    FileMenuStyle
+	Dropdown    DropdownStyle
+}
+    TuiStyleEntryType is a structure which contains all UI style definitions.
+
+    Example:
+
+        var tuiStyle TuiStyleEntryType
+
+func NewTuiStyleEntry(existingStyleEntry ...*TuiStyleEntryType) TuiStyleEntryType
+    NewTuiStyleEntry is a constructor which allows you to create a new
+    TuiStyleEntryType with default values or copy from an existing one.
+
+    Example:
+
+        NewTuiStyleEntry(existingStyleEntry)
+
+func (shared TuiStyleEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of the TUI style entry.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+type ViewportEntryType struct {
+	BaseControlType
+	HorizontalScrollbarAlias string
+	VerticalScrollbarAlias   string
+	TextData                 [][]rune
+	ViewportXLocation        int
+	ViewportYLocation        int
+	MaxHistoryLines          int  // Maximum number of lines to keep in history
+	IsHistoryEnabled         bool // Whether to keep history beyond what's visible
+	IsTransparent            bool // Whether the viewport background is transparent
+	IsLinesWrapped           bool // Whether text is wrapped to fit the viewport width
+	IsLineBreakPending       bool // Whether the next text printed starts a new line, as after Println
+}
+    ViewportEntryType is a structure which represents a read-only text viewport
+    control. It supports scrollback history, text wrapping, and markup codes for
+    text colorization.
+
+    Example:
+
+        var viewport ViewportEntryType
+
+func NewViewportEntry(existingViewportEntry ...*ViewportEntryType) ViewportEntryType
+    NewViewportEntry is a constructor which allows you to create a new viewport
+    control.
+
+    Example:
+
+        NewViewportEntry(existingViewportEntry)
+
+func (shared ViewportEntryType) GetAlias() string
+    GetAlias is a method which allows you to retrieve the alias of a viewport
+    control.
+
+    Example:
+
+        instance.GetAlias()
+
+func (shared ViewportEntryType) GetEntryAsJsonDump() string
+    GetEntryAsJsonDump is a method which allows you to get a JSON string
+    representation of a viewport control.
+
+    Example:
+
+        instance.GetEntryAsJsonDump()
+
+func (shared ViewportEntryType) MarshalJSON() ([]byte, error)
+    MarshalJSON is a method which allows you to serialize a viewport control to
+    JSON.
+
+    Example:
+
+        instance.MarshalJSON()
+
+type WindowStyle struct {
+	IsHeaderDrawn                       bool
+	IsFooterDrawn                       bool
+	LineDrawingTextForegroundColor      constants.ColorType
+	LineDrawingTextBackgroundColor      constants.ColorType
+	LineDrawingTextLabelColor           constants.ColorType
+	LineDrawingSunkenColor              constants.ColorType
+	LineDrawingRaisedColor              constants.ColorType
+	LineDrawingTextLabelForegroundColor constants.ColorType
+	LineDrawingTextLabelBackgroundColor constants.ColorType
+}
+    WindowStyle is a structure which contains styles for windows.
+
+    Example:
+
+        var windowStyle WindowStyle
+

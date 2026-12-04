@@ -1,0 +1,322 @@
+package stringformat // import "github.com/supercom32/consolizer/stringformat"
+
+
+FUNCTIONS
+
+func GetColumnIndexBasedOnRuneIndex(arrayOfRunes []rune, runeIndex int) int
+    GetColumnIndexBasedOnRuneIndex is a method which allows you to convert a
+    rune index within an array into the printed column offset at which that rune
+    begins. The column offset is the sum of the printed widths of every rune
+    before the given index, so a leading run of narrow runes maps one to one
+    while each preceding wide rune adds two. The rune index is clamped to the
+    closed range from zero to the array length, and passing the array length
+    returns the total printed width.
+
+    :param arrayOfRunes: The rune array being measured. :param runeIndex: The
+    rune index to locate, clamped to zero through len(arrayOfRunes). :return:
+    The zero-based printed column at which the rune at runeIndex begins.
+
+    Example:
+
+        column := GetColumnIndexBasedOnRuneIndex([]rune("a中b"), 2)
+
+func GetFilledRuneArray(lengthOfString int, character rune) []rune
+    GetFilledRuneArray is a method which creates a rune array of a specified
+    length filled with a given character.
+
+    Example:
+
+        runes := GetFilledRuneArray(5, ' ')
+
+func GetFilledString(lengthOfString int, character string) string
+    GetFilledString is a method which creates a string of a specified length
+    filled with a given character.
+
+    Example:
+
+        str := GetFilledString(5, " ")
+
+func GetFloatAsString(number interface{}) string
+    GetFloatAsString is a method which converts a numeric variable to its string
+    representation as a float.
+
+    Example:
+
+        strValue := GetFloatAsString(123.45)
+
+func GetFormattedRuneArray(arrayOfRunes []rune, desiredLengthOfArray int, textAlignment int) []rune
+    GetFormattedRuneArray is a method which gets a formatted rune array padded
+    to a desired printed width according to the requested alignment. The pad
+    amount is the difference between the desired width and the array's printed
+    width with markup excluded, and it is always distributed in COLUMNS rather
+    than rune counts so wide runes stay aligned. When the content is already
+    at least the desired width it is truncated to fit on a rune boundary and
+    returned without padding. In addition, the following should be noted:
+
+    - Centre alignment places the odd leftover column on the RIGHT side of the
+    content.
+
+    :param arrayOfRunes: The content runes to format, markup included.
+    :param desiredLengthOfArray: The printed width the result should occupy.
+    :param textAlignment: One of the constants.Alignment values selecting how
+    the pad is distributed. :return: A new rune array padded or truncated to the
+    desired printed width.
+
+    Example:
+
+        fmtRunes := GetFormattedRuneArray([]rune("test"), 10, constants.AlignmentLeft)
+
+func GetFormattedString(stringToFormat string, lengthOfString int, position int) string
+    GetFormattedString is a method which gets a formatted string based on
+    specified length and alignment.
+
+    Example:
+
+        fmtStr := GetFormattedString("test", 10, constants.AlignmentCenter)
+
+func GetIntAsString(number interface{}) string
+    GetIntAsString is a method which converts a numeric variable to its string
+    representation as an integer.
+
+    Example:
+
+        strValue := GetIntAsString(123.45)
+
+func GetLastSortedUUID() string
+    GetLastSortedUUID is a method which generates a UUID that is prefixed to
+    ensure it sorts correctly based on time.
+
+    Example:
+
+        uuid := GetLastSortedUUID()
+
+func GetMaxCharactersThatFitInStringSize(arrayOfRunes []rune, maxLengthOfString int) []rune
+    GetMaxCharactersThatFitInStringSize is a method which gets the longest
+    prefix of a rune array that fits inside a given column budget,
+    accounting for markup. It walks the array keeping a running column count
+    from GetWidthOfRuneWhenPrinted; complete markup tags are copied verbatim
+    and count zero columns, and a wide rune that would straddle the end of the
+    budget is dropped and replaced by a single blank so callers that measure the
+    result by rune count still see the slice filled to the requested width.
+
+    :param arrayOfRunes: The rune array to take a prefix from, markup included.
+    :param maxLengthOfString: The column budget the returned prefix must
+    fit within. :return: The prefix rune array, its printed width at most
+    maxLengthOfString.
+
+    Example:
+
+        runes := GetMaxCharactersThatFitInStringSize([]rune("{{red}}test{{/}}"), 2)
+
+func GetMaxCharactersThatFitInStringSizeReverse(arrayOfRunes []rune, maxLengthOfString int) int
+    GetMaxCharactersThatFitInStringSizeReverse is a method which calculates how
+    many runes from the end of an array fit within a given column budget once
+    markup has been stripped. It is the exact width inverse of the forward fit:
+    the count is the length of the suffix GetRunesThatFitInColumnCountFromEnd
+    would return, so a trailing wide rune is only counted when its full two
+    columns fit and is never partially admitted.
+
+    :param arrayOfRunes: The rune array to measure from its end, markup
+    included. :param maxLengthOfString: The column budget the counted suffix
+    must fit within. :return: The number of trailing runes that fit within the
+    column budget.
+
+    Example:
+
+        count := GetMaxCharactersThatFitInStringSizeReverse([]rune("a中b"), 3)
+
+func GetNumberOfWideCharacters(arrayOfRunes []rune) int
+    GetNumberOfWideCharacters is a method which gets the number of wide
+    characters in an array of runes.
+
+    Example:
+
+        count := GetNumberOfWideCharacters(rune("读test"))
+
+func GetRuneArrayCopy(sourceRuneArray []rune) []rune
+    GetRuneArrayCopy is a method which creates a copy of a rune array.
+
+    Example:
+
+        copy := GetRuneArrayCopy(original)
+
+func GetRuneIndexBasedOnColumnIndex(arrayOfRunes []rune, columnIndex int) int
+    GetRuneIndexBasedOnColumnIndex is a method which allows you to convert a
+    printed column offset into the index of the rune that occupies that column.
+    A column that lands on the trailing half of a wide rune resolves to that
+    rune's index, and a column greater than or equal to the total printed
+    width resolves to the array length. A negative column resolves to zero.
+    It is the inverse of GetColumnIndexBasedOnRuneIndex for arrays that contain
+    no zero-width runes.
+
+    :param arrayOfRunes: The rune array being indexed. :param columnIndex:
+    The printed column offset to resolve. :return: The rune index covering the
+    given column, or len(arrayOfRunes) when the column is past the end.
+
+    Example:
+
+        runeIndex := GetRuneIndexBasedOnColumnIndex([]rune("a中b"), 2)
+
+func GetRunesFromString(stringToConvert string) []rune
+    GetRunesFromString is a method which converts a string into an array of
+    runes.
+
+    Example:
+
+        runes := GetRunesFromString("test")
+
+func GetRunesPaddedToColumnWidth(arrayOfRunes []rune, columns int) []rune
+    GetRunesPaddedToColumnWidth is a method which allows you to right pad a
+    rune array with blank spaces until its printed width reaches a minimum
+    column count. When the array already meets or exceeds the requested width
+    it is returned unchanged, so this method never truncates. In addition,
+    the following should be noted:
+
+    - The returned slice is always a fresh copy; the input array is not mutated.
+
+    :param arrayOfRunes: The rune array to pad. :param columns: The minimum
+    printed width the result must occupy. :return: A new rune slice whose
+    printed width is at least the requested column count.
+
+    Example:
+
+        padded := GetRunesPaddedToColumnWidth([]rune("中"), 4)
+
+func GetRunesThatFitInColumnCountFromEnd(arrayOfRunes []rune, maxColumns int) ([]rune, int)
+    GetRunesThatFitInColumnCountFromEnd is a method which allows you to take the
+    longest suffix of a rune array whose printed width does not exceed a column
+    budget. It is the width inverse of GetRunesThatFitInColumnCountFromStart:
+    it never splits a wide rune, so when only a single column of budget remains
+    and the preceding rune is wide it stops without consuming it.
+
+    :param arrayOfRunes: The rune array to take a suffix from. :param
+    maxColumns: The maximum printed width the returned suffix may occupy.
+    :return: The suffix rune slice and the exact number of columns it occupies.
+
+    Example:
+
+        suffix, columnsUsed := GetRunesThatFitInColumnCountFromEnd([]rune("A中B"), 2)
+
+func GetRunesThatFitInColumnCountFromStart(arrayOfRunes []rune, maxColumns int) ([]rune, int)
+    GetRunesThatFitInColumnCountFromStart is a method which allows you to take
+    the longest prefix of a rune array whose printed width does not exceed a
+    column budget. It never splits a wide rune, so when only a single column of
+    budget remains and the next rune is wide it stops without consuming it and
+    without emitting any padding. Padding a straddling boundary is the caller's
+    responsibility via GetRunesPaddedToColumnWidth.
+
+    :param arrayOfRunes: The rune array to take a prefix from. :param
+    maxColumns: The maximum printed width the returned prefix may occupy.
+    :return: The prefix rune slice and the exact number of columns it occupies.
+
+    Example:
+
+        prefix, columnsUsed := GetRunesThatFitInColumnCountFromStart([]rune("A中B"), 2)
+
+func GetStringAsBase64(inputString string) string
+    GetStringAsBase64 is a method which encodes a string to base64.
+
+    Example:
+
+        b64 := GetStringAsBase64("test")
+
+func GetStringFromBase64(inputString string) string
+    GetStringFromBase64 is a method which decodes a base64 encoded string.
+    In addition, the following should be noted:
+
+    - This method will panic if the input string is not a valid base64 encoded
+    string.
+
+    Example:
+
+        str := GetStringFromBase64("dGVzdA==")
+
+func GetSubString(input string, start int, length int) string
+    GetSubString is a method which gets a substring from a given string.
+
+    Example:
+
+        sub := GetSubString("hello world", 0, 5)
+
+func GetTextWithoutMarkup(textString string) string
+    GetTextWithoutMarkup is a method which removes markup tags (enclosed in {{
+    and }}) from a given string.
+
+    Example:
+
+        plainText := GetTextWithoutMarkup("{{red}}test{{/}}")
+
+func GetWidthOfRuneWhenPrinted(character rune) int
+    GetWidthOfRuneWhenPrinted is a method which allows you to obtain the number
+    of terminal cells a single rune occupies when printed: 1 for a narrow rune
+    and 2 for a wide rune such as a CJK ideograph, kana, hangul, a fullwidth
+    form, or a regional indicator. It is defined as the width tcell gives a
+    cell holding only this rune, so the cells consolizer lays out always match
+    the cells tcell draws. tcell measures the rune with uniseg, and this method
+    uses the same uniseg function with the same East Asian setting. In addition,
+    the following should be noted:
+
+      - A rune that uniseg measures as zero wide, such as a combining mark or a
+        control rune, returns 1, because tcell draws a cell that holds only such
+        a rune as one cell wide.
+
+      - The two runes that uniseg measures as wider than two cells, U+2E3A
+        TWO-EM DASH (3) and U+2E3B THREE-EM DASH (4), return 2, the widest the
+        consolizer cell model can represent. tcell still draws them over 3 and 4
+        cells, so text after them on the same row is shifted in a terminal.
+
+      - Printable ASCII (0x20 through 0x7E) takes a fast path that returns 1
+        without calling uniseg.
+
+      - The rune is encoded into a fixed-size buffer on the stack, so the method
+        does not allocate.
+
+    Example:
+
+        width := GetWidthOfRuneWhenPrinted('中')
+        // width is 2.
+
+func GetWidthOfRunesWhenPrinted(arrayOfRunes []rune) int
+    GetWidthOfRunesWhenPrinted is a method which calculates the total width of
+    an array of runes when printed.
+
+    Example:
+
+        width := GetWidthOfRunesWhenPrinted(rune("test"))
+
+func GetWidthOfRunesWhenPrintedWithoutMarkup(arrayOfRunes []rune) int
+    GetWidthOfRunesWhenPrintedWithoutMarkup is a method which calculates the
+    width of runes when printed, excluding any markup characters.
+
+    Example:
+
+        width := GetWidthOfRunesWhenPrintedWithoutMarkup(rune("{{red}}test{{/}}"))
+
+func IsRuneCharacterWide(character rune) bool
+    IsRuneCharacterWide is a method which allows you to determine whether a rune
+    occupies two terminal cells when printed. It is a thin convenience wrapper
+    defined entirely in terms of the width oracle, returning true exactly when
+    GetWidthOfRuneWhenPrinted reports a width of 2. It therefore never disagrees
+    with what tcell draws and carries no width rules of its own.
+
+    :param character: The rune whose printed width is being tested. :return:
+    True when the rune is wide (occupies two cells), false otherwise.
+
+    Example:
+
+        isWide := IsRuneCharacterWide('读')
+
+func IsRuneZeroWidth(character rune) bool
+    IsRuneZeroWidth is a method which allows you to find out whether a rune
+    has no width of its own, such as a combining mark, a zero-width space,
+    or a control rune. Such runes are meant to modify or sit between other
+    characters, so they make poor stand-alone characters even though
+    tcell draws a cell holding one as one cell wide, which is the width
+    GetWidthOfRuneWhenPrinted reports for them. Printable ASCII takes the same
+    fast path as GetWidthOfRuneWhenPrinted and never allocates.
+
+    Example:
+
+        isZeroWidth := IsRuneZeroWidth('\u0301')
+        // isZeroWidth is true.
+

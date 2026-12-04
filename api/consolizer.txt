@@ -1,0 +1,4466 @@
+package consolizer // import "github.com/supercom32/consolizer"
+
+Package consolizer is a console user interface toolkit for building terminal
+applications with layered text, images, and interactive widgets.
+
+Wide-character support:
+
+CJK (double-width) runes - Chinese, Japanese, and Korean ideographs, kana,
+hangul, and the fullwidth forms block - are fully supported. Every character
+write goes through one wide-aware cell writer that emits a trailing placeholder
+cell for a wide rune, and every width decision (layout, centring, truncation,
+viewport scrolling, word wrap, hit testing) is made in printed columns rather
+than rune counts. It is safe to put CJK text into any built-in widget without
+alignment, truncation, cursor, scroll, or hit-test defects.
+
+Grapheme clusters are not supported. Emoji, emoji ZWJ sequences, and standalone
+combining marks are treated as independent runes by the width oracle and may not
+render or measure as a single glyph.
+
+Concurrency:
+
+Every exported function and method that reads or changes layers, controls,
+or focus is safe to call from any goroutine while the terminal is running.
+Input is handled on a background goroutine started by InitializeTerminal,
+and the package serializes that goroutine, its periodic timer, every redraw,
+and every call from the application behind one internal lock, so no goroutine
+ever sees a layer or control half way through a change by another.
+
+A hook the package calls, such as a text field's OnValueChanged, runs on the
+input goroutine with that lock released, so it may call any exported function,
+but it runs concurrently with the application's own goroutines.
+
+The package keeps the state of its layers and controls to itself. Every control
+is read and changed through the methods of the instance returned when it was
+added, such as a SelectorInstanceType, so the lock always applies.
+
+CONSTANTS
+
+const (
+	OS_WINDOWS = 1
+	OS_LINUX   = 2
+	OS_MAC     = 3
+	OS_OTHER   = 4
+)
+const MaxCacheCharacters = 3500000
+
+VARIABLES
+
+var Timers *memory.MemoryManager[types.TimerEntryType]
+var Button buttonType
+var Checkbox checkboxType
+var Dropdown dropdownType
+var FileMenu fileMenuType
+    FileMenu is a structure which represents a singleton instance of
+    fileMenuType.
+
+var Font fontType
+    Font is a structure which represents a global instance of fontType.
+
+var KeyboardMemory keyboardMemoryType
+    KeyboardMemory is a variable which acts as the global instance for managing
+    the current keyboard state.
+
+var Label labelType
+var MouseMemory mouseMemoryType
+    MouseMemory is a variable which acts as the global instance for managing the
+    current mouse state.
+
+var PreviousMouseMemory mouseMemoryType
+    PreviousMouseMemory is a variable which acts as the global instance for
+    managing the previous mouse state.
+
+var ProgressBar progressBarType
+var Selector selectorType
+var TextField textFieldType
+var Tooltip tooltipType
+
+FUNCTIONS
+
+func AddTextStyle(textStyleAlias string, textStyleEntry types.TextCellStyleEntryType)
+    AddTextStyle is a method which allows you to add a new printing style which
+    can be used for writing dialog text with. Dialog text printing differs from
+    regular printing, since it allows for typewriter drawing effects as well
+    as changing text attributes on the fly (color, bold, etc). In addition,
+    the following should be noted:
+
+    - This method expects you to pass in a textStyleEntry type obtained by
+    calling consolizer.NewTextStyle.
+
+    Example:
+
+        AddTextStyle("MyStyle", myStyleEntry)
+
+func BrailleFromDots(dot0, dot1, dot2, dot3, dot4, dot5, dot6, dot7 bool) rune
+    BrailleFromDots is a method which allows you to convert a set of eight dots
+    into a corresponding Braille rune.
+
+    Example:
+
+        r := BrailleFromDots(true, false, true, false, true, false, true, false)
+
+func CalculateStringLengthWithoutMarkup(text string) int
+    CalculateStringLengthWithoutMarkup is a method which allows you to calculate
+    how many screen columns a string occupies once its markup tags are removed.
+    Markup tags are sequences surrounded by "{{" and "}}", and the text is
+    measured by rune rather than by byte, so a multi-byte character such as
+    "í" counts as one column and a wide character such as "世" counts as two.
+    In addition, the following should be noted:
+
+      - An opening "{{" with no closing "}}" after it is not a tag, so both of
+        its characters are counted.
+
+    Example:
+
+        length := CalculateStringLengthWithoutMarkup("{{red}}Efraín{{/}} 世界")
+
+func ClearAllImages()
+    ClearAllImages is a method which allows you to remove all loaded images from
+    memory.
+
+    Example:
+
+        ClearAllImages()
+
+func ClearMouseMemory()
+    ClearMouseMemory is a method which resets both the current and previous
+    mouse memory states to their default values. In addition, the following
+    should be noted:
+
+    - The default x and y locations are set to -1 (off-screen).
+
+    - The default button pressed state is 0 (no buttons pressed).
+
+    - The default wheel state is an empty string (no wheel movement).
+
+    Example:
+
+        ClearMouseMemory()
+
+func ClearTabIndex()
+    ClearTabIndex is a method which allows you to reset keyboard focus
+    completely, for example when switching to a new screen. Every layer's tab
+    order, default button, and cancel button is removed, focus is cleared,
+    and any pending focus changes are discarded, so nothing carries over to the
+    next screen. In addition, the following should be noted:
+
+      - Layers marked as modal stay marked, since that is a property of the
+        layer rather than of the tab order. A modal that is still visible
+        becomes active again with nothing saved to restore.
+
+    Example:
+
+        ClearTabIndex()
+
+func ConvertImageToGrayscale(inputImage image.Image) image.Image
+    ConvertImageToGrayscale is a method which allows you to convert a color
+    image into a grayscale image while preserving transparency.
+
+    Example:
+
+        gray := ConvertImageToGrayscale(img)
+
+func DeleteAllLayers()
+    DeleteAllLayers is a method which allows you to remove all layers from
+    memory and reinitialize screen memory.
+
+    Example:
+
+        DeleteAllLayers()
+
+func DeleteTextStyle(textStyleAlias string)
+    DeleteTextStyle is a method which allows you to remove a text style that was
+    added previously. In addition, the following should be noted:
+
+    - If you attempt to delete an entry that does not exist, then no operation
+    will be performed.
+
+    Example:
+
+        DeleteTextStyle("MyStyle")
+
+func DrawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired bool)
+    DrawLayerToScreen is a method which allows you to render a text layer to the
+    visible terminal screen. In addition, the following should be noted:
+
+    - If debug is enabled, this method does nothing since the terminal is
+    virtual.
+
+      - Once RestoreTerminalSettings has torn the screen down, this becomes a
+        silent no-op instead of touching the freed screen, so it remains safe to
+        call directly from a goroutine that outlives shutdown.
+
+    Example:
+
+        DrawLayerToScreen(layerEntry, false)
+
+func FileExists(filePath string) bool
+    FileExists is a method which allows you to check whether a file is available
+    through the virtual file system without reading it. It answers exactly
+    what GetFileData would do with the same path, so it is the replacement
+    for os.Stat when files may live inside a mounted archive or embedded file
+    system. In addition, the following should be noted:
+
+      - When one or more archives or embedded file systems are mounted, only
+        the virtual file system is consulted. The path is normalized exactly as
+        reads normalize it, so spellings such as a leading "./" or backslash
+        separators give the same answer, and true is returned only for a file
+        that a mount serves. A file that exists only on the local file system
+        returns false.
+
+      - When nothing is mounted, true is returned only when the path names a
+        regular file on the local file system. Directories, missing paths,
+        and paths that cannot be inspected return false.
+
+      - A path that only names a directory always returns false, because mounts
+        index files only.
+
+      - The check is a lookup in the union index. No file is read or
+        decompressed and no archive bytes are touched, so it costs nothing even
+        for an archive mounted from memory. It is safe to call while mounts are
+        added or removed from other goroutines.
+
+      - A file that exists but cannot be read, such as a local file without
+        read permission or an encrypted entry mounted with the wrong password,
+        still returns true because FileExists does not attempt the read.
+
+    Example:
+
+        hasPortrait := FileExists("portraits/hero.png")
+
+func FloydSteinbergDithering2x2(inputImage image.Image) image.Image
+    FloydSteinbergDithering2x2 is a method which allows you to apply 2x2 Bayer
+    dithering to an image.
+
+    Example:
+
+        dithered := FloydSteinbergDithering2x2(img)
+
+func FloydSteinbergDithering4x4(inputImage image.Image) image.Image
+    FloydSteinbergDithering4x4 is a method which allows you to apply 4x4 Bayer
+    dithering to an image.
+
+    Example:
+
+        dithered := FloydSteinbergDithering4x4(img)
+
+func FloydSteinbergDithering8x8(inputImage image.Image) image.Image
+    FloydSteinbergDithering8x8 is a method which allows you to apply 8x8 Bayer
+    dithering to an image.
+
+    Example:
+
+        dithered := FloydSteinbergDithering8x8(img)
+
+func FloydSteinbergDitheringBasic(inputImage *image.Gray) image.Image
+    FloydSteinbergDitheringBasic is a method which allows you to apply basic
+    Floyd-Steinberg error diffusion dithering to an image.
+
+    Example:
+
+        dithered := FloydSteinbergDitheringBasic(grayImg)
+
+func FloydSteinbergDitheringErrorDiffusion(inputImage *image.Gray) image.Image
+    FloydSteinbergDitheringErrorDiffusion is a method which allows you to apply
+    Floyd-Steinberg error diffusion dithering to an image with a higher quality
+    error matrix.
+
+    Example:
+
+        dithered := FloydSteinbergDitheringErrorDiffusion(grayImg)
+
+func FocusNext() bool
+    FocusNext is a method which allows you to move focus to the next stop in the
+    active scope's tab order, exactly as pressing Tab does, wrapping from the
+    last stop to the first and skipping stops that cannot take focus. It returns
+    true if a stop took focus.
+
+    Example:
+
+        isMoved := FocusNext()
+
+func FocusPrevious() bool
+    FocusPrevious is a method which allows you to move focus to the previous
+    stop in the active scope's tab order, exactly as pressing Shift+Tab does,
+    wrapping from the first stop to the last and skipping stops that cannot take
+    focus. It returns true if a stop took focus.
+
+    Example:
+
+        isMoved := FocusPrevious()
+
+func GetAllTimers() map[string]*types.TimerEntryType
+    GetAllTimers is a method which retrieves all timers currently in memory.
+
+    Example:
+
+        allTimers := GetAllTimers()
+
+func GetCellIdUnderMouseLocation() int
+    GetCellIdUnderMouseLocation is a method which allows you to obtain the cell
+    ID for the text directly under your mouse cursor. In addition, the following
+    should be noted:
+
+      - If multiple text layers are being displayed, the cell ID returned will
+        be from the top-most visible text cell.
+
+      - The cell ID returned will only reflect what is currently being displayed
+        on the terminal display.
+
+      - The shared screen snapshot is copied out under a read lock before use,
+        so a concurrent UpdateDisplay call on another goroutine can never be
+        observed mid-write.
+
+    Example:
+
+        cellId := GetCellIdUnderMouseLocation()
+
+func GetCharacterOnScreen(xLocation int, yLocation int) rune
+    GetCharacterOnScreen is a method which allows you to obtain the character
+    currently being displayed on the screen at a specific location. In addition,
+    the following should be noted:
+
+      - The shared screen snapshot is copied out under a read lock before use,
+        so a concurrent UpdateDisplay call on another goroutine can never be
+        observed mid-write.
+
+    Example:
+
+        char := GetCharacterOnScreen(10, 5)
+
+func GetColor(colorIndex int) constants.ColorType
+    GetColor is a method which allows you to obtain an RGB color from a
+    predefined color palette list. This list corresponds to the 16 color ANSI
+    standard, where color 0 is Black and 15 is Bright White. In addition,
+    the following should be noted:
+
+    - If you specify a color index less than 0 or greater than 15 a panic will
+    be generated to fail as fast as possible.
+
+    Example:
+
+        color := GetColor(1)
+
+func GetCurrentTimeInMilliseconds() int64
+    GetCurrentTimeInMilliseconds is a method which gets the current epoch time
+    in milliseconds.
+
+    Example:
+
+        now := GetCurrentTimeInMilliseconds()
+
+func GetDarkenedCharacterEntry(characterEntry *types.CharacterEntryType, alphaValue float32) types.CharacterEntryType
+    GetDarkenedCharacterEntry is a method which obtains a character entry that
+    has been darkened uniformly by a specific alpha value. This is useful
+    for applying shadow effects to existing character data. In addition,
+    the following should be noted:
+
+    - The alpha value can range from 0.0 (totally dark) to 1.0 (no difference).
+
+    Example:
+
+        darkEntry := GetDarkenedCharacterEntry(entry, 0.5)
+
+func GetDarkenedColor(color constants.ColorType, percentChange float32) constants.ColorType
+    GetDarkenedColor is a method which obtains a color that has been darkened
+    uniformly by a specific amount. In addition, the following should be noted:
+
+    - The percent change can range from 0.0 (totally dark) to 1.0 (no
+    difference).
+
+      - If you pass in a percent change of less than 0.0 or greater than 1.0,
+        a panic will be generated to fail as fast as possible.
+
+    Example:
+
+        darkColor := GetDarkenedColor(constants.ColorWhite, 0.5)
+
+func GetFileData(filePath string) ([]byte, error)
+    GetFileData is a method which allows you to read the raw bytes of any file
+    through the virtual file system. This is the general purpose entry point
+    for loading file types the virtual file system has no dedicated loader for,
+    such as audio clips, save data, or configuration files, using the exact
+    same mount and shadowing rules that back images and fonts. In addition,
+    the following should be noted:
+
+      - When one or more archives or embedded file systems are mounted, only the
+        virtual file system is consulted. A path that is not found in any mount
+        returns an error even if it exists on the local file system.
+
+      - When nothing is mounted, the file is read directly from the local file
+        system, so this method behaves identically with or without a virtual
+        file system in place.
+
+      - Use FileExists to ask whether a file is available under these same rules
+        without reading it.
+
+    Example:
+
+        data, err := GetFileData("sounds/click.wav")
+
+func GetFileReader(filePath string) (io.ReadCloser, error)
+    GetFileReader is a method which allows you to obtain a streaming reader for
+    any file through the virtual file system. This lets your own loaders consume
+    arbitrary file formats without first deciding whether to read the whole file
+    into memory. In addition, the following should be noted:
+
+      - The returned reader serves an in memory copy of the file contents rather
+        than a live handle into the archive, so it remains valid even after the
+        owning mount is later released with UnmountVirtualFileSystem.
+
+    Example:
+
+        reader, err := GetFileReader("data/save.bin")
+        defer reader.Close()
+
+func GetFocusedControl() (string, string, int)
+    GetFocusedControl is a method which allows you to obtain the control that
+    currently has keyboard focus, so that an application can act on it or
+    restore focus to it later. It returns the alias of the layer the control
+    belongs to, the alias of the control, and its cell type as one of the
+    constants.CellType values. When no control has focus, empty aliases and
+    constants.NullControlType are returned. In addition, the following should be
+    noted:
+
+      - Focus is brought into a valid state first, so a control that was
+        disabled, hidden, or deleted since the last event is never reported.
+
+      - While a dropdown's tray is open, the dropdown itself is reported rather
+        than the internal selector that draws its tray.
+
+      - The value is a consistent snapshot, but a later event or call may change
+        focus as soon as this method returns.
+
+    Example:
+
+        layerAlias, controlAlias, controlType := GetFocusedControl()
+
+func GetImageLayerAsAsciiColorArt(sourceImageData image.Image, imageStyle types.ImageStyleEntryType, widthInCharacters int, heightInCharacters int, blurSigma float64) types.LayerEntryType
+    GetImageLayerAsAsciiColorArt is a method which allows you to convert an
+    image into a text layer using ASCII characters to represent brightness
+    levels. In addition, the following should be noted:
+
+      - The blur sigma controls how much blurring occurs after your image has
+        been resized. This allows you to soften your image before it is rendered
+        in ansi so that hard edges are removed. A value of 0.0 means no blurring
+        will occur, with higher values increasing the blur factor.
+
+    Example:
+
+        layer := GetImageLayerAsAsciiColorArt(img, style, 80, 24, 0.5)
+
+func GetMouseStatus() (int, int, uint, string)
+    GetMouseStatus is a method which retrieves the current mouse status
+    including position, button state, and wheel state. In addition, the
+    following should be noted:
+
+    - This method is thread-safe as it uses mutex locks to prevent race
+    conditions.
+
+    Example:
+
+        mouseX, mouseY, button, wheel := GetMouseStatus()
+
+func GetNonMarkupText(textString string) string
+    GetNonMarkupText is a method which gets a string without {{...}} markup
+    control characters in it. This is useful for calculating words and word
+    wrapping without control characters messing it up. If no terminating }}
+    can be found, then the {{someTagText is printed out as regular text.
+    In addition, the following should be noted:
+
+    - Used by word width calculation functions to get accurate text length.
+
+    - Handles nested tags and unclosed tags appropriately.
+
+    Example:
+
+        plainText := GetNonMarkupText("Hello {{red}}World{{/}}")
+
+func GetOs() string
+    GetOs is a method which allows you to obtain the name of the operating
+    system currently running.
+
+    Example:
+
+        osName := GetOs()
+
+func GetPreviousMouseStatus() (int, int, uint, string)
+    GetPreviousMouseStatus is a method which retrieves the previous mouse status
+    before the most recent update. In addition, the following should be noted:
+
+    - This method is thread-safe as it uses mutex locks to prevent race
+    conditions.
+
+    Example:
+
+        oldX, oldY, oldButton, oldWheel := GetPreviousMouseStatus()
+
+func GetRGBColor(redColorIndex int32, greenColorIndex int32, blueColorIndex int32) constants.ColorType
+    GetRGBColor is a method which allows you to obtain a specific RGB color
+    based on the red, green, and blue index values provided. In addition,
+    the following should be noted:
+
+      - If you specify a color channel index less than 0 or greater than 255 a
+        panic will be generated to fail as fast as possible.
+
+    Example:
+
+        color := GetRGBColor(255, 128, 0)
+
+func GetRGBColorComponents(color constants.ColorType) (int32, int32, int32)
+    GetRGBColorComponents is a method which obtains RGB color component indexes
+    for red, green, and blue color channels.
+
+    Example:
+
+        red, green, blue := GetRGBColorComponents(constants.ColorRed)
+
+func GetRGBComponents(color constants.ColorType) (int32, int32, int32)
+    GetRGBComponents is a method which allows you to get the RGB components of a
+    color. In addition, the following should be noted:
+
+    - This is a wrapper for GetRGBColorComponents.
+
+    Example:
+
+        r, g, b := GetRGBComponents(color)
+
+func GetScrambledPassword(password string, scrambleKey string) string
+    GetScrambledPassword is a method which allows you to scramble a password
+    with a simple XOR algorithm. This allows a user to provide a password for
+    a virtual file system without having to store it in their own program as
+    plaintext. To use this feature, simply pass in your desired password and
+    scramble key to obtain your encoded password. This password can then be used
+    to mount a virtual file system provided you use the same scramble key to
+    decode it. In addition, the following should be noted:
+
+    - This method is not designed for cryptographic security. It is simply a
+    method of transposing a password so that it.
+
+    - The length and randomness of your password will directly influence the
+    usefulness of your chosen scrambleKey.
+
+    Example:
+
+        scrambled := GetScrambledPassword("mySecret", "myKey")
+
+func GetTerminalSize() (int, int)
+    GetTerminalSize is a method which allows you to obtain width and height of
+    the current terminal characters.
+
+    Example:
+
+        width, height := GetTerminalSize()
+
+func GetTextFileData(filePath string) (string, error)
+    GetTextFileData is a method which allows you to read the contents of any
+    file through the virtual file system as a string. This is useful for loading
+    arbitrary text based file formats, such as configuration files, scripts,
+    or save data, through the same mount and shadowing rules that back images
+    and fonts.
+
+    Example:
+
+        content, err := GetTextFileData("config/settings.json")
+
+func GetTextStyle(textStyleAlias string) types.TextCellStyleEntryType
+    GetTextStyle is a method which allows you to retrieve a copy of the text
+    style added under the given alias. If no text style has that alias, a panic
+    is generated to fail as fast as possible. In addition, the following should
+    be noted:
+
+      - The style returned is a copy, so changing it does not change the
+        style used when text is printed. To change a style, add it again with
+        AddTextStyle under the same alias.
+
+    Example:
+
+        style := GetTextStyle("myStyle")
+
+func GetTextStyleAsAttributeEntry(textStyleAlias string) types.AttributeEntryType
+    GetTextStyleAsAttributeEntry is a method which retrieves a text style entry
+    and converts it to an attribute entry.
+
+    Example:
+
+        attribute := GetTextStyleAsAttributeEntry("myStyle")
+
+func GetTransitionedColor(sourceColor constants.ColorType, targetColor constants.ColorType, percentChange float32) constants.ColorType
+    GetTransitionedColor is a method which obtains a color that has been
+    transitioned to another color by a specific percent. For example, if your
+    source color is red (255, 0, 0) and your target color is green (0, 255, 0),
+    transitioning by 0.5 (fifty percent) will yield the color (128, 128, 0).
+    In addition, the following should be noted:
+
+    - If your percent change yields color indexes which are not evenly
+    divisible, then the color index will be rounded up.
+
+      - If you pass in a percent change of less than 0.0 or greater than 1.0,
+        then the calculation will proceed as normal, resulting in a color that
+        may exceed the range of the source or target colors.
+
+      - If the resultant transitioned color falls outside of the RGB range of
+        Black (0, 0, 0) or White (255, 255, 255), then the value will be clamped
+        to its nearest valid index.
+
+    Example:
+
+        transitionedColor := GetTransitionedColor(GetRGBColor(255, 0, 0), GetRGBColor(0, 255, 0), 0.5)
+
+func GetVersion() string
+    GetVersion is a method which allows you to obtain the current version of the
+    consolizer library.
+
+    Example:
+
+        version := GetVersion()
+
+func HistogramEqualization(inputImage *image.Gray) *image.Gray
+    HistogramEqualization is a method which allows you to perform histogram
+    equalization on a grayscale image to enhance its contrast and improve the
+    overall image quality. In addition, the following should be noted:
+
+    - This technique redistributes the intensity values of the image, resulting
+    in a more balanced and visually appealing.
+
+    Example:
+
+        equalized := HistogramEqualization(grayImg)
+
+func InitializeTerminal(width int, height int)
+    InitializeTerminal is a method which allows you to initialize consolizer for
+    the first time. This method must be called first before any operations take
+    place. The parameters width and height represent the display size of the
+    terminal instance you wish to create. In addition, the following should be
+    noted:
+
+      - If you pass in a negative value for either width or height, or a value
+        of zero while the physical terminal size cannot be detected, a panic
+        will be generated to fail as fast as possible.
+
+      - Passing zero for both width and height enables auto size mode, where the
+        logical drawing area starts at the detected physical terminal size and
+        is re-synchronized to match it on every later resize.
+
+      - Passing explicit nonzero values pins the logical drawing area to that
+        fixed size for the life of the session, so later physical terminal
+        resizes are ignored for drawing, mouse hit testing, and layer bounds
+        purposes.
+
+      - If a previous session is still running because RestoreTerminalSettings
+        was never called, it is torn down first, exactly as
+        RestoreTerminalSettings would. Its background goroutines are stopped
+        and waited for, and its screen is released, before any shared state is
+        replaced. Without this, those goroutines would keep running against
+        the new session and race its setup. When there is no previous session,
+        or it was already restored, this step does nothing.
+
+    Example:
+
+        InitializeTerminal(80, 25)
+
+func InitializeTimerMemory()
+    InitializeTimerMemory is a method which initializes the memory manager for
+    timers.
+
+    Example:
+
+        InitializeTimerMemory()
+
+func Inkey() []rune
+    Inkey is a method which allows you to read keyboard input from the
+    user's terminal. This method returns the character pressed or a keyword
+    representing the special key pressed (for example: 'a', 'A', 'esc', 'f10',
+    etc.), or nil if no key is waiting. In addition, the following should be
+    noted:
+
+      - If more than one keystroke is recorded, it is stored sequentially in the
+        input buffer and this method needs to be called repeatedly in order to
+        read them.
+
+      - While ordered keyboard mode is on, as described for SetOrderedKeyboard,
+        each call also hands the oldest key event held back for it to the
+        controls. If a control uses that key, this returns nil even though more
+        keys may be waiting, so a loop that stops at the first nil reads the
+        remaining keys on its next pass.
+
+      - Keys already in the input buffer were typed before any key still held
+        back, so they are returned first.
+
+    Example:
+
+        keystroke := Inkey()
+
+func IsAltPressed() bool
+    IsAltPressed is a method which checks if the alt key is currently pressed.
+
+    Example:
+
+        IsAltPressed()
+
+func IsCtrlPressed() bool
+    IsCtrlPressed is a method which checks if the control key is currently
+    pressed.
+
+    Example:
+
+        IsCtrlPressed()
+
+func IsImageExists(imageAlias string) bool
+    IsImageExists is a method which allows you to check if an image with the
+    given alias exists in memory.
+
+    Example:
+
+        exists := IsImageExists("myImage")
+
+func IsModifierKeyPressed(modifier tcell.ModMask) bool
+    IsModifierKeyPressed is a method which checks if a specific modifier key is
+    currently pressed.
+
+    Example:
+
+        IsModifierKeyPressed(tcell.ModShift)
+
+func IsMouseInBoundingBox(xLocation int, yLocation int, width int, height int) bool
+    IsMouseInBoundingBox is a method which checks if the current mouse position
+    is within a specified rectangular area. In addition, the following should be
+    noted:
+
+    - The bounding box is defined by its top-left corner (xLocation, yLocation)
+    and its dimensions (width, height).
+
+    - This is useful for detecting mouse hover or click events on UI elements.
+
+    Example:
+
+        if IsMouseInBoundingBox(0, 0, 10, 10) {
+            fmt.Println("Mouse is in box")
+        }
+
+func IsOrderedKeyboard() bool
+    IsOrderedKeyboard is a method which allows you to check whether ordered
+    keyboard mode, as described for SetOrderedKeyboard, is turned on.
+
+    Example:
+
+        isOrdered := IsOrderedKeyboard()
+
+func IsRadioButtonExists(layerAlias string, radioButtonAlias string) bool
+    IsRadioButtonExists is a method which checks if a radio button with the
+    specified alias exists on a given layer.
+
+    Example:
+
+        exists := IsRadioButtonExists("Layer1", "Radio1")
+
+func IsSelectorExists(layerAlias string, selectorAlias string) bool
+    IsSelectorExists is a method which checks if a selector with the specified
+    alias exists on a given text layer. In addition, the following should be
+    noted:
+
+    - Returns true if the selector exists, false otherwise.
+
+    - This method is useful for validating selector existence before performing
+    operations on it.
+
+    Example:
+
+        exists := IsSelectorExists("Layer1", "Selector1")
+
+func IsShiftPressed() bool
+    IsShiftPressed is a method which checks if the shift key is currently
+    pressed.
+
+    Example:
+
+        IsShiftPressed()
+
+func IsTextStyleExists(textStyleAlias string) bool
+    IsTextStyleExists is a method which checks if a text style exists in memory.
+
+    Example:
+
+        exists := IsTextStyleExists("myStyle")
+
+func IsTextboxExists(layerAlias string, textboxAlias string) bool
+    IsTextboxExists is a method which allows you to check if a textbox exists on
+    a layer.
+
+    Example:
+
+        exists := IsTextboxExists("layer1", "textbox1")
+
+func IsTimerExists(timerAlias string) bool
+    IsTimerExists is a method which checks if a timer with a given alias exists.
+
+    Example:
+
+        exists := IsTimerExists("myTimer")
+
+func IsViewportExists(layerAlias string, viewportAlias string) bool
+    IsViewportExists is a method which allows you to check if a viewport exists
+    in the specified layer.
+
+    Example:
+
+        exists := IsViewportExists("main", "myVP")
+
+func LoadBase64Image(imageDataAsBase64 string, imageAlias string) error
+    LoadBase64Image is a method which allows you to load a base64 encoded
+    image into memory without performing any ansi conversions ahead of time.
+    In addition, the following should be noted:
+
+    - This takes up more memory for larger images but allows you to render those
+    images at arbitrary resolutions.
+
+      - For example, loading a large image to retain detail and dynamically
+        rendering that image later depending on the terminal size.
+
+    - Since base64 encoded images can be stored in strings, they are ideal for
+    directly embedding them into applications.
+
+    Example:
+
+        err := LoadBase64Image(data, "embedded")
+
+func LoadImage(imageFile string) error
+    LoadImage is a method which allows you to load an image into memory without
+    performing any ansi conversions ahead of time. In addition, the following
+    should be noted:
+
+    - This takes up more memory for larger images but allows you to render those
+    images at arbitrary resolutions.
+
+      - For example, loading a large image to retain detail and dynamically
+        rendering that image later depending on the available terminal
+        resolution detected.
+
+    Example:
+
+        err := LoadImage("photo.png")
+
+func LoadImagesInBulk(assetList types.AssetListType) error
+    LoadImagesInBulk is a method which allows you to load multiple images into
+    memory at once. In addition, the following should be noted:
+
+    - This is useful since it eliminates the need for error checking over each
+    image as they are loaded.
+
+    - This method works by reading in the provided asset list and then calling
+    'LoadImage' accordingly each time.
+
+    - In the event an error occurs, it will be returned to the user immediately
+    and further loading will stop.
+
+    Example:
+
+        // Create a new asset list.
+        assetList := types.NewAssetList()
+        // Add an image file to our asset list.
+        assetList.AddImage("MyImageFile", "MyImageAlias")
+        // Load the list of images into memory.
+        err := LoadImagesInBulk(assetList)
+
+func LoadPreRenderedBase64Image(imageDataAsBase64 string, imageAlias string, imageStyle types.ImageStyleEntryType, widthInCharacters int, heightInCharacters int, blurSigma float64) error
+    LoadPreRenderedBase64Image is a method which allows you to pre-render an
+    image before loading it into memory. In addition, the following should be
+    noted:
+
+      - This enables you to save memory by rendering larger images ahead of time
+        instead of storing the image data for later use.
+
+    - For example, you can take a large image and pre-render it at a much lower
+    resolution suitable for the terminal.
+
+      - Since base64 encoded images can be stored in strings, they are ideal for
+        directly embedding them into applications.
+
+      - If you load a pre-rendered image, you are not able to draw them
+        dynamically at various resolutions. The image can only be drawn with the
+        settings specified at load time.
+
+      - If you specify a value of 0 for ether the width or height, then that
+        dimension will be automatically calculated to a value that best maintain
+        the images aspect ratio. This is useful since it removes the need to
+        calculate this manually.
+
+      - If you specify a value less than or equal to 0 for both the width and
+        height, a panic will be generated to fail as fast as possible.
+
+      - When pre-rendering an image, it should be noted that each text cell
+        assigned contains a top and bottom pixel. This is done to provide as
+        much resolution as possible for your image.
+
+      - That means for a pre-rendered image with a size of 10x10 characters,
+        the actual image being rendered would be 10x20 pixels tall.
+
+      - If the user wishes to maintain proper aspect ratios, they must manually
+        select a height that appropriately compensates for this effect, or leave
+        the height value as 0 to have it done automatically.
+
+      - The blur sigma controls how much blurring occurs after your image has
+        been resized. This allows you to soften your image before it is rendered
+        in ansi so that hard edges are removed. A value of 0.0 means no blurring
+        will occur, with higher values increasing the blur factor.
+
+    Example:
+
+        err := LoadPreRenderedBase64Image(data, "photo", style, 80, 0, 0.5)
+
+func LoadPreRenderedImage(imageFile string, imageAlias string, imageStyle types.ImageStyleEntryType, widthInCharacters int, heightInCharacters int, blurSigma float64) error
+    LoadPreRenderedImage is a method which allows you to pre-render an image
+    before loading it into memory. In addition, the following should be noted:
+
+      - This enables you to save memory by rendering larger images ahead of time
+        instead of storing the image data for later use.
+
+    - For example, you can take a large image and pre-render it at a much lower
+    resolution suitable for the terminal.
+
+      - If you load a pre-rendered image, you are not able to draw them
+        dynamically at various resolutions. The image can only be drawn with the
+        settings specified at load time.
+
+      - If you specify a value of 0 for ether the width or height, then that
+        dimension will be automatically calculated to a value that best maintain
+        the images aspect ratio.
+
+      - If you specify a value less than or equal to 0 for both the width and
+        height, a panic will be generated to fail as fast as possible.
+
+      - When pre-rendering an image, it should be noted that each text cell
+        assigned contains a top and bottom pixel. This is done to provide as
+        much resolution as possible for your image.
+
+      - That means for a pre-rendered image with a size of 10x10 characters,
+        the actual image being rendered would be 10x20 pixels tall.
+
+      - If the user wishes to maintain proper aspect ratios, they must manually
+        select a height that appropriately compensates for this effect, or leave
+        the height value as 0 to have it done automatically.
+
+      - The blur sigma controls how much blurring occurs after your image has
+        been resized. This allows you to soften your image before it is rendered
+        in ansi so that hard edges are removed. A value of 0.0 means no blurring
+        will occur, with higher values increasing the blur factor.
+
+    Example:
+
+        err := LoadPreRenderedImage("photo.png", "photo", style, 80, 0, 0.5)
+
+func LoadPreRenderedLayerImage(filePath string, imageAlias string) error
+    LoadPreRenderedLayerImage is a method which allows you to load a
+    pre-rendered layer image directly into image memory. In addition, the
+    following should be noted:
+
+      - This is different from loading an image and pre-rendering it afterwards,
+        as it directly loads a layer that has already been rendered.
+
+    - This is useful for quickly loading complex images that have been
+    pre-processed and saved as layers.
+
+    - The file extension ".clayer" is automatically appended to the filename if
+    not provided.
+
+    - If the file cannot be read or is not a valid layer file, an error is
+    returned.
+
+    - The loaded layer is added to the image system with the specified alias.
+
+    Example:
+
+        err := LoadPreRenderedLayerImage("pre.clayer", "myImage")
+
+func LogInfo(info string, parameters ...any)
+    LogInfo is a method which logs information to a debug file with a timestamp.
+
+    Example:
+
+        LogInfo("Value is %d", 10)
+
+func MountEmbeddedFileSystem(embeddedFileSystem embed.FS) error
+    MountEmbeddedFileSystem is a method which allows you to add an embedded file
+    system as an additional layer of the virtual file system. The embedded file
+    system is walked once at mount time and every file it contains is indexed,
+    so its contents take part in the same union and shadowing rules as mounted
+    archives and are visible to GetFileData, GetTextFileData, GetFileReader and
+    FileExists. An error is returned if the embedded file system could not be
+    walked. In addition, the following should be noted:
+
+      - Mounting is additive. An embedded file system mounted after another
+        mount shadows it for any shared file path.
+
+      - Only files are indexed. Paths are the full paths inside the embedded
+        file system, including the embedded directory name, and a path that only
+        names a directory is not found by reads or by FileExists.
+
+      - To mount a ZIP or RAR archive embedded as a byte slice rather than as a
+        directory tree, use MountVirtualFileSystemFromBytes.
+
+    Example:
+
+        err := MountEmbeddedFileSystem(myEmbeddedFileSystem)
+
+func MountVirtualFileSystem(archivePath string, password string, scrambleKey string) error
+    MountVirtualFileSystem is a method which allows you to add a ZIP or RAR
+    archive on the local file system to the virtual file system as an additional
+    layer. Any number of archives of either format can be mounted at the same
+    time, together with embedded file systems and archives mounted from memory,
+    and their contents are unioned into a single directory structure that
+    GetFileData, GetTextFileData, GetFileReader, FileExists and the image and
+    font loaders all read from. In addition, the following should be noted:
+
+      - Mounting does not replace earlier mounts. When a file exists at the
+        same path in more than one mount, the most recently mounted one wins
+        and shadows the earlier ones. Mounting the same path twice adds a second
+        layer, and UnmountVirtualFileSystemArchive removes every layer mounted
+        from that path.
+
+      - The archive format is detected automatically by attempting to open
+        it first as a ZIP and then as a RAR. If neither succeeds, an error
+        describing both failures is returned and nothing is mounted.
+
+      - If the archive is password protected, the password must be supplied here
+        at mount time. If a non empty scrambleKey is supplied, the password is
+        treated as a scrambled password and is decoded with that key first.
+
+      - Only the archive's index is read at mount time and each file is
+        extracted when it is requested. A ZIP archive's file stays open until it
+        is unmounted, while a RAR archive is reopened for each read.
+
+      - To mount an archive that is already in memory, such as one embedded in
+        the executable with go:embed, use MountVirtualFileSystemFromBytes or
+        MountVirtualFileSystemFromReaderAt instead. Neither copies the archive.
+
+    Example:
+
+        err := MountVirtualFileSystem("assets.zip", "pwd", "")
+
+func MountVirtualFileSystemFromBytes(name string, archiveData []byte, password string, scrambleKey string) error
+    MountVirtualFileSystemFromBytes is a method which allows you to add a ZIP or
+    RAR archive held in a byte slice to the virtual file system as an additional
+    layer, without copying the slice. This is the natural way to mount an
+    archive embedded in the executable with go:embed, whose pages the operating
+    system loads from disk only when they are touched. It behaves exactly like
+    MountVirtualFileSystemFromReaderAt over bytes.NewReader(archiveData).
+    In addition, the following should be noted:
+
+      - The slice is referenced, not copied, for the whole life of the mount.
+        The caller must not modify it until the mount is released with
+        UnmountVirtualFileSystemArchive or UnmountVirtualFileSystem. An embedded
+        archive is never modified, so it is always safe.
+
+      - Only the archive's index is read at mount time, and each file's
+        compressed bytes are read only when that file is requested. FileExists
+        answers from the index alone and reads nothing.
+
+      - An empty or nil slice, or an empty name, is rejected with an error and
+        nothing is mounted.
+
+    Example:
+
+        //go:embed assets.zip
+        var assetsArchive []byte
+
+        err := MountVirtualFileSystemFromBytes("assets", assetsArchive, "", "")
+
+func MountVirtualFileSystemFromReaderAt(name string, reader io.ReaderAt, size int64, password string, scrambleKey string) error
+    MountVirtualFileSystemFromReaderAt is a method which allows you to add a ZIP
+    or RAR archive that is held behind an io.ReaderAt to the virtual file system
+    as an additional layer, without copying it and without reading it in full.
+    Only the archive's index is read at mount time, and each file's compressed
+    bytes are read from the reader only when that file is requested. The mount
+    takes part in the same union and shadowing rules as every other mount.
+    In addition, the following should be noted:
+
+      - The reader is kept, not copied, for the whole life of the mount and
+        is never closed by the virtual file system. The caller must keep it
+        valid, and its contents unchanged, until the mount is released with
+        UnmountVirtualFileSystemArchive or UnmountVirtualFileSystem. Its ReadAt
+        must be safe for concurrent use, as the io.ReaderAt contract requires,
+        because files may be read from several goroutines at once.
+
+      - The name identifies the mount in place of an archive path. Pass it to
+        UnmountVirtualFileSystemArchive to release the mount, and it appears
+        in error messages. Mounting a name that is already mounted adds another
+        layer exactly as mounting the same path twice does, and unmounting that
+        name removes every layer that uses it. Names share one namespace with
+        archive paths.
+
+      - The archive format is detected by trying ZIP and then RAR. If neither
+        succeeds, an error naming the mount and describing both failures is
+        returned and nothing is mounted. A RAR archive must be a single volume,
+        and entries of a solid RAR archive cannot be read individually, exactly
+        as with a path mount.
+
+      - Password handling matches MountVirtualFileSystem. If a non empty
+        scrambleKey is supplied, the password is unscrambled with that key
+        first.
+
+      - An empty name, a nil reader, or a size of zero or less is rejected with
+        an error and nothing is mounted.
+
+      - FileExists answers from the index alone and never reads from the reader.
+
+    Example:
+
+        archiveFile, _ := os.Open("assets.zip")
+        fileInfo, _ := archiveFile.Stat()
+        err := MountVirtualFileSystemFromReaderAt("assets", archiveFile, fileInfo.Size(), "", "")
+
+func NewAssetList() types.AssetListType
+    NewAssetList is a constructor which allows you to obtain a list for storing
+    asset information with. This is useful for loading assets in bulk since
+    you can specify asset information as a collection instead of each one
+    individually. In addition, the following should be noted:
+
+    - An asset list can contain multiple asset types.
+
+    Example:
+
+        assetList := consolizer.NewAssetList()
+
+func NewImageStyle() types.ImageStyleEntryType
+    NewImageStyle is a constructor which allows you to obtain a new image style
+    entry.
+
+    Example:
+
+        myImageStyle := NewImageStyle()
+
+func NewSelectionEntry() types.SelectionEntryType
+    NewSelectionEntry is a constructor which allows you to obtain an entry used
+    for specifying what options you want to make available for a given menu
+    prompt.
+
+    Example:
+
+        selectionEntry := consolizer.NewSelectionEntry()
+
+func NewTextStyle() types.TextCellStyleEntryType
+    NewTextStyle is a constructor which allows you to obtain a new text style
+    entry which can be used when printing dialog text. By configuring attributes
+    for your text style entry and adding your entry to consolizer, simple markup
+    commands can be used to switch between dialog printing styles automatically.
+
+    Example:
+
+        myTextStyleEntry := consolizer.NewTextStyle()
+
+func NewTransitionStyle() types.TransitionStyleEntryType
+    NewTransitionStyle is a constructor which allows you to obtain a new
+    transition style entry.
+
+    Example:
+
+        myTransitionStyle := NewTransitionStyle()
+
+func NewTuiStyleEntry() types.TuiStyleEntryType
+    NewTuiStyleEntry is a constructor which allows you to obtain a new style
+    entry which can be used for specifying how TUI controls and other TUI
+    drawing operations should occur.
+
+    Example:
+
+        myTuiStyleEntry := consolizer.NewTuiStyleEntry()
+
+func OverlayImageWithAlpha(sourceImage image.Image, sourceXLocation int, sourceYLocation int, sourceWidth int, sourceHeight int, targetImage image.Image, targetXLocation, targetYLocation int, alphaValue float32) image.Image
+    OverlayImageWithAlpha is a method which allows you to overlay one image
+    onto another with a specified alpha transparency level. In addition,
+    the following should be noted:
+
+    - The alpha value can range from 0.0 (fully transparent) to 1.0 (fully
+    opaque).
+
+    Example:
+
+        result := OverlayImageWithAlpha(fg, 0, 0, 10, 10, bg, 5, 5, 0.5)
+
+func ReadImage(filePath string) (image.Image, error)
+    ReadImage is a method which allows you to load an image from a file path.
+
+    Example:
+
+        img, err := ReadImage("path/to/image.png")
+
+func RefreshDisplay()
+    RefreshDisplay is a method which allows you to sync the terminal screen.
+    In addition, the following should be noted:
+
+      - Once RestoreTerminalSettings has torn the screen down, this becomes a
+        silent no-op instead of touching the freed screen, so it remains safe to
+        call from a goroutine that outlives shutdown.
+
+    Example:
+
+        RefreshDisplay()
+
+func RemoveAllTimers()
+    RemoveAllTimers is a method which removes all timers from memory.
+
+    Example:
+
+        RemoveAllTimers()
+
+func RestoreTerminalSettings()
+    RestoreTerminalSettings is a method which allows the user to gracefully
+    return the terminal back to its normal settings. This should be called once
+    your application is finished using consolizer so that the users terminal
+    environment is not left in a bad state. In addition, the following should be
+    noted:
+
+      - Safe to call more than once, and safe to call concurrently with itself,
+        with the signal handler installed by setupCloseHandler, or with
+        any other goroutine still calling UpdateDisplay, RefreshDisplay,
+        or DrawLayerToScreen: the teardown below runs under displayUpdate,
+        the same lock those methods take, and marks the session terminated
+        before releasing it, so only the first caller ever reaches Fini and
+        every screen-touching call after it becomes a no-op instead of racing
+        tcell's teardown.
+
+    Example:
+
+        RestoreTerminalSettings()
+
+func SaveImageToFile(filePath string, img image.Image) error
+    SaveImageToFile is a method which allows you to save an image object to a
+    file as a JPEG.
+
+    Example:
+
+        err := SaveImageToFile("output.jpg", img)
+
+func SetFocus(control FocusableControlType) error
+    SetFocus is a method which allows you to give keyboard focus to a control,
+    the same as clicking it. An error is returned, and focus is left unchanged,
+    if the control is not an interactive type, does not exist, is disabled or
+    hidden, is on a hidden layer, or is outside the active modal. In addition,
+    the following should be noted:
+
+      - The control does not need to be registered in the tab order. Tab then
+        continues from the start of its layer's order.
+
+    Example:
+
+        err := SetFocus(&nameTextField)
+
+func SetMouseStatus(xLocation int, yLocation int, buttonPressed uint, wheelState string)
+    SetMouseStatus is a method which updates the current mouse status while
+    preserving the previous state. In addition, the following should be noted:
+
+    - The previous mouse state is updated with the current state before
+    changing.
+
+    - The current mouse state is updated with the provided parameters.
+
+    - This method is thread-safe as it uses mutex locks to prevent race
+    conditions.
+
+    Example:
+
+        SetMouseStatus(10, 5, 1, "Up")
+
+func SetOrderedKeyboard(isEnabled bool)
+    SetOrderedKeyboard is a method which allows you to turn ordered keyboard
+    mode on or off. It is off by default, in which case a key that a control
+    uses, such as Up or Down on a focused selector, is handled the moment it
+    arrives, while a key no control uses waits in the keyboard buffer for Inkey,
+    so a fast typist's keys can reach the controls and the application out of
+    order. While the mode is on and the application has called Inkey within the
+    last 250 milliseconds, every key event is instead held back and handled by
+    the Inkey call that reads it, one key per call, so the application sees each
+    key at the point it was typed. In addition, the following should be noted:
+
+      - If the application stops calling Inkey for 250 milliseconds, or the
+        mode is turned off, the held key events are handed to the controls in
+        the order they were typed, and any key no control used is placed in the
+        keyboard buffer for a later Inkey call.
+
+      - Mouse events are never held back, so a click arriving while key events
+        are held is handled before them.
+
+    Example:
+
+        SetOrderedKeyboard(true)
+
+func SetTopmostLayer(layerInstance *LayerInstanceType)
+    SetTopmostLayer is a method which allows you to set the specified layer to
+    be the topmost layer among its siblings.
+
+    Example:
+
+        SetTopmostLayer(layerInstance)
+
+func Sleep(timeInMilliseconds uint)
+    Sleep is a method which pauses execution for a given amount of milliseconds.
+    In addition, the following should be noted:
+
+    - This method is simply a convenient wrapper for the method
+    'SleepInMilliseconds'.
+
+    Example:
+
+        Sleep(1000)
+
+func SleepInMilliseconds(timeInMilliseconds uint)
+    SleepInMilliseconds is a method which pauses execution for a given amount of
+    milliseconds.
+
+    Example:
+
+        SleepInMilliseconds(500)
+
+func SleepInSeconds(timeInSeconds uint)
+    SleepInSeconds is a method which pauses execution for a given amount of
+    seconds.
+
+    Example:
+
+        SleepInSeconds(2)
+
+func UnloadImage(imageAlias string)
+    UnloadImage is a method which allows you to remove an image from memory.
+    In addition, the following should be noted:
+
+      - Since images can take up a large amount of space, it is recommended to
+        unload images any time you are done working with them.
+
+      - However, you may consider retaining images if they are frequently used
+        and repeatedly loading them would be less efficient.
+
+    - If you pass in an image alias that does not exist, then the delete
+    operation will be ignored.
+
+    Example:
+
+        UnloadImage("myImage")
+
+func UnmountVirtualFileSystem()
+    UnmountVirtualFileSystem is a method which allows you to reset the virtual
+    file system to a completely unmounted state. Every mounted archive, archive
+    mounted from memory, and embedded file system is removed, all archive files
+    opened by the virtual file system are closed, and subsequent reads and
+    FileExists checks go directly to the local file system again. In addition,
+    the following should be noted:
+
+      - A reader or byte slice supplied to MountVirtualFileSystemFromReaderAt
+        or MountVirtualFileSystemFromBytes is never closed. Once this method
+        returns, the virtual file system no longer references it.
+
+    Example:
+
+        UnmountVirtualFileSystem()
+
+func UnmountVirtualFileSystemArchive(archivePath string) error
+    UnmountVirtualFileSystemArchive is a method which allows you to remove a
+    single previously mounted archive from the virtual file system while leaving
+    every other mount in place. The union index is recomputed afterwards so that
+    files which were being shadowed by the removed archive become visible again.
+    In addition, the following should be noted:
+
+      - Archives are matched by the exact path that was passed to
+        MountVirtualFileSystem, or the exact name that was passed to
+        MountVirtualFileSystemFromReaderAt or MountVirtualFileSystemFromBytes.
+        If the same path or name was mounted more than once, every instance of
+        it is removed. An error is returned if nothing matches.
+
+      - A reader or byte slice supplied to a mount from memory is never closed.
+        Once this method returns, the virtual file system no longer references
+        it.
+
+    Example:
+
+        err := UnmountVirtualFileSystemArchive("assets.zip")
+
+func UpdateDisplay(isRefreshForced bool)
+    UpdateDisplay is a method which allows you to synchronize the terminal's
+    visible display area with your current changes. In addition, the following
+    should be noted:
+
+      - All text layers are sorted from lowest to highest z-order priority
+        level.
+
+      - Layers with the same z-order priority will appear in random display
+        order.
+
+      - Once RestoreTerminalSettings has torn the screen down, this becomes a
+        silent no-op instead of touching the freed screen, so it remains safe to
+        call from a goroutine that outlives shutdown.
+
+      - It is safe to call from any goroutine. The whole redraw runs under the
+        UI lock, so it never draws a layer or control that another goroutine is
+        half way through changing.
+
+    Example:
+
+        UpdateDisplay(false)
+
+func UpdateEventQueues()
+    UpdateEventQueues is a method which allows you to process the next pending
+    terminal event, so that information such as mouse clicks, keystrokes,
+    and resizes are registered and passed on to the controls, redrawing the
+    screen when they change. In addition, the following should be noted:
+
+      - Every keystroke shows the keyboard focus indicator and every mouse
+        button press hides it, as described for setFocusIndicatorVisible, and
+        the screen is redrawn when that changes how the focused control looks.
+
+      - While ordered keyboard mode is holding key events for Inkey,
+        as described for SetOrderedKeyboard, a key event is only queued here
+        and handled later by Inkey. Otherwise any key events still held back
+        are handled first, in the order typed, so they never fall behind the new
+        one.
+
+      - The UI lock is taken once the event has arrived, not while waiting for
+        it, and is held until the event has been handled and the screen redrawn,
+        so the application's own calls never see an event half handled.
+        The redraw after a resize runs later on a timer goroutine and takes the
+        lock itself.
+
+    Example:
+
+        UpdateEventQueues()
+
+func UpdatePeriodicEvents()
+    UpdatePeriodicEvents is a method which triggers periodic events such as
+    tooltip updates and keyboard state clearing. It also hands any key events
+    that ordered keyboard mode is still holding back to the controls once they
+    should no longer be held, as described for SetOrderedKeyboard. The tooltip
+    update, the key handling, and any redraw they need run under the UI lock,
+    so they never overlap input handling or the application's own calls.
+
+    Example:
+
+        UpdatePeriodicEvents()
+
+func WaitForClickRelease()
+    WaitForClickRelease is a method which pauses execution until the user
+    releases any currently pressed mouse buttons. In addition, the following
+    should be noted:
+
+    - This method will block until the button pressed state becomes 0 (no
+    buttons pressed).
+
+    - This is useful for implementing drag and drop operations or waiting for
+    user input.
+
+    Example:
+
+        WaitForClickRelease()
+
+func LoadFont(fontFile string) fontInstanceType
+    LoadFont is a method which allows you to load a TDF font from the given file
+    path. In addition, the following should be noted:
+
+    - This is kept for backward compatibility.
+
+    Example:
+
+        font := LoadFont("myfont.tdf")
+
+
+TYPES
+
+type BaseControlInstanceType struct {
+	// Has unexported fields.
+}
+    BaseControlInstanceType is a structure which provides common functionality
+    for all control instances. It manages the layer and control aliases and
+    provides common methods that all controls share.
+
+    Example:
+
+        var baseControl BaseControlInstanceType
+
+func (shared *BaseControlInstanceType) AddToTabIndex() error
+    AddToTabIndex is a method which allows you to add the control to its layer's
+    tab order, so that Tab and Shift+Tab move focus to it. Stops are visited
+    in the order they were added, except that stops given an explicit order
+    with SetTabIndex come first. An error is returned if the control is not
+    an interactive type, such as a label or progress bar, or does not exist.
+    Adding a control that is already in the tab order does nothing. In addition,
+    the following should be noted:
+
+      - Each layer has its own tab order, so Tab never moves focus from one
+        layer to another.
+
+      - Radio buttons of the same group count as a single stop, entered at the
+        selected button. The arrow keys then move and select within the group.
+
+      - While a control is disabled or hidden, or its layer is hidden, Tab skips
+        it. A deleted control is removed from the tab order automatically.
+
+    Example:
+
+        err := okButton.AddToTabIndex()
+
+func (shared *BaseControlInstanceType) Delete() *BaseControlInstanceType
+    Delete is a method which removes a control from its memory manager.
+    In addition, the following should be noted:
+
+    - If you attempt to delete a control which does not exist, then the request
+    will simply be ignored.
+
+    - All memory associated with the control will be freed.
+
+    Example:
+
+        control.Delete()
+
+func (shared *BaseControlInstanceType) GetAlias() string
+    GetAlias is a method which allows you to obtain the alias associated with
+    the control.
+
+    Example:
+
+        alias := control.GetAlias()
+
+func (shared *BaseControlInstanceType) GetBounds() (int, int, int, int)
+    GetBounds is a method which allows you to obtain the position and dimensions
+    of the control.
+
+    Example:
+
+        x, y, w, h := control.GetBounds()
+
+func (shared *BaseControlInstanceType) GetFocus() *BaseControlInstanceType
+    GetFocus is a method which allows you to give this control keyboard focus.
+    It is shorthand for SetFocus with this control, and does nothing if SetFocus
+    would return an error, such as for a disabled or hidden control.
+
+    Example:
+
+        control.GetFocus()
+
+func (shared *BaseControlInstanceType) GetLabel() string
+    GetLabel is a method which allows you to retrieve the current label text of
+    the control.
+
+    Example:
+
+        labelText := control.GetLabel()
+
+func (shared *BaseControlInstanceType) GetLayerAlias() string
+    GetLayerAlias is a method which allows you to obtain the alias of the layer
+    that the control is associated with.
+
+    Example:
+
+        layerAlias := control.GetLayerAlias()
+
+func (shared *BaseControlInstanceType) GetPosition() (int, int)
+    GetPosition is a method which allows you to retrieve the current X and Y
+    coordinates of the control.
+
+    Example:
+
+        x, y := control.GetPosition()
+
+func (shared *BaseControlInstanceType) GetSize() (int, int)
+    GetSize is a method which allows you to retrieve the current width and
+    height of the control.
+
+    Example:
+
+        width, height := control.GetSize()
+
+func (shared *BaseControlInstanceType) GetStyle() types.TuiStyleEntryType
+    GetStyle is a method which allows you to retrieve the current visual style
+    of the control.
+
+    Example:
+
+        style := control.GetStyle()
+
+func (shared *BaseControlInstanceType) GetTooltip() string
+    GetTooltip is a method which allows you to retrieve the alias of the tooltip
+    associated with the control.
+
+    Example:
+
+        tooltip := control.GetTooltip()
+
+func (shared *BaseControlInstanceType) IsBorderDrawn() bool
+    IsBorderDrawn is a method which allows you to check if a border is currently
+    being drawn around the control.
+
+    Example:
+
+        isDrawn := control.IsBorderDrawn()
+
+func (shared *BaseControlInstanceType) IsEnabled() bool
+    IsEnabled is a method which allows you to check if the control is currently
+    enabled for user interaction.
+
+    Example:
+
+        isEnabled := control.IsEnabled()
+
+func (shared *BaseControlInstanceType) IsFocused() bool
+    IsFocused is a method which allows you to check whether the control
+    currently has keyboard focus.
+
+    Example:
+
+        if okButton.IsFocused() { ... }
+
+func (shared *BaseControlInstanceType) IsTooltipEnabled() bool
+    IsTooltipEnabled is a method which allows you to check if the tooltip for
+    the control is currently enabled.
+
+    Example:
+
+        isEnabled := control.IsTooltipEnabled()
+
+func (shared *BaseControlInstanceType) IsVisible() bool
+    IsVisible is a method which allows you to check if the control is currently
+    set to be visible.
+
+    Example:
+
+        isVisible := control.IsVisible()
+
+func (shared *BaseControlInstanceType) RemoveFromTabIndex()
+    RemoveFromTabIndex is a method which allows you to remove the control from
+    its layer's tab order, so that Tab no longer moves focus to it. The control
+    keeps focus if it already has it, and can still be focused by clicking it or
+    with SetFocus.
+
+    Example:
+
+        helpButton.RemoveFromTabIndex()
+
+func (shared *BaseControlInstanceType) SetBorderDrawn(drawn bool) *BaseControlInstanceType
+    SetBorderDrawn is a method which allows you to specify whether a border
+    should be drawn around the control. In addition, the following should be
+    noted:
+
+      - For a selector or textbox, its scroll bars are moved to match, since
+        they sit outside the border when one is drawn.
+
+    Example:
+
+        control.SetBorderDrawn(true)
+
+func (shared *BaseControlInstanceType) SetEnabled(enabled bool) *BaseControlInstanceType
+    SetEnabled is a method which allows you to enable or disable user
+    interaction with the control. In addition, the following should be noted:
+
+      - Disabling the focused control moves focus to the next stop in its
+        layer's tab order, or clears focus if no other stop can take it.
+
+      - A disabled control keeps its place in the tab order, which Tab skips
+        while it is disabled, so enabling it again returns it to the same place.
+
+      - Disabling a dropdown whose tray is open closes the tray without changing
+        the dropdown's selection, as Esc does.
+
+    Example:
+
+        control.SetEnabled(false)
+
+func (shared *BaseControlInstanceType) SetLabel(label string) *BaseControlInstanceType
+    SetLabel is a method which allows you to set the display text for the
+    control's label.
+
+    Example:
+
+        control.SetLabel("Click Me")
+
+func (shared *BaseControlInstanceType) SetPosition(x, y int) *BaseControlInstanceType
+    SetPosition is a method which allows you to set the X and Y coordinates of
+    the control. In addition, the following should be noted:
+
+      - The parts attached to a selector, textbox or dropdown, such as scroll
+        bars, tooltips and a dropdown's tray, are moved with it.
+
+    Example:
+
+        control.SetPosition(10, 5)
+
+func (shared *BaseControlInstanceType) SetSize(width, height int) *BaseControlInstanceType
+    SetSize is a method which allows you to set the width and height of the
+    control. For a selector, textbox or dropdown, the parts attached to it,
+    such as scroll bars, tooltips and a dropdown's tray, are resized to match,
+    and a size it cannot be laid out at is ignored. In addition, the following
+    should be noted:
+
+      - For a selector, the size is that of its item area, not counting its
+        border: the height is its number of item rows, and the width is shared
+        equally between its columns, rounded down to a multiple of the column
+        count. A height below one, or a width too narrow to give every column at
+        least one cell, is ignored.
+
+      - For a textbox, the size is that of its text area, not counting its
+        border. A width or height below one is ignored. The viewport is pulled
+        back if it would scroll past the end of the text.
+
+      - For a dropdown, the width is that of the closed box including its arrow,
+        which the tray opens at too, and the height is the number of rows the
+        tray shows, since the closed box is always one row tall. A width below
+        four, which leaves no room for the selected item, or a height below one
+        is ignored.
+
+    Example:
+
+        control.SetSize(20, 10)
+
+func (shared *BaseControlInstanceType) SetStyle(style types.TuiStyleEntryType) *BaseControlInstanceType
+    SetStyle is a method which allows you to apply a visual style to the
+    control.
+
+    Example:
+
+        control.SetStyle(newStyle)
+
+func (shared *BaseControlInstanceType) SetTabIndex(tabIndex int) error
+    SetTabIndex is a method which allows you to give the control an explicit
+    position in its layer's tab order, adding it to the tab order if it is not
+    already there. Stops with an explicit position come before every other stop,
+    in ascending order of position, and stops with the same position keep the
+    order they were added in. An error is returned if the position is negative,
+    or the control is not an interactive type or does not exist.
+
+    Example:
+
+        err := cancelButton.SetTabIndex(2)
+
+func (shared *BaseControlInstanceType) SetTooltip(tooltipAlias string) *BaseControlInstanceType
+    SetTooltip is a method which allows you to associate a tooltip with the
+    control.
+
+    Example:
+
+        control.SetTooltip("myTooltip")
+
+func (shared *BaseControlInstanceType) SetTooltipEnabled(enabled bool) *BaseControlInstanceType
+    SetTooltipEnabled is a method which allows you to enable or disable the
+    display of the control's tooltip.
+
+    Example:
+
+        control.SetTooltipEnabled(true)
+
+func (shared *BaseControlInstanceType) SetVisible(visible bool) *BaseControlInstanceType
+    SetVisible is a method which allows you to toggle the visibility of the
+    control. In addition, the following should be noted:
+
+      - Hiding the focused control moves focus to the next stop in its layer's
+        tab order, or clears focus if no other stop can take it.
+
+    Example:
+
+        control.SetVisible(true)
+
+type ButtonInstanceType struct {
+	BaseControlInstanceType
+}
+    ButtonInstanceType is a structure which represents an instance of a button
+    control.
+
+    Example:
+
+        var buttonInstance ButtonInstanceType
+
+func (shared *ButtonInstanceType) Delete() *ButtonInstanceType
+    Delete is a method which removes a button instance from its memory manager.
+
+    Example:
+
+        button.Delete()
+
+func (shared *ButtonInstanceType) GetPressed() (string, string)
+    GetPressed is a method which detects which button was pressed. In the event
+    no button was pressed, empty values for the layer and button alias are
+    returned instead. In addition, the following should be noted:
+
+    - If any button is successfully returned, the pressed state is automatically
+    cleared.
+
+    Example:
+
+        layerAlias, buttonAlias := button.GetPressed()
+
+func (shared *ButtonInstanceType) IsPressed() bool
+    IsPressed is a method which detects if the button was pressed. In order
+    to obtain the button pressed and to clear this state, you must call the
+    GetPressed method. In addition, the following should be noted:
+
+    - If buttonHistory matches the current button, the state is cleared and true
+    is returned.
+
+    Example:
+
+        isPressed := button.IsPressed()
+
+func (shared *ButtonInstanceType) IsStatePressed() bool
+    IsStatePressed is a method which checks the current internal pressed state
+    of the button.
+
+    Example:
+
+        isStatePressed := button.IsStatePressed()
+
+type CheckboxInstanceType struct {
+	BaseControlInstanceType
+}
+    CheckboxInstanceType is a structure which represents an instance of a
+    checkbox control.
+
+    Example:
+
+        var checkboxInstance CheckboxInstanceType
+
+func (shared *CheckboxInstanceType) Delete() *CheckboxInstanceType
+    Delete is a method which removes a checkbox instance from its memory
+    manager.
+
+    Example:
+
+        checkbox.Delete()
+
+func (shared *CheckboxInstanceType) IsLabelFirst() bool
+    IsLabelFirst is a method which allows you to check whether a checkbox draws
+    its label before its box rather than after it, as set with SetLabelFirst.
+    If the checkbox does not exist, false is returned.
+
+    Example:
+
+        isLabelFirst := checkbox.IsLabelFirst()
+
+func (shared *CheckboxInstanceType) IsSelected() bool
+    IsSelected is a method which detects if the checkbox is selected.
+    If the checkbox instance no longer exists, then a result of false is always
+    returned.
+
+    Example:
+
+        isSelected := checkbox.IsSelected()
+
+func (shared *CheckboxInstanceType) SetLabelFirst(isLabelFirst bool)
+    SetLabelFirst is a method which allows you to choose whether the checkbox
+    draws its label before its mark instead of after it. By default the mark
+    is drawn at the checkbox's X location with the label two columns to
+    its right. When label-first mode is enabled, the label is drawn at the
+    checkbox's X location instead, followed by one space and then the mark.
+    The change takes effect the next time the screen is updated. If the checkbox
+    instance no longer exists, then the request is simply ignored. In addition,
+    the following should be noted:
+
+      - The checkbox occupies the same columns in either mode, so its X location
+        remains the left edge of the whole control and its tooltip hover area
+        does not need to change.
+
+      - When the label is empty, the mark is drawn at the checkbox's X location
+        in either mode.
+
+    Example:
+
+        checkboxInstance.SetLabelFirst(true)
+
+func (shared *CheckboxInstanceType) SetState(isChecked bool)
+    SetState is a method which sets the selection state of the checkbox.
+
+    Example:
+
+        checkbox.SetState(true)
+
+type DropdownInstanceType struct {
+	BaseControlInstanceType
+}
+    DropdownInstanceType is a structure which represents an instance of a
+    dropdown control.
+
+func (shared *DropdownInstanceType) Close()
+    Close is a method which allows you to close a dropdown's tray without
+    changing its selection, as Esc does, so any item highlighted in the tray is
+    discarded. Nothing happens if the tray is already closed or the dropdown
+    does not exist.
+
+    Example:
+
+        dropdown.Close()
+
+func (shared *DropdownInstanceType) Delete() *DropdownInstanceType
+    Delete is a method which removes a dropdown from a text layer. In addition,
+    the following should be noted:
+
+    - If you attempt to delete a dropdown which does not exist, then the request
+    will simply be ignored.
+
+    - All memory associated with the dropdown will be freed.
+
+    Example:
+
+        dropdown.Delete()
+
+func (shared *DropdownInstanceType) GetAllItems() ([]string, []string)
+    GetAllItems is a method which allows you to retrieve every item a dropdown
+    offers, as one slice of aliases and one slice of display values, in the
+    order the items appear. If the dropdown does not exist, two empty slices are
+    returned. In addition, the following should be noted:
+
+      - The slices returned are copies, so changing them does not change the
+        dropdown. Use SetSelectionEntry to change its items.
+
+    Example:
+
+        aliases, values := dropdown.GetAllItems()
+
+func (shared *DropdownInstanceType) GetSelected() (string, int)
+    GetSelected is a method which allows you to retrieve the currently selected
+    item of a dropdown, as its alias and its zero based index. If nothing is
+    selected, the recorded selection is out of range, or the dropdown does
+    not exist, an empty string and constants.SELECTED_NONE are returned.
+    Use GetAlias to obtain the alias of the dropdown control itself.
+
+    Example:
+
+        alias, index := dropdown.GetSelected()
+
+func (shared *DropdownInstanceType) GetSelectedItemIndex() int
+    GetSelectedItemIndex is a method which retrieves the index of the currently
+    selected item in the dropdown.
+
+    Example:
+
+        index := dropdown.GetSelectedItemIndex()
+
+func (shared *DropdownInstanceType) GetValue() string
+    GetValue is a method which retrieves the currently selected value from a
+    dropdown. In addition, the following should be noted:
+
+    - Returns the display value of the currently selected item.
+
+    - If the dropdown does not exist, returns an empty string.
+
+    Example:
+
+        val := dropdown.GetValue()
+
+func (shared *DropdownInstanceType) IsOpen() bool
+    IsOpen is a method which allows you to check whether a dropdown's tray is
+    open, whether the user opened it or it was opened with Open. If the dropdown
+    does not exist, false is returned.
+
+    Example:
+
+        isOpen := dropdown.IsOpen()
+
+func (shared *DropdownInstanceType) Open()
+    Open is a method which allows you to open a dropdown's tray, as clicking
+    it or pressing Enter on it does. Any other open tray is closed first,
+    the tray's highlight is placed on the selected item, and its scroll bar is
+    shown if the items overflow it. Nothing happens if the tray is already open,
+    the dropdown is disabled, or the dropdown does not exist. In addition,
+    the following should be noted:
+
+      - Focus is not moved. The arrow keys and Enter only reach the tray while
+        the dropdown has focus, so give it focus with SetFocus as well if the
+        user should be able to pick from the tray with the keyboard.
+
+    Example:
+
+        dropdown.Open()
+
+func (shared *DropdownInstanceType) SetSelectedItemIndex(itemIndex int)
+    SetSelectedItemIndex is a method which allows you to set the
+    currently selected item of a dropdown by its zero based index. Passing
+    constants.SELECTED_NONE, which is minus one, clears the selection. Any
+    other index that is negative or past the last item is ignored, leaving the
+    selection unchanged.
+
+    Example:
+
+        dropdown.SetSelectedItemIndex(2)
+
+func (shared *DropdownInstanceType) SetSelectionEntry(selectionEntry types.SelectionEntryType)
+    SetSelectionEntry is a method which allows you to replace the list of items
+    a dropdown offers. The selected item is cleared, and the dropdown's tray
+    is reset to match the new list: its highlight is cleared, it scrolls back
+    to the first item, and its scroll bar is resized, enabled only while the
+    items overflow the tray, and shown only while the tray is open. The tray
+    is widened by one column when its scroll bar is not needed, and narrowed
+    again when it is, so the tray always lines up with the dropdown. This is
+    safe to call whether the tray is open or closed, and with an empty list.
+    In addition, the following should be noted:
+
+      - The dropdown keeps its own copy of the item slices, so changing the
+        slices of the entry passed in afterwards does not change the dropdown.
+
+    Example:
+
+        dropdown.SetSelectionEntry(newSelection)
+
+type FileMenuInstanceType struct {
+	BaseControlInstanceType
+}
+    FileMenuInstanceType is a structure which represents an instance of a file
+    menu.
+
+func (shared *FileMenuInstanceType) Close()
+    Close is a method which allows you to close a file menu's open submenu,
+    if it has one. If the file menu does not exist, no operation occurs.
+
+    Example:
+
+        fileMenu.Close()
+
+func (shared *FileMenuInstanceType) Delete() *FileMenuInstanceType
+    Delete is a method which allows you to remove a file menu instance from
+    memory. In addition, the following should be noted:
+
+    - This method is used to clean up resources when a file menu is no longer
+    needed.
+
+    - After deletion, the file menu instance should not be used anymore.
+
+    Example:
+
+        fileMenu.Delete()
+
+func (shared *FileMenuInstanceType) GetSelectedItem() (int, int, string, string)
+    GetSelectedItem is a method which allows you to retrieve the currently
+    selected item from the file menu, as the index of its heading, its index
+    within that heading's submenu, its alias, and its display value. Reading
+    the selection clears it. If nothing is selected, or the file menu does not
+    exist, minus one, minus one and two empty strings are returned. In addition,
+    the following should be noted:
+
+      - A recorded selection that no longer fits its submenu's items is ignored
+        rather than used to index them, and the submenu of a heading whose
+        selector no longer exists is skipped.
+
+    Example:
+
+        heading, item, alias, value := fileMenu.GetSelectedItem()
+
+func (shared *FileMenuInstanceType) IsEnabled() bool
+    IsEnabled is a method which allows you to check whether a file menu is
+    enabled. If the file menu does not exist, false is returned.
+
+    Example:
+
+        isEnabled := fileMenu.IsEnabled()
+
+func (shared *FileMenuInstanceType) IsOpen() bool
+    IsOpen is a method which allows you to check if a file menu is currently
+    open. In addition, the following should be noted:
+
+    - This method returns true if the file menu's dropdown is visible, and false
+    otherwise.
+
+    - If the file menu instance does not exist, it will return false.
+
+    Example:
+
+        if fileMenu.IsOpen() {
+            fmt.Println("Menu is open")
+        }
+
+func (shared *FileMenuInstanceType) Open(headingIndex int)
+    Open is a method which allows you to open the submenu under one of a file
+    menu's headings, given by its zero based index, as clicking the heading
+    does. Any other open submenu is closed first. A heading index that does
+    not exist, a disabled file menu, or a file menu that does not exist leaves
+    everything unchanged.
+
+    Example:
+
+        fileMenu.Open(0)
+
+func (shared *FileMenuInstanceType) SetEnabled(isEnabled bool) *FileMenuInstanceType
+    SetEnabled is a method which allows you to enable or disable a file menu.
+    A disabled file menu is not drawn, cannot be opened, and cannot take focus,
+    so disabling it closes its open submenu and moves focus away from it if it
+    had focus. If the file menu does not exist, no operation occurs.
+
+    Example:
+
+        fileMenu.SetEnabled(false)
+
+func (shared *FileMenuInstanceType) SetMenus(menuHeadings []string, menuSelections []types.SelectionEntryType) error
+    SetMenus is a method which allows you to replace a file menu's headings and
+    the items under each of them. Any open submenu is closed and any pending
+    selection is discarded. An error is returned, and the file menu is left
+    unchanged, if the number of headings and the number of selections differ.
+    If the file menu does not exist, nothing happens and no error is returned.
+
+    Example:
+
+        err := fileMenu.SetMenus([]string{"File", "Edit"}, []types.SelectionEntryType{fileItems, editItems})
+
+func (shared *FileMenuInstanceType) Unselect()
+    Unselect is a method which allows you to clear the current selection of
+    a file menu, by clearing the selected item of every one of its submenus.
+    If the file menu does not exist, no operation occurs, and a submenu whose
+    selector no longer exists is skipped.
+
+    Example:
+
+        fileMenu.Unselect()
+
+type FocusChangeType struct {
+	PreviousLayerAlias   string
+	PreviousControlAlias string
+	PreviousControlType  int
+	LayerAlias           string
+	ControlAlias         string
+	ControlType          int
+}
+    FocusChangeType is a structure which describes a single change of keyboard
+    focus, as returned by GetFocusChange. It holds the control that had
+    focus before the change and the control that has it after, each as a
+    layer alias, control alias, and cell type. An empty control alias with
+    constants.NullControlType means no control.
+
+    Example:
+
+        change, isFound := GetFocusChange()
+
+func GetFocusChange() (FocusChangeType, bool)
+    GetFocusChange is a method which allows you to obtain the oldest focus
+    change that has not been read yet, removing it from the queue. The second
+    value is false when there are no unread changes. Every change of focus
+    is queued, whether it came from Tab, a click, SetFocus, a modal opening
+    or closing, or the focused control being disabled, hidden, or deleted.
+    In addition, the following should be noted:
+
+      - Nothing is ever called back on the event goroutine. The application
+        polls this queue from its own goroutine, typically once per pass of its
+        main loop, and it is safe to call from any goroutine.
+
+      - At most 256 changes are kept. When more arrive before they are read,
+        the oldest are dropped, so the most recent change always reflects the
+        current focus.
+
+    Example:
+
+        for change, isFound := GetFocusChange(); isFound; change, isFound = GetFocusChange() {
+        	updateStatusBar(change.ControlAlias)
+        }
+
+type FocusableControlType interface {
+	// Has unexported methods.
+}
+    FocusableControlType is an interface which allows you to pass any control
+    instance, such as a button, text field, or selector, to functions like
+    SetFocus. Every control instance type satisfies it through a pointer,
+    since they all embed BaseControlInstanceType.
+
+    Example:
+
+        err := SetFocus(&okButton)
+
+type ImageComposerEntryType struct {
+	// Has unexported fields.
+}
+    ImageComposerEntryType is a structure which manages multiple image layers
+    for compositing.
+
+var ImageComposer ImageComposerEntryType
+    ImageComposer is a variable which is the global instance for managing image
+    composition.
+
+func (shared *ImageComposerEntryType) Add(fileName string, xLocation int, yLocation int, width int, height int, imageStyle types.ImageStyleEntryType, effectStyle constants.EffectStyle, effectStep float64, zOrder int, alphaValue float32) *types.ImageComposerImageEntryType
+    Add is a method which allows you to add a new image to the composer with
+    specific dimensions and styles. In addition, the following should be noted:
+
+    - If width or height are set to 0, the native image size will be used.
+
+    Example:
+
+        composer.Add("test.png", 0, 0, 100, 100, style, constants.EffectNone, 0, 1, 1.0)
+
+func (shared *ImageComposerEntryType) Clear()
+    Clear is a method which allows you to remove all images currently managed by
+    the composer.
+
+    Example:
+
+        composer.Clear()
+
+func (shared *ImageComposerEntryType) Delete(imageAlias string)
+    Delete is a method which allows you to remove an image from the composer
+    using its alias.
+
+    Example:
+
+        composer.Delete("test.png")
+
+func (shared *ImageComposerEntryType) New() ImageComposerEntryType
+    New is a method which allows you to create a new instance of an image
+    composer. In addition, the following should be noted:
+
+    - It initializes the internal image map for tracking multiple image layers.
+
+    Example:
+
+        composer := consolizer.ImageComposer.New()
+
+func (shared *ImageComposerEntryType) RenderImage() image.Image
+    RenderImage is a method which allows you to composite all visible images in
+    the composer into a single image object. In addition, the following should
+    be noted:
+
+    - The images are processed according to their Z-order, effects, and alpha
+    values.
+
+    Example:
+
+        finalImage := composer.RenderImage()
+
+type ImageMemoryType struct {
+	sync.Mutex
+	Entries          *memory.MemoryManager[types.ImageEntryType]
+	RenderCache      map[renderCacheKey]*list.Element
+	RenderCacheList  *list.List
+	CurrentCacheSize int
+}
+    ImageMemoryType is a structure which manages image entries and a
+    least-recently-used (LRU) render cache for character layers.
+
+var Image ImageMemoryType
+type LabelInstanceType struct {
+	BaseControlInstanceType
+}
+    LabelInstanceType is a structure which represents a specific instance of a
+    label control on a layer.
+
+func (shared *LabelInstanceType) Delete() *LabelInstanceType
+    Delete is a method which allows you to remove the label instance and its
+    associated resources.
+
+    Example:
+
+        labelInstance = labelInstance.Delete()
+
+func (shared *LabelInstanceType) SetIsTooltipEnabled(isEnabled bool)
+    SetIsTooltipEnabled is a method which allows you to enable or disable the
+    tooltip associated with the label.
+
+    Example:
+
+        labelInstance.SetIsTooltipEnabled(true)
+
+func (shared *LabelInstanceType) SetTooltipText(text string)
+    SetTooltipText is a method which allows you to update the text displayed in
+    the label's tooltip.
+
+    Example:
+
+        labelInstance.SetTooltipText("New tooltip text")
+
+type LayerAliasZOrderPairList []layerAliasZOrderPair
+    LayerAliasZOrderPairList is a structure which represents a list of layer
+    alias and z-order pairings.
+
+type LayerInstanceType struct {
+	// Has unexported fields.
+}
+    LayerInstanceType is a structure which represents a handle to a layer
+    instance.
+
+func AddLayer(xLocation int, yLocation int, width int, height int, zOrderPriority int, parentLayerInstance *LayerInstanceType) *LayerInstanceType
+    AddLayer is a method which allows you to add a text layer to the current
+    terminal display. In addition, the following should be noted:
+
+      - You can add as many layers as you wish to suit your applications needs.
+
+      - Text layers are useful for setting up windows, modal dialogs, viewports,
+        game foregrounds and backgrounds, and even effects like parallax
+        scrolling.
+
+      - If you specify a location for your layer that is outside the visible
+        terminal display, then only the visible portion will be rendered.
+
+      - If you pass in a zero or negative value for either width or height a
+        panic will be generated to fail as fast as possible.
+
+      - The z-order priority controls which text layer should be drawn first and
+        which text layer should be drawn last.
+
+      - The parent layer instance specifies which text layer is the parent of
+        the one being created.
+
+      - When adding a new text layer, it will become the default working text
+        layer automatically.
+
+    Example:
+
+        layerInstance := AddLayer(0, 0, 80, 25, 1, nil)
+
+func GetLayerUnderMouseCursor() *LayerInstanceType
+    GetLayerUnderMouseCursor is a method which retrieves the instance of the
+    layer under the current mouse cursor position. In addition, the following
+    should be noted:
+
+      - We create a new instance of the layer so the user can interact with it.
+
+      - This is a new instance, so any changes to the instance itself will not
+        be reflected in the original layer system.
+
+      - Methods called on this instance will affect the original layer.
+
+      - The shared screen snapshot is copied out under a read lock before use,
+        so a concurrent UpdateDisplay call on another goroutine can never be
+        observed mid-write.
+
+    Example:
+
+        layer := GetLayerUnderMouseCursor()
+
+func (shared *LayerInstanceType) AddButton(buttonLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isEnabled bool) ButtonInstanceType
+    AddButton is a method which allows you to add a new button control to the
+    current layer.
+
+    Example:
+
+        btn := layerInstance.AddButton("Click Me", style, 10, 5, 12, 1, true)
+
+func (shared *LayerInstanceType) AddCheckbox(checkboxLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, isSelected bool, isEnabled bool) CheckboxInstanceType
+    AddCheckbox is a method which allows you to add a new checkbox control to
+    the current layer.
+
+    Example:
+
+        cb := layerInstance.AddCheckbox("Option A", style, 10, 5, false, true)
+
+func (shared *LayerInstanceType) AddDropdown(styleEntry types.TuiStyleEntryType, selectionEntry types.SelectionEntryType, xLocation int, yLocation int, selectorHeight int, itemWidth int, defaultItemSelected int) DropdownInstanceType
+    AddDropdown is a method which allows you to add a new dropdown control to
+    the current layer.
+
+    Example:
+
+        dd := layerInstance.AddDropdown(style, selections, 10, 5, 5, 15, 0)
+
+func (shared *LayerInstanceType) AddFileMenu(styleEntry types.TuiStyleEntryType, menuHeadings []string, menuSelections []types.SelectionEntryType, xLocation int, yLocation int, isEnabled bool) FileMenuInstanceType
+    AddFileMenu is a method which allows you to add a file menu to a layer.
+    In addition, the following should be noted:
+
+    - The file menu will be drawn at the specified location with the given
+    style.
+
+    - Each heading in the menu can have its own dropdown with selectable items.
+
+    - The top level headings widths are always dynamic based on how large the
+    heading is.
+
+    - The file menu reuses existing selectors for dropdown functionality.
+
+    Example:
+
+        fm := layerInstance.AddFileMenu(style, string{"File", "Edit"}, selections, 0, 0, true)
+
+func (shared *LayerInstanceType) AddLabel(labelValue string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int) LabelInstanceType
+    AddLabel is a method which allows you to add a new label control to the
+    current layer.
+
+    Example:
+
+        lbl := layerInstance.AddLabel("Username:", style, 5, 5, 10)
+
+func (shared *LayerInstanceType) AddProgressBar(progressBarLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isVertical bool, value int, maxValue int, isBackgroundTransparent bool) ProgressBarInstanceType
+    AddProgressBar is a method which allows you to add a new progress bar
+    control to the current layer.
+
+    Example:
+
+        pb := layerInstance.AddProgressBar("Loading", style, 10, 5, 20, 1, false, 50, 100, false)
+
+func (shared *LayerInstanceType) AddRadioButton(radioButtonLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, groupId int, isSelected bool) RadioButtonInstanceType
+    AddRadioButton is a method which allows you to add a new radio button
+    control to the current layer.
+
+    Example:
+
+        rb := layerInstance.AddRadioButton("Option 1", style, 10, 5, 1, false)
+
+func (shared *LayerInstanceType) AddScrollbar(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, length int, maxScrollValue int, scrollValue int, scrollIncrement int, isHorizontal bool) ScrollbarInstanceType
+    AddScrollbar is a method which allows you to add a new scrollbar control to
+    the current layer.
+
+    Example:
+
+        sb := layerInstance.AddScrollbar(style, 10, 5, 20, 100, 0, 1, false)
+
+func (shared *LayerInstanceType) AddSelector(styleEntry types.TuiStyleEntryType, selectionEntry types.SelectionEntryType, xLocation int, yLocation int, selectorHeight int, itemWidth int, numberOfColumns int, viewportPosition int, selectedItem int, highlightOnClickOnly bool, isBorderDrawn bool) SelectorInstanceType
+    AddSelector is a method which allows you to add a new selector control to
+    the current layer.
+
+    Example:
+
+        sel := layerInstance.AddSelector(style, selections, 10, 5, 10, 20, 1, 0, 0, false, true)
+
+func (shared *LayerInstanceType) AddTextField(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, maxLengthAllowed int, isPasswordProtected bool, defaultValue string, isEnabled bool) TextFieldInstanceType
+    AddTextField is a method which allows you to add a new text field control to
+    the current layer.
+
+    Example:
+
+        tf := layerInstance.AddTextField(style, 10, 5, 20, 50, false, "", true)
+
+func (shared *LayerInstanceType) AddTextbox(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isBorderDrawn bool) TextboxInstanceType
+    AddTextbox is a method which allows you to add a new multi-line textbox
+    control to the current layer.
+
+    Example:
+
+        tb := layerInstance.AddTextbox(style, 10, 5, 30, 10, true)
+
+func (shared *LayerInstanceType) AddTooltip(tooltipValue string, styleEntry types.TuiStyleEntryType, hotspotXLocation int, hotspotYLocation int, hotspotWidth int, hotspotHeight int, tooltipXLocation int, tooltipYLocation int, tooltipWidth int, tooltipHeight int, isLocationAbsolute bool, isBorderDrawn bool, hoverTime int) TooltipInstanceType
+    AddTooltip is a method which allows you to add a new tooltip control to the
+    current layer.
+
+    Example:
+
+        tt := layerInstance.AddTooltip("Help text", style, 10, 5, 5, 1, 10, 6, 20, 3, false, true, 500)
+
+func (shared *LayerInstanceType) AddViewport(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isLinesWrapped bool, isBorderDrawn bool, maxHistoryLines int) ViewportInstanceType
+    AddViewport is a method which allows you to add a viewport to a given text
+    layer. A viewport is a read-only text display control that can show text
+    with markup codes for colorization. It supports scrollback history and text
+    wrapping. In addition, the following should be noted:
+
+      - If vertical scrollbars are enabled, the viewport will maintain
+        scrollback history up to the specified maxHistoryLines.
+
+      - If vertical scrollbars are not enabled, then no history is needed and
+        only memory for the visible display is required.
+
+      - If isLinesWrapped is enabled, text printed to screen will wrap text
+        cleanly like dialog.go's printMarkup method and no horizontal scrollbars
+        will be shown.
+
+      - If isLinesWrapped is disabled, lines will remain on the same line and
+        horizontal scrollbars will be rendered if needed.
+
+      - Text can be added to the viewport using the Print method.
+
+    Example:
+
+        vp := layerInstance.AddViewport(style, 0, 0, 40, 10, true, true, 100)
+
+func (shared *LayerInstanceType) CaptureScreen() error
+    CaptureScreen is a method which allows you to copy the fully composited
+    frame produced by the most recent call to UpdateDisplay into the current
+    layer, covering only the region this layer occupies at its current absolute
+    screen position. The result is a snapshot of everything that was visible at
+    that moment, including colours, text styles and wide rune placeholder cells,
+    which the caller can place on top of newly built content and animate
+    away using the layer's existing transition and transparency features.
+    In addition, the following should be noted:
+
+      - The snapshot reflects the screen as of that last UpdateDisplay call,
+        not whatever the layers currently hold, so a capture taken before
+        further drawing will not include it.
+
+      - Every copied cell has its control and hit testing metadata cleared,
+        and its LayerAlias, along with its ParentAlias where the original
+        cell carried one, restamped to this layer. A control such as a button
+        rendered into the captured region becomes inert, so a later click on the
+        copy can never resolve to it, even after that control and its layer have
+        both been deleted.
+
+      - Every copied cell is forced fully opaque, including a cell that
+        displayed nothing at all, so the copy reliably covers whatever is drawn
+        beneath it until a layer transition or the layer's own alpha value says
+        otherwise. The layer's own alpha, transition style, transition progress
+        and transparency strategy are left untouched.
+
+      - The region captured is clipped to the layer's current size and absolute
+        position against the size of the last displayed frame. Cells of the
+        layer that fall outside that overlap are left completely unchanged,
+        and the layer itself is never resized or moved.
+
+      - An error is returned, and the layer is left unmodified, if no frame has
+        ever been displayed or if the terminal has already been torn down by
+        RestoreTerminalSettings.
+
+      - The write into this layer's own character memory holds
+        commonResource.displayUpdate for its full duration, not just a read lock
+        over the source frame, since UpdateDisplay may otherwise be reading this
+        same layer's content while building the next frame.
+
+    Example:
+
+        err := layerInstance.CaptureScreen()
+
+func (shared *LayerInstanceType) Clear()
+    Clear is a method which allows you to empty the current text layer of all
+    its contents.
+
+    Example:
+
+        layerInstance.Clear()
+
+func (shared *LayerInstanceType) ClearTabIndex()
+    ClearTabIndex is a method which allows you to remove every tab stop of this
+    layer, along with its default and cancel buttons, without affecting any
+    other layer. Focus is left where it is.
+
+    Example:
+
+        layerInstance.ClearTabIndex()
+
+func (shared *LayerInstanceType) Color(foregroundColorIndex int, backgroundColorIndex int)
+    Color is a method which allows you to set default colors on your text layer
+    for printing with. In addition, the following should be noted:
+
+    - The color index specified corresponds to the 16 color ANSI standard,
+    where color 0 is Black and 15 is Bright White.
+
+    Example:
+
+        layerInstance.Color(15, 0)
+
+func (shared *LayerInstanceType) Color24Bit(foregroundColor constants.ColorType, backgroundColor constants.ColorType)
+    Color24Bit is a method which allows you to color the current layer using a
+    24-bit color expressed as an int32.
+
+    Example:
+
+        layerInstance.Color24Bit(fgColor, bgColor)
+
+func (shared *LayerInstanceType) ColorRGB(foregroundRedIndex int32, foregroundGreenIndex int32, foregroundBlueIndex int32, backgroundRedIndex int32, backgroundGreenIndex int32, backgroundBlueIndex int32)
+    ColorRGB is a method which allows you to set default colors on your text
+    layer for printing with using RGB values. In addition, the following should
+    be noted:
+
+    - This method allows you to specify colors using RGB color index values
+    within the range of 0 to 255.
+
+    Example:
+
+        layerInstance.ColorRGB(255, 255, 255, 0, 0, 0)
+
+func (shared *LayerInstanceType) ColorStyle(styleEntry types.TuiStyleEntryType)
+    ColorStyle is a method which allows you to apply a TUI style entry to the
+    current layer, setting its default foreground and background colors.
+
+    Example:
+
+        layerInstance.ColorStyle(myStyle)
+
+func (shared *LayerInstanceType) Delete()
+    Delete is a method which allows you to remove a text layer. In addition,
+    the following should be noted:
+
+      - If you wish to reuse a text layer for a future purpose, you may also
+        consider making the layer invisible instead of deleting it.
+
+      - When a text layer is deleted, all child text layers are recursively
+        deleted as well.
+
+      - If any dynamically drawn TUI controls reference the deleted layer,
+        they will still be present.
+
+      - If you attempt to delete a text layer which is currently set as your
+        default text layer, then a panic will be generated.
+
+      - If you attempt to delete a text layer that does not exist, then the
+        operation will be ignored.
+
+    Example:
+
+        layerInstance.Delete()
+
+func (shared *LayerInstanceType) DeleteAllButtons()
+    DeleteAllButtons is a method which allows you to remove all buttons from the
+    current layer.
+
+    Example:
+
+        layerInstance.DeleteAllButtons()
+
+func (shared *LayerInstanceType) DeleteAllCheckboxes()
+    DeleteAllCheckboxes is a method which allows you to remove all checkboxes
+    from the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllCheckboxes()
+
+func (shared *LayerInstanceType) DeleteAllDropdowns()
+    DeleteAllDropdowns is a method which allows you to remove all dropdowns from
+    the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllDropdowns()
+
+func (shared *LayerInstanceType) DeleteAllFileMenus()
+    DeleteAllFileMenus is a method which allows you to remove all file menus
+    from the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllFileMenus()
+
+func (shared *LayerInstanceType) DeleteAllLabels()
+    DeleteAllLabels is a method which allows you to remove all labels from the
+    current layer.
+
+    Example:
+
+        layerInstance.DeleteAllLabels()
+
+func (shared *LayerInstanceType) DeleteAllProgressBars()
+    DeleteAllProgressBars is a method which allows you to remove all progress
+    bars from the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllProgressBars()
+
+func (shared *LayerInstanceType) DeleteAllRadioButtons()
+    DeleteAllRadioButtons is a method which allows you to remove all radio
+    buttons from the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllRadioButtons()
+
+func (shared *LayerInstanceType) DeleteAllScrollbars()
+    DeleteAllScrollbars is a method which allows you to remove all scroll bars
+    from the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllScrollbars()
+
+func (shared *LayerInstanceType) DeleteAllSelectors()
+    DeleteAllSelectors is a method which allows you to remove all selectors from
+    the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllSelectors()
+
+func (shared *LayerInstanceType) DeleteAllTextFields()
+    DeleteAllTextFields is a method which allows you to remove all text fields
+    from the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllTextFields()
+
+func (shared *LayerInstanceType) DeleteAllTextboxes()
+    DeleteAllTextboxes is a method which allows you to remove all textboxes from
+    the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllTextboxes()
+
+func (shared *LayerInstanceType) DeleteAllTooltips()
+    DeleteAllTooltips is a method which allows you to remove all tooltips from
+    the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllTooltips()
+
+func (shared *LayerInstanceType) DeleteAllViewports()
+    DeleteAllViewports is a method which allows you to remove all viewports from
+    the current layer.
+
+    Example:
+
+        layerInstance.DeleteAllViewports()
+
+func (shared *LayerInstanceType) DrawBar(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, barLength int, fillCharacters string)
+    DrawBar is a method which allows you to draw a horizontal bar on a given
+    text layer row. In addition, the following should be noted:
+
+    - This is useful for drawing application headers or status bar footers.
+
+    Example:
+
+        layerInstance.DrawBar(style, 0, 0, 80, "=")
+
+func (shared *LayerInstanceType) DrawBorder(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isInteractive bool)
+    DrawBorder is a method which allows you to draw a border on a given text
+    layer. In addition, the following should be noted:
+
+      - Borders differ from frames since they are flat shaded and do not have a
+        raised or sunken look to them.
+
+      - If the border to be drawn falls outside the range of the specified
+        layer, then only the visible portion of the border will be drawn.
+
+      - The 'isInteractive' option allows you to specify if the window should
+        interact with the layer being drawn on.
+
+    Example:
+
+        layerInstance.DrawBorder(style, 5, 5, 40, 10, true)
+
+func (shared *LayerInstanceType) DrawComposedImage(imageComposeEntry ImageComposerEntryType, drawingStyle types.ImageStyleEntryType, xLocation int, yLocation int, widthInCharacters int, heightInCharacters int) error
+    DrawComposedImage is a method which allows you to draw a composed image on a
+    text layer using a specific drawing style. In addition, the following should
+    be noted:
+
+      - The image will be rendered according to the settings in the provided
+        `drawingStyle`, including any blurring or dithering effects.
+
+    Example:
+
+        err := layerInstance.DrawComposedImage(composedImage, style, 10, 5, 20, 10)
+
+func (shared *LayerInstanceType) DrawFrame(styleEntry types.TuiStyleEntryType, isRaised bool, xLocation int, yLocation int, width int, height int, isInteractive bool)
+    DrawFrame is a method which allows you to draw a frame on a given text
+    layer. In addition, the following should be noted:
+
+      - Frames differ from borders since borders are flat shaded and do not have
+        a raised or sunken look to them.
+
+      - If the frame to be drawn falls outside the range of the specified layer,
+        then only the visible portion of the frame will be drawn.
+
+      - The 'isInteractive' option allows you to specify if the window should
+        interact with the layer being drawn on.
+
+    Example:
+
+        layerInstance.DrawFrame(style, true, 5, 5, 40, 10, true)
+
+func (shared *LayerInstanceType) DrawFrameLabel(styleEntry types.TuiStyleEntryType, label string, xLocation int, yLocation int)
+    DrawFrameLabel is a method which allows you to draw a label for a frame.
+    In addition, the following should be noted:
+
+      - The label will be automatically enclosed by characters to blend in with
+        a border of a frame.
+
+      - If the frame label to be drawn falls outside the range of the specified
+        layer, then only the visible portion of the label will be drawn.
+
+    Example:
+
+        layerInstance.DrawFrameLabel(style, "Settings", 7, 5)
+
+func (shared *LayerInstanceType) DrawHorizontalLine(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, isConnectorsDrawn bool)
+    DrawHorizontalLine is a method which allows you to draw a horizontal line on
+    a text layer. In addition, the following should be noted:
+
+      - This method also has the ability to draw connectors in case the line
+        intersects with other lines that have already been drawn.
+
+      - If the line to be drawn falls outside the area of the text layer
+        specified, then only the visible portion of the line will be drawn.
+
+    Example:
+
+        layerInstance.DrawHorizontalLine(style, 10, 5, 20, true)
+
+func (shared *LayerInstanceType) DrawImage(fileName string, drawingStyle types.ImageStyleEntryType, xLocation int, yLocation int, widthInCharacters int, heightInCharacters int, blurSigma float64) error
+    DrawImage is a method which allows you to draw an image on a given text
+    layer. This method supports various image formats and drawing styles,
+    allowing for flexible rendering of images as text-based art. In addition,
+    the following should be noted:
+
+    - If the image to be drawn is not already loaded in memory, it will be
+    loaded automatically and then unloaded after the.
+
+    - When drawing images with transparencies, the transparent edges are only
+    computed once against the layer. Moving the.
+
+    Example:
+
+        err := layerInstance.DrawImage("photo.png", style, 0, 0, 40, 20, 0.5)
+
+func (shared *LayerInstanceType) DrawShadow(xLocation int, yLocation int, width int, height int, alphaValue float32)
+    DrawShadow is a method which allows you to draw shadows on a given text
+    layer. In addition, the following should be noted:
+
+    - Shadows are simply transparent areas which darken whatever text layers are
+    underneath it by a specified degree.
+
+    - The alpha value can range from 0.0 (no shadow) to 1.0 (totally black).
+
+    Example:
+
+        layerInstance.DrawShadow(7, 7, 40, 10, 0.5)
+
+func (shared *LayerInstanceType) DrawVerticalLine(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, height int, isConnectorsDrawn bool)
+    DrawVerticalLine is a method which allows you to draw a vertical line on a
+    text layer. In addition, the following should be noted:
+
+      - This method also has the ability to draw connectors in case the line
+        intersects with other lines that have already been drawn.
+
+      - If the line to be drawn falls outside the area of the text layer
+        specified, then only the visible portion of the line will be drawn.
+
+    Example:
+
+        layerInstance.DrawVerticalLine(style, 10, 5, 10, true)
+
+func (shared *LayerInstanceType) DrawWindow(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isInteractive bool)
+    DrawWindow is a method which allows you to draw a window on a given text
+    layer. In addition, the following should be noted:
+
+      - Windows differ from borders since the entire area the window surrounds
+        gets filled with a solid background color.
+
+      - If the window to be drawn falls outside the range of the specified
+        layer, then only the visible portion of the window will be drawn.
+
+      - The 'isInteractive' option allows you to specify if the window should
+        interact with the layer being drawn on.
+
+    Example:
+
+        layerInstance.DrawWindow(style, 5, 5, 40, 10, true)
+
+func (shared *LayerInstanceType) FillArea(fillCharacters string, xLocation int, yLocation int, width int, height int)
+    FillArea is a method which allows you to fill an area of a given text layer
+    with characters of your choice. In addition, the following should be noted:
+
+      - If you wish to fill the area with repeating text, simply provide the
+        string you wish to repeat.
+
+      - If the area to fill falls outside the range of the specified layer,
+        then only the visible portion of the fill will be drawn.
+
+    Example:
+
+        layerInstance.FillArea("*", 0, 0, 80, 25)
+
+func (shared *LayerInstanceType) FillLayer(fillCharacters string)
+    FillLayer is a method which allows you to fill an entire layer with
+    characters of your choice. In addition, the following should be noted:
+
+    - If you wish to fill the layer with repeating text, simply provide the
+    string you wish to repeat.
+
+    Example:
+
+        layerInstance.FillLayer(".")
+
+func (shared *LayerInstanceType) GetAbsoluteLocation() (int, int)
+    GetAbsoluteLocation is a method which allows you to retrieve the absolute
+    screen X and Y coordinates of the layer, resolved through the full chain of
+    parent layers. In addition, the following should be noted:
+
+      - Unlike GetRelativeLocation, this walks up every parent layer and sums
+        each offset, so the result reflects where the layer will actually render
+        on the terminal display regardless of nesting depth.
+
+    :return: The absolute X and Y coordinates of the layer on the terminal
+    display.
+
+    Example:
+
+        x, y := layerInstance.GetAbsoluteLocation()
+
+func (shared *LayerInstanceType) GetAlias() string
+    GetAlias is a method which allows you to retrieve the unique alias
+    associated with the current layer instance. In addition, the following
+    should be noted:
+
+    - Returns the string alias of the layer.
+
+    Example:
+
+        alias := layerInstance.GetAlias()
+
+func (shared *LayerInstanceType) GetAlpha() float32
+    GetAlpha is a method which allows you to retrieve the current alpha
+    transparency level of the layer.
+
+    Example:
+
+        alpha := layerInstance.GetAlpha()
+
+func (shared *LayerInstanceType) GetAlphaValue() float32
+    GetAlphaValue is a method which retrieves the current global transparency
+    level of the layer. It returns a float32 where 0.0 represents a fully
+    transparent layer and 1.0 represents a fully opaque one.
+
+    Example:
+
+        alpha := instance.GetAlphaValue()
+
+func (shared *LayerInstanceType) GetLocation() (int, int)
+    GetLocation is a method which allows you to retrieve the current X and
+    Y coordinates of the layer relative to its immediate parent layer.
+    In addition, the following should be noted:
+
+    - This method is a deprecated alias for GetRelativeLocation, retained for
+    backward compatibility.
+
+    :return: The X and Y coordinates of the layer relative to its immediate
+    parent, or relative to the terminal display
+
+        if the layer has no parent.
+
+    Example:
+
+        x, y := layerInstance.GetLocation()
+
+func (shared *LayerInstanceType) GetRelativeLocation() (int, int)
+    GetRelativeLocation is a method which allows you to retrieve the current X
+    and Y coordinates of the layer relative to its immediate parent layer.
+
+    :return: The X and Y coordinates of the layer relative to its immediate
+    parent, or relative to the terminal display
+
+        if the layer has no parent.
+
+    Example:
+
+        x, y := layerInstance.GetRelativeLocation()
+
+func (shared *LayerInstanceType) GetSize() (int, int)
+    GetSize is a method which allows you to retrieve the current width and
+    height of the layer in characters.
+
+    Example:
+
+        w, h := layerInstance.GetSize()
+
+func (shared *LayerInstanceType) GetTransitionProgress() float32
+    GetTransitionProgress is a method which obtains the current animation state
+    of a spatial transition.
+
+    Example:
+
+        progress := instance.GetTransitionProgress()
+
+func (shared *LayerInstanceType) GetTransitionStyle() types.TransitionStyleEntryType
+    GetTransitionStyle is a method which obtains the current spatial transition
+    effect for a layer.
+
+    Example:
+
+        style := instance.GetTransitionStyle()
+
+func (shared *LayerInstanceType) GetTransparencyStrategy() constants.TransparencyStrategy
+    GetTransparencyStrategy is a method which obtains the current rendering
+    algorithm used for cell-level transparency. It returns the transparency
+    strategy constant currently assigned to the layer entry.
+
+    Example:
+
+        strategy := instance.GetTransparencyStrategy()
+
+func (shared *LayerInstanceType) IsExists() bool
+    IsExists is a method which allows you to check if the current layer instance
+    still exists in the layer management system.
+
+    Example:
+
+        exists := layerInstance.IsExists()
+
+func (shared *LayerInstanceType) IsModal() bool
+    IsModal is a method which allows you to check whether the layer is marked as
+    modal.
+
+    Example:
+
+        isModal := dialogLayer.IsModal()
+
+func (shared *LayerInstanceType) LoadLayer(xLocation int, yLocation int, zOrderPriority int, filePath string) error
+    LoadLayer is a method which allows you to load a pre-rendered layer from
+    disk and add it to the layer system. In addition, the following should be
+    noted:
+
+    - This is useful for quickly loading complex layers that were previously
+    saved, such as image layers.
+
+    - The layer is loaded from a compressed format that was created by
+    SaveLayer.
+
+    - The file extension ".clayer" is automatically appended to the filename if
+    not provided.
+
+    - If the file cannot be read or is not a valid layer file, an error is
+    returned.
+
+    - The loaded layer is added to the layer system with the specified alias,
+    position, and z-order.
+
+    - The function returns a LayerInstanceType that can be used to manipulate
+    the loaded layer.
+
+    Example:
+
+        err := layerInstance.LoadLayer(0, 0, 1, "image.clayer")
+
+func (shared *LayerInstanceType) LoadPreRenderedLayerImage(filePath string, imageAlias string) error
+    LoadPreRenderedLayerImage is a method which allows you to load a
+    pre-rendered layer image directly into image memory. In addition, the
+    following should be noted:
+
+      - This is different from loading an image and pre-rendering it afterwards,
+        as it directly loads a layer that has already been rendered.
+
+      - The file extension ".clayer" is automatically appended to the filename
+        if not provided.
+
+      - If the file cannot be read or is not a valid layer file, an error is
+        returned.
+
+      - The loaded layer is added to the image system with the specified alias.
+
+    Example:
+
+        err := layerInstance.LoadPreRenderedLayerImage("pre.clayer", "myImage")
+
+func (shared *LayerInstanceType) Locate(xLocation int, yLocation int)
+    Locate is a method which allows you to set the default cursor location on
+    your text layer for printing with. In addition, the following should be
+    noted:
+
+      - If you pass in a location value that falls outside the dimensions of the
+        default text layer, a panic will be generated.
+
+      - Valid text layer locations start at position (0,0) for the upper left
+        corner.
+
+    Example:
+
+        layerInstance.Locate(10, 5)
+
+func (shared *LayerInstanceType) MoveLayerByAbsoluteValue(xLocation int, yLocation int)
+    MoveLayerByAbsoluteValue is a method which allows you to move a text layer
+    by an absolute value. In addition, the following should be noted:
+
+    - This is useful if you know exactly what position you wish to move your
+    text layer to.
+
+    - If you move your layer outside the visible terminal display, only the
+    visible display area will be rendered.
+
+    Example:
+
+        layerInstance.MoveLayerByAbsoluteValue(10, 5)
+
+func (shared *LayerInstanceType) MoveLayerByRelativeValue(xLocation int, yLocation int)
+    MoveLayerByRelativeValue is a method which allows you to move a text layer
+    by a relative value. In addition, the following should be noted:
+
+      - This is useful for windows, foregrounds, backgrounds, or any kind of
+        animations or movement you may wish to do in increments.
+
+      - If you move your layer outside the visible terminal display, only the
+        visible display area will be rendered.
+
+      - If your text layer is a child of a parent layer, then only the visible
+        display area will be rendered on the parent.
+
+    Example:
+
+        layerInstance.MoveLayerByRelativeValue(-1, 2)
+
+func (shared *LayerInstanceType) Print(textToPrint string)
+    Print is a method which allows you to write text to the current layer.
+    In addition, the following should be noted:
+
+      - When text is written to the text layer, the cursor position is also
+        updated to reflect its new location.
+
+      - If the string to print ends up being too long to fit at its current
+        location, then only the visible portion of your text will be printed.
+
+    Example:
+
+        layerInstance.Print("Hello World")
+
+func (shared *LayerInstanceType) PrintDialog(xLocation int, yLocation int, widthOfLineInCharacters int, printDelayInMilliseconds int, isSkipable bool, stringToPrint string)
+    PrintDialog is a method which allows you to write text immediately to the
+    terminal screen via a typewriter effect. In addition, the following should
+    be noted:
+
+      - This is useful for video games or other applications that may require
+        printing text in a dialog box.
+
+      - If you specify a print location outside the range of your specified text
+        layer, a panic will be generated to fail as fast as possible.
+
+      - If printing has reached the last line of your text layer, printing will
+        not advance to the next line. Instead, it will resume and overwrite what
+        was already printed on the same line.
+
+      - Specifying the width of your text line allows you to control when text
+        wrapping occurs.
+
+      - When a word is too long to be printed on a text layer line, or the width
+        of your line has already exceed its allowed maximum, the word will be
+        pushed to the line directly under it.
+
+      - When specifying a printing delay, the amount of time to wait is inserted
+        between each character printed.
+
+      - If the dialog being printed is flagged as skipable, the user can speed
+        up printing by pressing the 'enter' key or right mouse button.
+
+      - This method supports the use of text styles during printing to add color
+        or styles to specific words in your string. All text styles must be
+        enclosed around the "{" and "}" characters.
+
+    Example:
+
+        layerInstance.PrintDialog(0, 0, 30, 50, true, "Hello {red}World{}")
+
+func (shared *LayerInstanceType) PrintFont(fontInstance fontInstanceType, xLocation int, yLocation int, stringToPrint string)
+    PrintFont is a method which allows you to render a string onto a layer using
+    the specified font.
+
+    Example:
+
+        layerInstance.PrintFont(myFont, 10, 5, "Big Text")
+
+func (shared *LayerInstanceType) PrintFontDialog(fontInstance fontInstanceType, xLocation int, yLocation int, widthOfLineInCharacters int, printDelayInMilliseconds int, isSkipable bool, stringToPrint string)
+    PrintFontDialog is a method which allows you to write text to the terminal
+    screen with a typewriter effect using a specified font. In addition,
+    the following should be noted:
+
+      - This is useful for creating animated text sequences with custom fonts.
+
+      - If you specify a print location outside the range of your specified text
+        layer, a panic will be generated.
+
+      - When specifying a printing delay, the amount of time to wait is inserted
+        between each character printed.
+
+      - If the dialog being printed is flagged as skippable, the user can speed
+        up printing by pressing the 'enter' key or right mouse button.
+
+      - Specifying the width of your text line in characters allows you to
+        control when text wrapping occurs.
+
+    Example:
+
+        layerInstance.PrintFontDialog(myFont, 0, 0, 30, 50, true, "Animated font text")
+
+func (shared *LayerInstanceType) PrintMarkup(xLocation int, yLocation int, widthOfLineInCharacters int, stringToPrint string)
+    PrintMarkup is a method which allows you to write text immediately to
+    the terminal screen with word wrapping and attribute tags. In addition,
+    the following should be noted:
+
+      - This is similar to PrintDialog but without the typewriter effect and
+        printing delay.
+
+      - If you specify a print location outside the range of your specified text
+        layer, a panic will be generated to fail as fast as possible.
+
+      - If printing has reached the last line of your text layer, printing will
+        not advance to the next line. Instead, it will resume and overwrite what
+        was already printed on the same line.
+
+      - Specifying the width of your text line allows you to control when text
+        wrapping occurs.
+
+      - When a word is too long to be printed on a text layer line, or the width
+        of your line has already exceeded its allowed maximum, the word will be
+        pushed to the line directly under it.
+
+      - This method supports the use of text styles during printing to add color
+        or styles to specific words in your string. All text styles must be
+        enclosed around the "{{" and "}}" characters.
+
+    Example:
+
+        layerInstance.PrintMarkup(0, 0, 30, "This is {red}red{} text.")
+
+func (shared *LayerInstanceType) Resize(width int, height int)
+    Resize is a method which allows you to change the width and height of a
+    layer. In addition, the following should be noted:
+
+      - If you pass in a zero or negative value for either width or height a
+        panic will be generated to fail as fast as possible.
+
+    Example:
+
+        layerInstance.Resize(100, 50)
+
+func (shared *LayerInstanceType) SaveLayer(filePath string) error
+    SaveLayer is a method which allows you to save the current layer to disk.
+    In addition, the following should be noted:
+
+    - This is useful for caching complex layers that take time to render,
+    such as image layers.
+
+    - The file extension ".clayer" is automatically appended to the filename if
+    not provided.
+
+    - The layer is saved using gzip compression to minimize disk space.
+
+    - If the file cannot be written, an error is returned.
+
+    Example:
+
+        err := layerInstance.SaveLayer("saved.clayer")
+
+func (shared *LayerInstanceType) SetAlpha(alphaValue float32)
+    SetAlpha is a method which allows you to set the alpha value for the current
+    layer. This lets you perform pseudo transparencies by making the layer
+    foreground and background colors blend with the layers underneath it to the
+    degree specified. In addition, the following should be noted:
+
+    - An alpha value of 1.0 is equal to 100% visible, while an alpha value of
+    0.0 is 0% visible.
+
+    - If the percent change specified is outside of the RGB color range,
+    then the color will simply bottom or max out.
+
+    Example:
+
+        layerInstance.SetAlpha(0.5)
+
+func (shared *LayerInstanceType) SetAlphaValue(alphaValue float32)
+    SetAlphaValue is a method which defines a global transparency level for the
+    entire layer by providing a percentage between zero and one. This value
+    acts as a multiplier for all individual cell alpha values during the layer
+    composition phase to determine the final visual opacity of the layer's
+    contents.
+
+    Example:
+
+        instance.SetAlphaValue(0.5)
+
+func (shared *LayerInstanceType) SetCancelButton(button *ButtonInstanceType) error
+    SetCancelButton is a method which allows you to choose the button that Esc
+    presses while focus is in this layer, or while this layer is the active
+    modal, whenever no control uses Esc itself, such as an open dropdown closing
+    its tray. The press is reported through GetPressed exactly like a click.
+    Passing nil clears the cancel button. An error is returned if the button
+    does not exist or belongs to a different layer.
+
+    Example:
+
+        err := dialogLayer.SetCancelButton(&cancelButton)
+
+func (shared *LayerInstanceType) SetDefaultButton(button *ButtonInstanceType) error
+    SetDefaultButton is a method which allows you to choose the button that
+    Enter presses while focus is in this layer, or while this layer is the
+    active modal, whenever the focused control does not use Enter itself.
+    Controls such as a selector, a dropdown, a text box, or a focused button
+    keep Enter for their own use. The press is reported through GetPressed
+    exactly like a click. Passing nil clears the default button. An error is
+    returned if the button does not exist or belongs to a different layer.
+
+    Example:
+
+        err := dialogLayer.SetDefaultButton(&okButton)
+
+func (shared *LayerInstanceType) SetIsVisible(isVisible bool)
+    SetIsVisible is a method which allows you to set the visibility of the
+    current layer. In addition, the following should be noted:
+
+      - Hiding the layer that holds the focused control moves focus off it,
+        and hiding a modal layer closes it, returning focus to the control that
+        had it before the modal opened. Showing a modal layer again reopens it.
+
+    Example:
+
+        layerInstance.SetIsVisible(false)
+
+func (shared *LayerInstanceType) SetModal(isModal bool)
+    SetModal is a method which allows you to make the layer modal, or stop it
+    being modal. While a modal layer is visible it is the active focus scope:
+    focus moves to its first tab stop, Tab and Shift+Tab cannot leave it,
+    SetFocus refuses controls outside it, and mouse input to every other layer
+    is ignored. When the modal layer is hidden, deleted, or made non-modal
+    again, focus returns to the control that had it before the modal opened.
+    In addition, the following should be noted:
+
+      - The layer's child layers count as part of the modal for mouse input and
+        SetFocus, but Tab only moves through the modal layer's own tab order.
+
+      - Several layers may be modal at once. The most recently made modal one is
+        active, and closing it activates the one before it.
+
+      - The layer's drawing order is not changed, so a modal layer should be
+        created or moved above the layers it covers.
+
+    Example:
+
+        dialogLayer.SetModal(true)
+
+func (shared *LayerInstanceType) SetTopmost()
+    SetTopmost is a method which allows you to set the current layer to be the
+    topmost layer within its parent hierarchy.
+
+    Example:
+
+        layerInstance.SetTopmost()
+
+func (shared *LayerInstanceType) SetTransitionProgress(progress float32)
+    SetTransitionProgress is a method which allows you to set the animation
+    state of a spatial transition. A value of 1.0 means the transition is
+    complete (layer visible), and 0.0 means it hasn't started (layer hidden).
+
+    Example:
+
+        instance.SetTransitionProgress(0.5)
+
+func (shared *LayerInstanceType) SetTransitionStyle(style types.TransitionStyleEntryType)
+    SetTransitionStyle is a method which allows you to set the spatial
+    transition effect for a layer.
+
+    Example:
+
+        instance.SetTransitionStyle(style)
+
+func (shared *LayerInstanceType) SetTransparencyStrategy(strategy constants.TransparencyStrategy)
+    SetTransparencyStrategy is a method which configures the specific algorithm
+    used to handle character-level visibility for the layer. It allows you to
+    toggle between standard color blending and various dithering patterns that
+    determine whether a cell's character should be rendered or if the layer
+    beneath it should show through.
+
+    Example:
+
+        instance.SetTransparencyStrategy(constants.TransparencyStrategyBayer8x8)
+
+func (shared *LayerInstanceType) SetZOrder(zOrder int)
+    SetZOrder is a method which allows you to set the z-order priority for the
+    current layer.
+
+    Example:
+
+        layerInstance.SetZOrder(10)
+
+type ProgressBarInstanceType struct {
+	BaseControlInstanceType
+}
+    ProgressBarInstanceType is a structure which represents an instance of a
+    progress bar control.
+
+func (shared *ProgressBarInstanceType) Delete() *ProgressBarInstanceType
+    Delete is a method which removes the progress bar instance.
+
+    Example:
+
+        progressBar = progressBar.Delete()
+
+func (shared *ProgressBarInstanceType) GetValue() int
+    GetValue is a method which retrieves the current value of the progress bar.
+
+    Example:
+
+        currentValue := progressBar.GetValue()
+
+func (shared *ProgressBarInstanceType) GetValueAsPercent() string
+    GetValueAsPercent is a method which retrieves the progress bar's current
+    value as a percentage of its maximum value.
+
+    Example:
+
+        percent := progressBar.GetValueAsPercent()
+
+func (shared *ProgressBarInstanceType) GetValueAsRatio() string
+    GetValueAsRatio is a method which retrieves the progress bar's current value
+    and maximum value as a formatted ratio string.
+
+    Example:
+
+        ratio := progressBar.GetValueAsRatio()
+
+func (shared *ProgressBarInstanceType) IncrementValue()
+    IncrementValue is a method which increases the current value of the progress
+    bar by one. In addition, the following should be noted:
+
+    - The value will not exceed the defined maximum value.
+
+    Example:
+
+        progressBar.IncrementValue()
+
+func (shared *ProgressBarInstanceType) SetLabel(label string)
+    SetLabel is a method which sets the label text displayed on the progress
+    bar.
+
+    Example:
+
+        progressBar.SetLabel("Loading...")
+
+func (shared *ProgressBarInstanceType) SetMaxValue(value int)
+    SetMaxValue is a method which sets the maximum value of the progress bar.
+    In addition, the following should be noted:
+
+    - The maximum value must be greater than zero.
+
+    Example:
+
+        progressBar.SetMaxValue(100)
+
+func (shared *ProgressBarInstanceType) SetValue(value int)
+    SetValue is a method which sets the current value of the progress bar.
+    In addition, the following should be noted:
+
+    - If the value provided is greater than the maximum value, the current value
+    will be set to the maximum value.
+
+    Example:
+
+        progressBar.SetValue(50)
+
+type RadioButtonInstanceType struct {
+	BaseControlInstanceType
+}
+    RadioButtonInstanceType is a structure which represents an instance of a
+    radio button control.
+
+func (shared *RadioButtonInstanceType) Delete() *RadioButtonInstanceType
+    Delete is a method which removes the radio button instance.
+
+    Example:
+
+        radioButton = radioButton.Delete()
+
+func (shared *RadioButtonInstanceType) GetSelected() string
+    GetSelected is a method which retrieves the alias of the radio button
+    currently selected within the same group. In addition, the following should
+    be noted:
+
+    - If the radio button instance no longer exists, then an empty string is
+    returned.
+
+    Example:
+
+        alias := radioButton.GetSelected()
+
+func (shared *RadioButtonInstanceType) IsSelected() bool
+    IsSelected is a method which detects if the given radio button is selected
+    or not. In addition, the following should be noted:
+
+    - If the radio button instance no longer exists, then a result of false is
+    always returned.
+
+    Example:
+
+        selected := radioButton.IsSelected()
+
+func (shared *RadioButtonInstanceType) Select()
+    Select is a method which allows you to select a radio button, as clicking it
+    does. Every other radio button in its group on the same layer is unselected.
+    If the radio button does not exist, no operation occurs.
+
+    Example:
+
+        radioButton.Select()
+
+type ScrollbarInstanceType struct {
+	BaseControlInstanceType
+}
+    ScrollbarInstanceType is a structure which represents an instance of a
+    scrollbar control.
+
+func (shared *ScrollbarInstanceType) Delete() *ScrollbarInstanceType
+    Delete is a method which allows you to delete the scroll bar instance.
+    In addition, the following should be noted:
+
+    - All memory associated with the scroll bar will be freed and it will no
+    longer be rendered.
+
+    Example:
+
+        scrollbar = scrollbar.Delete()
+
+func (shared *ScrollbarInstanceType) GetMaxValue() int
+    GetMaxValue is a method which allows you to obtain the largest value a
+    scroll bar can hold. If the scroll bar does not exist, 0 is returned.
+    In addition, the following should be noted:
+
+      - This is one less than the maximum given to AddScrollbar, which counts
+        the number of positions the scroll bar has, so a scroll bar added with a
+        maximum of 100 holds values from 0 to 99.
+
+    Example:
+
+        maxValue := scrollbarInstance.GetMaxValue()
+
+func (shared *ScrollbarInstanceType) GetValue() int
+    GetValue is a method which allows you to obtain a scroll bar's current
+    value, which runs from zero up to the value returned by GetMaxValue.
+    If the scroll bar does not exist, 0 is returned.
+
+    Example:
+
+        value := scrollbarInstance.GetValue()
+
+func (shared *ScrollbarInstanceType) SetMaxValue(maxValue int)
+    SetMaxValue is a method which allows you to set the largest value a scroll
+    bar can hold, the same value GetMaxValue returns. A negative maximum is
+    treated as zero. If the current value is now above the maximum it is lowered
+    to it, and the handle is moved to match. If the scroll bar does not exist,
+    no operation occurs.
+
+    Example:
+
+        scrollbarInstance.SetMaxValue(99)
+
+func (shared *ScrollbarInstanceType) SetValue(value int)
+    SetValue is a method which allows you to set a scroll bar's value.
+    A value below zero or above the value returned by GetMaxValue is moved to
+    the nearest of the two, and the handle is moved to match. If the scroll bar
+    does not exist, no operation occurs.
+
+    Example:
+
+        scrollbarInstance.SetValue(25)
+
+type SelectorInstanceType struct {
+	BaseControlInstanceType
+}
+    SelectorInstanceType is a structure which represents an instance of a
+    selector control.
+
+func (shared *SelectorInstanceType) AddItem(selectionAlias string, selectionValue string)
+    AddItem is a method which allows you to add a new item to the end of a
+    selector's list of items. Both the alias and the display value of the item
+    must be provided. If the selector does not exist, no operation occurs.
+    In addition, the following should be noted:
+
+      - The selector's scroll bar is enabled once the items overflow the visible
+        area, and its range is extended to cover the new item.
+
+    Example:
+
+        selector.AddItem("NewOpt", "New Option")
+
+func (shared *SelectorInstanceType) Delete() *SelectorInstanceType
+    Delete is a method which removes a selector from a text layer. In addition,
+    the following should be noted:
+
+    - If you attempt to delete a selector which does not exist, then the request
+    will simply be ignored.
+
+    - All memory associated with the selector will be freed.
+
+    Example:
+
+        selector = selector.Delete()
+
+func (shared *SelectorInstanceType) DeleteItem(index int)
+    DeleteItem is a method which allows you to delete the item at a zero based
+    index from a selector's list of items. If the index is out of range, or the
+    selector does not exist, no operation occurs. The highlighted and selected
+    items are moved back by one when they sit at or after the deleted item, so
+    deleting the highlighted or selected item moves the highlight or selection
+    to the item before it. In addition, the following should be noted:
+
+      - Deleting the last remaining item clears the highlight and the selection,
+        and the viewport and scroll bar are pulled back into range when the list
+        becomes shorter than they allow for.
+
+      - The item slices are rebuilt rather than shifted in place, so a slice
+        the application passed in through SetSelectionEntry or Add is never
+        modified.
+
+    Example:
+
+        selector.DeleteItem(2)
+
+func (shared *SelectorInstanceType) FocusSelection(selectionAlias string)
+    FocusSelection is a method which allows you to scroll the item with a given
+    alias into view, centring it in the selector where the list allows and
+    otherwise scrolling as far as the list goes, and moves the scroll bar to
+    match. If the selector or the item does not exist, no operation occurs.
+    In addition, the following should be noted:
+
+      - On a selector with more than one column the viewport is moved back to
+        the start of its row, so items always stay in their own columns.
+
+    Example:
+
+        selector.FocusSelection("Option5")
+
+func (shared *SelectorInstanceType) GetAllItems() ([]string, []string)
+    GetAllItems is a method which allows you to retrieve every item of a
+    selector, as one slice of aliases and one slice of display values given in
+    the order the items appear in the selector. If the selector does not exist,
+    two empty slices are returned. In addition, the following should be noted:
+
+      - The slices returned are copies, so changing them does not change the
+        selector. Use SetSelectionEntry, AddItem or DeleteItem to change its
+        items.
+
+    Example:
+
+        aliases, values := selector.GetAllItems()
+
+func (shared *SelectorInstanceType) GetColumnCount() int
+    GetColumnCount is a method which allows you to obtain the number of
+    columns a selector lays its items out in. If the selector does not exist,
+    0 is returned.
+
+    Example:
+
+        columnCount := selector.GetColumnCount()
+
+func (shared *SelectorInstanceType) GetHighlighted() int
+    GetHighlighted is a method which allows you to obtain the zero based index
+    of a selector's highlighted item, which is the item the arrow keys move
+    and Enter selects. If no item is highlighted, the recorded highlight is
+    out of range for the selector's items, or the selector does not exist,
+    constants.SELECTED_NONE is returned. Reading the highlight does not change
+    any state of the selector.
+
+    Example:
+
+        highlightedIndex := selector.GetHighlighted()
+
+func (shared *SelectorInstanceType) GetSelected() (string, int)
+    GetSelected is a method which allows you to retrieve the currently selected
+    item of a selector, as its alias and its zero based index. Reading the
+    selection clears the flag reported by IsNewItemSelected. If nothing is
+    selected, the recorded selection is out of range, or the selector does not
+    exist, an empty string and constants.SELECTED_NONE are returned.
+
+    Example:
+
+        alias, index := selector.GetSelected()
+
+func (shared *SelectorInstanceType) GetSelectionSource() int
+    GetSelectionSource is a method which allows you to obtain how the selector's
+    current selection was made, so that an application can, for example, treat
+    Enter or a double click as activating an item while a single click only
+    selects it. The value returned is one of constants.SelectionSourceKeyboard,
+    constants.SelectionSourceSingleClick, constants.SelectionSourceDoubleClick,
+    or constants.SelectionSourceProgrammatic for a selection made with Select.
+    If no selection has been made yet, or the selector does not exist,
+    constants.SelectionSourceNone is returned. In addition, the following should
+    be noted:
+
+      - The source is not cleared by GetSelected, so it may be read before or
+        after GetSelected for the same selection.
+
+      - The first click of a double click is reported on its own as a single
+        click, and the second click then reports the same item again as a double
+        click. An application that acts on double clicks should therefore not
+        treat a single click as final.
+
+    Example:
+
+        if selector.IsNewItemSelected() && selector.GetSelectionSource() == constants.SelectionSourceDoubleClick {
+        	openItem(selector.GetSelected())
+        }
+
+func (shared *SelectorInstanceType) GetViewport() int
+    GetViewport is a method which allows you to obtain a selector's viewport
+    position, which is the zero based index of the item shown in the selector's
+    top left corner. On a selector with more than one column this is always the
+    first item of a row. If the selector does not exist, 0 is returned.
+
+    Example:
+
+        viewportPosition := selector.GetViewport()
+
+func (shared *SelectorInstanceType) IsHighlightOnClickOnly() bool
+    IsHighlightOnClickOnly is a method which allows you to check whether a
+    selector highlights an item only when it is clicked, rather than also when
+    the mouse moves over it. If the selector does not exist, false is returned.
+
+    Example:
+
+        isClickOnly := selector.IsHighlightOnClickOnly()
+
+func (shared *SelectorInstanceType) IsNewItemSelected() bool
+    IsNewItemSelected is a method which checks if a new item has been selected
+    in the selector. Use GetSelectionSource to tell whether the selection came
+    from the keyboard, a single click, or a double click.
+
+    Example:
+
+        if selector.IsNewItemSelected() { ... }
+
+func (shared *SelectorInstanceType) Select(selectionAlias string)
+    Select is a method which allows you to select an item by its alias.
+    In addition, the following should be noted:
+
+    - If an item with the matching alias is found, it will be set as the
+    selected and highlighted item.
+
+    - If the selector or the item does not exist, no operation occurs.
+
+    Example:
+
+        selector.Select("Option1")
+
+func (shared *SelectorInstanceType) SetColumnCount(columnCount int)
+    SetColumnCount is a method which allows you to change the number of columns
+    a selector lays its items out in. Each column keeps its item width,
+    so the selector becomes wider or narrower, and its border, scroll bar,
+    tooltip and viewport are updated to match. A count below one, or a selector
+    that does not exist, leaves everything unchanged.
+
+    Example:
+
+        selector.SetColumnCount(3)
+
+func (shared *SelectorInstanceType) SetHighlightOnClickOnly(isHighlightOnClickOnly bool)
+    SetHighlightOnClickOnly is a method which allows you to choose whether a
+    selector highlights an item only when it is clicked, or also when the mouse
+    moves over it. If the selector does not exist, no operation occurs.
+
+    Example:
+
+        selector.SetHighlightOnClickOnly(true)
+
+func (shared *SelectorInstanceType) SetHighlighted(itemIndex int)
+    SetHighlighted is a method which allows you to highlight the item at a
+    given zero based index, as if the user had moved to it with the arrow keys.
+    The viewport scrolls by the fewest rows needed to show the item, and the
+    scroll bar follows it. A negative index clears the highlight, an index past
+    the last item highlights the last item, and on a selector with no items the
+    highlight is cleared. If the selector does not exist, no operation occurs.
+    In addition, the following should be noted:
+
+      - The selected item is not changed and no new selection is reported,
+        so IsNewItemSelected is unaffected. Use Select to change the selection.
+
+    Example:
+
+        selector.SetHighlighted(4)
+
+func (shared *SelectorInstanceType) SetSelectionEntry(selectionEntry types.SelectionEntryType)
+    SetSelectionEntry is a method which allows you to overwrite the current
+    selection entry with a new one. The selected item is cleared, the viewport
+    returns to the first item, and the associated scroll bar is updated to
+    fit the new list. If the selector does not exist, no operation occurs.
+    In addition, the following should be noted:
+
+      - If the selector currently has keyboard focus and the new list is not
+        empty, its first item is highlighted, as it would be when focus arrives,
+        so the arrow keys and Enter act on a visible item. Otherwise the
+        highlight is cleared.
+
+      - The selector keeps its own copy of the item slices, so changing the
+        slices of the entry passed in afterwards does not change the selector,
+        and later changes to the selector never write into the caller's slices.
+
+    Example:
+
+        selector.SetSelectionEntry(newSelection)
+
+func (shared *SelectorInstanceType) SetViewport(viewportPosition int)
+    SetViewport is a method which allows you to scroll a selector so that the
+    item at a given zero based index is shown in its top left corner. If the
+    selector does not exist, no operation occurs. In addition, the following
+    should be noted:
+
+      - The position is clamped to the range the selector can scroll to and
+        moved back to the start of its row, and the selector's scroll bar is
+        moved to match.
+
+      - The highlighted item is not moved, so it may be scrolled out of view.
+
+    Example:
+
+        selector.SetViewport(10)
+
+func (shared *SelectorInstanceType) Unselect()
+    Unselect is a method which clears the current selection for a selector.
+    In addition, the following should be noted:
+
+    - The selector's selected item will be set to SELECTED_NONE.
+
+    - If the selector does not exist, no operation occurs.
+
+    Example:
+
+        selector.Unselect()
+
+type TextFieldInstanceType struct {
+	BaseControlInstanceType
+}
+    TextFieldInstanceType is a structure which represents an instance of a text
+    field control.
+
+func (shared *TextFieldInstanceType) ClearSelection()
+    ClearSelection is a method which allows you to clear any text selected in a
+    text field, leaving its value and cursor where they are. If the text field
+    does not exist, no operation occurs.
+
+    Example:
+
+        textField.ClearSelection()
+
+func (shared *TextFieldInstanceType) EnableTooltip(enabled bool) *TextFieldInstanceType
+    EnableTooltip is a method which enables or disables the tooltip associated
+    with the text field.
+
+    Example:
+
+        textField.EnableTooltip(true)
+
+func (shared *TextFieldInstanceType) GetCursorPosition() int
+    GetCursorPosition is a method which allows you to obtain the zero based
+    rune position of a text field's cursor within its value. The position may
+    equal the length of the value, which places the cursor just after its last
+    character. If the text field does not exist, 0 is returned.
+
+    Example:
+
+        cursorPosition := textField.GetCursorPosition()
+
+func (shared *TextFieldInstanceType) GetDefaultValue() string
+    GetDefaultValue is a method which allows you to obtain a text field's
+    default value, as given when it was added or set with SetDefaultValue.
+    If the text field does not exist, an empty string is returned.
+
+    Example:
+
+        defaultValue := textField.GetDefaultValue()
+
+func (shared *TextFieldInstanceType) GetMaxLength() int
+    GetMaxLength is a method which allows you to obtain the maximum number of
+    characters a text field accepts, as given when it was added or set with
+    SetMaxLength. If the text field does not exist, 0 is returned.
+
+    Example:
+
+        maxLength := textField.GetMaxLength()
+
+func (shared *TextFieldInstanceType) GetSelectedText() string
+    GetSelectedText is a method which allows you to obtain the text currently
+    selected in a text field, whether the user selected it or it was set with
+    SetSelection. The blank sentinel the value is stored with is never included.
+    If nothing is selected, or the text field does not exist, an empty string is
+    returned.
+
+    Example:
+
+        selectedText := textField.GetSelectedText()
+
+func (shared *TextFieldInstanceType) GetTooltip() *TextFieldInstanceType
+    GetTooltip is a method which retrieves the tooltip associated with this text
+    field and returns the text field instance for method chaining. In addition,
+    the following should be noted:
+
+    - The tooltip is automatically created when the text field is added.
+
+    Example:
+
+        textField.GetTooltip()
+
+func (shared *TextFieldInstanceType) GetValue() string
+    GetValue is a method which gets the current value of your text field.
+    In addition, the following should be noted:
+
+    - If the text field is password protected, the actual value will be
+    returned, not the masked characters.
+
+    - The returned value will be trimmed of any leading or trailing whitespace.
+
+    - If the text field does not exist, an empty string will be returned.
+
+    Example:
+
+        value := textField.GetValue()
+
+func (shared *TextFieldInstanceType) GetViewportPosition() int
+    GetViewportPosition is a method which allows you to obtain the zero based
+    rune position of the first character shown in a text field, which moves as
+    the field scrolls to keep its cursor visible. If the text field does not
+    exist, 0 is returned.
+
+    Example:
+
+        viewportPosition := textField.GetViewportPosition()
+
+func (shared *TextFieldInstanceType) IsPasswordProtected() bool
+    IsPasswordProtected is a method which allows you to check whether a
+    text field masks its contents, as given when it was added or set with
+    SetPasswordProtected. If the text field does not exist, false is returned.
+
+    Example:
+
+        isMasked := textField.IsPasswordProtected()
+
+func (shared *TextFieldInstanceType) SetCursorPosition(position int) *TextFieldInstanceType
+    SetCursorPosition is a method which allows you to set the zero based rune
+    position of the cursor within a text field, and scrolls the viewport to keep
+    the cursor visible. A position before the start or past the end of the value
+    is clamped to the nearest valid position.
+
+    Example:
+
+        textField.SetCursorPosition(10)
+
+func (shared *TextFieldInstanceType) SetDefaultValue(value string) *TextFieldInstanceType
+    SetDefaultValue is a method which sets the default value of your text field.
+    In addition, the following should be noted:
+
+    - The default value will be used when the text field is reset.
+
+    Example:
+
+        textField.SetDefaultValue("Default")
+
+func (shared *TextFieldInstanceType) SetLocation(xLocation int, yLocation int)
+    SetLocation is a method which sets the current location of your text field.
+
+    Example:
+
+        textField.SetLocation(10, 5)
+
+func (shared *TextFieldInstanceType) SetMaxLength(length int) *TextFieldInstanceType
+    SetMaxLength is a method which sets the maximum number of characters allowed
+    in the text field.
+
+    Example:
+
+        textField.SetMaxLength(50)
+
+func (shared *TextFieldInstanceType) SetOnValueChanged(fn func(current string) string) *TextFieldInstanceType
+    SetOnValueChanged is a method which sets a hook that is invoked
+    synchronously whenever the text field processes a keystroke, allowing a
+    caller to correct the field's value before the pending screen update is
+    drawn. The hook receives the field's current value in its trimmed form,
+    the same form GetValue returns, and must return the value the field
+    should actually hold; returning the same value is a no-op. In addition,
+    the following should be noted:
+
+      - The hook runs inside the same keystroke handling call that changed the
+        value, so any correction it returns replaces CurrentValue and is drawn
+        in the same screen update as the keystroke, eliminating the one-frame
+        flicker that would otherwise occur if the correction were applied on a
+        later frame.
+
+      - The hook runs on consolizer's event goroutine, not on the goroutine that
+        called SetOnValueChanged, so it runs concurrently with the application's
+        own code. Keep it free of shared state, ideally a pure function of
+        the value it receives, or guard any state it must touch with a lock.
+        It should also return quickly, since no further input is processed until
+        it does.
+
+      - The hook is called with the package's UI lock released, so it may call
+        any exported function, including ones on this text field. Its correction
+        is applied only if the field still holds the value the hook was given.
+
+      - Passing nil removes any previously set hook.
+
+    Example:
+
+        textField.SetOnValueChanged(func(current string) string {
+        	return current
+        })
+
+func (shared *TextFieldInstanceType) SetPasswordProtected(isProtected bool) *TextFieldInstanceType
+    SetPasswordProtected is a method which specifies whether the text field
+    should mask its contents. In addition, the following should be noted:
+
+    - When enabled, all characters will be displayed as asterisks (*).
+
+    - The actual value is still stored and can be retrieved using GetValue.
+
+    Example:
+
+        textField.SetPasswordProtected(true)
+
+func (shared *TextFieldInstanceType) SetSelection(startPosition int, endPosition int)
+    SetSelection is a method which allows you to select the characters of a
+    text field from one zero based rune position to another, both included.
+    The positions may be given in either order, and are clamped to the field's
+    value. The cursor is placed at the second position given and the field
+    scrolls to show it, and the selection is drawn and then used by copy, cut,
+    and deletion exactly as one the user made. If the text field does not exist,
+    no operation occurs.
+
+    Example:
+
+        textField.SetSelection(0, 4)
+
+func (shared *TextFieldInstanceType) SetTooltipText(text string) *TextFieldInstanceType
+    SetTooltipText is a method which sets the text of the tooltip associated
+    with the text field.
+
+    Example:
+
+        textField.SetTooltipText("Helpful info")
+
+func (shared *TextFieldInstanceType) SetValue(value string) *TextFieldInstanceType
+    SetValue is a method which allows you to set the current value of a text
+    field. The cursor is placed after the last character, any highlight is
+    cleared, and the viewport scrolls to show the cursor. If the text field
+    is password protected, the value is stored as given but displayed masked.
+    If the text field does not exist, the request is ignored.
+
+    Example:
+
+        textField.SetValue("New Value")
+
+func (shared *TextFieldInstanceType) SetViewportPosition(position int) *TextFieldInstanceType
+    SetViewportPosition is a method which allows you to set the zero based rune
+    position of the first character shown in a text field. A position before the
+    start or past the end of the value is clamped to the nearest valid position.
+    The cursor is not moved, so it may lie outside the visible portion until the
+    next keystroke scrolls it back into view.
+
+    Example:
+
+        textField.SetViewportPosition(5)
+
+type TextboxInstanceType struct {
+	BaseControlInstanceType
+}
+    TextboxInstanceType is a structure which contains the base control instance
+    for a textbox.
+
+func (shared *TextboxInstanceType) ClearSelection()
+    ClearSelection is a method which allows you to clear any text selected in a
+    textbox, leaving the text and the cursor where they are. If the textbox does
+    not exist, no operation occurs.
+
+    Example:
+
+        textbox.ClearSelection()
+
+func (shared *TextboxInstanceType) EnableTooltip(enabled bool) *TextboxInstanceType
+    EnableTooltip is a method which allows you to enable or disable the tooltip
+    associated with this textbox.
+
+    Example:
+
+        textbox.EnableTooltip(true)
+
+func (shared *TextboxInstanceType) GetCursorPosition() (int, int)
+    GetCursorPosition is a method which allows you to obtain where a textbox's
+    cursor is, as the zero based index of the character within its line and the
+    zero based index of the line. The character index counts runes, not screen
+    columns, and may equal the length of the line, which places the cursor just
+    after its last character. If the textbox does not exist, zero and zero are
+    returned.
+
+    Example:
+
+        characterIndex, lineIndex := textbox.GetCursorPosition()
+
+func (shared *TextboxInstanceType) GetSelectedText() string
+    GetSelectedText is a method which allows you to obtain the text currently
+    selected in a textbox, whether the user selected it or it was set with
+    SetSelection. Lines are separated by newline characters, and the blank
+    sentinel each line is stored with is left out, so a selection that runs
+    to the end of its last line does not end with a newline. If nothing is
+    selected, or the textbox does not exist, an empty string is returned.
+
+    Example:
+
+        selectedText := textbox.GetSelectedText()
+
+func (shared *TextboxInstanceType) GetText() string
+    GetText is a method which allows you to retrieve all of the text in a
+    textbox, with its lines separated by newline characters. The trailing blank
+    sentinel rune each line is stored with is left out, so the text returned
+    is exactly what was typed or given to SetText. If the textbox instance no
+    longer exists, then an empty string is returned.
+
+    Example:
+
+        text := textbox.GetText()
+
+func (shared *TextboxInstanceType) GetTooltip() *TextboxInstanceType
+    GetTooltip is a method which allows you to retrieve the tooltip associated
+    with this textbox. In addition, the following should be noted:
+
+    - The tooltip is automatically created when the textbox is added.
+
+    - Use the returned instance to continue chaining method calls.
+
+    - Follow the same pattern as other controls for consistency.
+
+    Example:
+
+        textbox.GetTooltip().SetText("This is a tooltip")
+
+func (shared *TextboxInstanceType) GetViewport() (int, int)
+    GetViewport is a method which allows you to obtain how far a textbox is
+    scrolled, as the screen column offset of its first visible column and the
+    index of its first visible row. With word wrap enabled, rows are wrapped
+    rows rather than lines, and the column offset is always zero. If the textbox
+    does not exist, zero and zero are returned.
+
+    Example:
+
+        columnOffset, rowIndex := textbox.GetViewport()
+
+func (shared *TextboxInstanceType) IsAutoIndentEnabled() bool
+    IsAutoIndentEnabled is a method which allows you to check whether a new line
+    in a textbox starts with the indentation of the line before it, as set with
+    SetAutoIndent. If the textbox does not exist, false is returned.
+
+    Example:
+
+        isIndented := textbox.IsAutoIndentEnabled()
+
+func (shared *TextboxInstanceType) IsWordWrapEnabled() bool
+    IsWordWrapEnabled is a method which allows you to check whether a textbox
+    wraps long lines onto further rows, as set with SetWordWrap. If the textbox
+    does not exist, false is returned.
+
+    Example:
+
+        isWrapped := textbox.IsWordWrapEnabled()
+
+func (shared *TextboxInstanceType) SetAutoIndent(enabled bool) *TextboxInstanceType
+    SetAutoIndent is a method which allows you to enable or disable
+    auto-indentation for a textbox. If the textbox instance no longer exists,
+    then no operation takes place. In addition, the following should be noted:
+
+    - When auto-indent is enabled, new lines will inherit the indentation of the
+    previous line.
+
+    - Returns the textbox instance for method chaining.
+
+    Example:
+
+        textbox.SetAutoIndent(true)
+
+func (shared *TextboxInstanceType) SetCursorPosition(characterIndex int, lineIndex int)
+    SetCursorPosition is a method which allows you to move a textbox's cursor to
+    a character within a line, given as the zero based index of the character
+    within the line and the zero based index of the line, as returned by
+    GetCursorPosition. A line index outside the text is moved to the nearest
+    line, and a character index outside its line to the nearest position in it,
+    which may be just after the line's last character. The textbox scrolls to
+    show the cursor, and its scroll bars follow. If the textbox does not exist,
+    no operation occurs.
+
+    Example:
+
+        textbox.SetCursorPosition(0, 2)
+
+func (shared *TextboxInstanceType) SetSelection(startCharacterIndex int, startLineIndex int, endCharacterIndex int, endLineIndex int)
+    SetSelection is a method which allows you to select text in a textbox,
+    from one character to another, both included, each given as the zero based
+    index of the character within its line and the zero based index of the line,
+    as for SetCursorPosition. The ends may be given in either order. Positions
+    outside the text are moved to the nearest valid position. The cursor is
+    placed at the second position given, the textbox scrolls to show it,
+    and the selection is drawn and then used by copy, cut, and deletion exactly
+    as one the user made. If the textbox does not exist, no operation occurs.
+
+    Example:
+
+        textbox.SetSelection(0, 0, 4, 0)
+
+func (shared *TextboxInstanceType) SetText(text string) *TextboxInstanceType
+    SetText is a method which allows you to replace all of the text in a
+    textbox. Lines are separated by newline characters, and Windows style
+    carriage return and newline pairs are treated as a single newline.
+    The cursor, viewport and any highlight are reset to the start of the text,
+    and the scroll bars are updated to fit it. If the textbox instance no longer
+    exists, then no operation takes place. In addition, the following should be
+    noted:
+
+      - Each line is stored with a trailing blank sentinel rune, matching lines
+        produced by typing, so the caret can rest past the last character and
+        editing behaves the same on set and typed text. GetText leaves the
+        sentinel out, so it returns the text given here, with any carriage
+        return and newline pairs as single newlines.
+
+    Example:
+
+        textbox.SetText("Hello\nWorld")
+
+func (shared *TextboxInstanceType) SetTooltipText(text string) *TextboxInstanceType
+    SetTooltipText is a method which allows you to set the text for the tooltip
+    associated with this textbox.
+
+    Example:
+
+        textbox.SetTooltipText("This is a tooltip")
+
+func (shared *TextboxInstanceType) SetViewport(xLocation int, yLocation int) *TextboxInstanceType
+    SetViewport is a method which allows you to set the current viewport for a
+    textbox. If the textbox instance no longer exists, then no operation takes
+    place.
+
+    Example:
+
+        textbox.SetViewport(0, 0)
+
+func (shared *TextboxInstanceType) SetWordWrap(enabled bool) *TextboxInstanceType
+    SetWordWrap is a method which allows you to enable or disable word wrapping
+    for a textbox. If the textbox instance no longer exists, then no operation
+    takes place. In addition, the following should be noted:
+
+    - When word wrapping is enabled, text will automatically wrap at word
+    boundaries.
+
+    - The horizontal scrollbar will be hidden when word wrapping is enabled.
+
+    - Returns the textbox instance for method chaining.
+
+    Example:
+
+        textbox.SetWordWrap(true)
+
+type TimerType struct {
+	// Has unexported fields.
+}
+    TimerType is a structure which represents a timer instance.
+
+func AddTimer(lengthOfTimerInMilliseconds int64, isTimerEnabled bool) *TimerType
+    AddTimer is a method which creates and returns a new TimerType instance with
+    a generated UUID.
+
+    Example:
+
+        timer := AddTimer(1000, true)
+
+func (shared *TimerType) IsExpired() bool
+    IsExpired is a method which checks if a created timer has expired or not.
+    In addition, the following should be noted:
+
+    - If the specified timer has expired, then it will automatically be
+    disabled.
+
+    - In order to activate the timer again, simply call 'Start'.
+
+    Example:
+
+        if timer.IsExpired() {
+            fmt.Println("Timer expired!")
+        }
+
+func (shared *TimerType) Set(durationInMilliseconds int64, isEnabled bool)
+    Set is a method which configures a timer with a new duration and enabled
+    state. In addition, the following should be noted:
+
+    - If the timer is not enabled by default, you must call 'Start' when you
+    wish for it to begin.
+
+    Example:
+
+        timer.Set(2000, true)
+
+func (shared *TimerType) Start()
+    Start is a method which starts a timer that has already been previously
+    created. In addition, the following should be noted:
+
+    - If you attempt to start a timer that does not exist, then a panic will be
+    generated to fail as fast as possible.
+
+    Example:
+
+        timer.Start()
+
+type TooltipInstanceType struct {
+	BaseControlInstanceType
+}
+    TooltipInstanceType is a structure which represents a specific instance of a
+    tooltip control.
+
+func (shared *TooltipInstanceType) GetHoverDelay() int
+    GetHoverDelay is a method which allows you to obtain how long, in
+    milliseconds, the mouse must rest on a tooltip's hotspot before the tooltip
+    is shown. If the tooltip does not exist, 0 is returned.
+
+    Example:
+
+        delayInMilliseconds := tooltip.GetHoverDelay()
+
+func (shared *TooltipInstanceType) GetText() string
+    GetText is a method which allows you to obtain the text a tooltip shows.
+    If the tooltip does not exist, an empty string is returned.
+
+    Example:
+
+        text := tooltip.GetText()
+
+func (shared *TooltipInstanceType) IsShowing() bool
+    IsShowing is a method which allows you to check whether a tooltip is
+    currently being shown, because it is enabled and the mouse has rested on
+    its hotspot for its hover delay. If the tooltip does not exist, false is
+    returned.
+
+    Example:
+
+        isShowing := tooltip.IsShowing()
+
+func (shared *TooltipInstanceType) SetDisplayArea(xLocation int, yLocation int, width int, height int)
+    SetDisplayArea is a method which allows you to move and resize the box a
+    tooltip is drawn in, given as its column, row, width and height. When the
+    tooltip was added with absolute positioning, the column and row are a fixed
+    place on the layer, and otherwise they are measured from the mouse cursor.
+    A width or height below one, or a tooltip that does not exist, leaves the
+    box unchanged.
+
+    Example:
+
+        tooltip.SetDisplayArea(2, 5, 30, 3)
+
+func (shared *TooltipInstanceType) SetEnabled(enabled bool) *TooltipInstanceType
+    SetEnabled is a method which enables or disables a tooltip instance.
+
+    Example:
+
+        tooltip.SetEnabled(true)
+
+func (shared *TooltipInstanceType) SetHotspot(xLocation int, yLocation int, width int, height int)
+    SetHotspot is a method which allows you to move and resize the area of the
+    layer that the mouse must rest on for a tooltip to be shown, given as its
+    column, row, width and height. A width or height below one, or a tooltip
+    that does not exist, leaves the hotspot unchanged.
+
+    Example:
+
+        tooltip.SetHotspot(2, 4, 10, 1)
+
+func (shared *TooltipInstanceType) SetHoverDelay(delayInMilliseconds int)
+    SetHoverDelay is a method which allows you to set how long, in milliseconds,
+    the mouse must rest on a tooltip's hotspot before the tooltip is shown.
+    A negative delay is treated as zero, which shows the tooltip as soon as the
+    mouse rests on the hotspot. If the tooltip does not exist, no operation
+    occurs.
+
+    Example:
+
+        tooltip.SetHoverDelay(500)
+
+func (shared *TooltipInstanceType) SetText(text string) *TooltipInstanceType
+    SetText is a method which sets the text of the tooltip. In addition,
+    the following should be noted:
+
+    - This is an alias for SetTooltipValue for consistency with other controls.
+
+    Example:
+
+        tooltip.SetText("New text")
+
+func (shared *TooltipInstanceType) SetValue(text string) *TooltipInstanceType
+    SetValue is a method which sets the value of the tooltip associated with the
+    TooltipInstanceType. In addition, the following should be noted:
+
+    - This function updates the value of the tooltip label identified by the
+    layerAlias and tooltipAlias fields.
+
+    Example:
+
+        tooltip.SetValue("New value")
+
+type ViewportInstanceType struct {
+	BaseControlInstanceType
+}
+    ViewportInstanceType is a structure which represents a viewport instance
+    that can be manipulated.
+
+func (shared *ViewportInstanceType) Clear() *ViewportInstanceType
+    Clear is a method which allows you to clear all text from the viewport.
+
+    Example:
+
+        vp.Clear()
+
+func (shared *ViewportInstanceType) EnableHistory(enabled bool) *ViewportInstanceType
+    EnableHistory is a method which allows you to enable or disable history
+    tracking for the viewport.
+
+    Example:
+
+        vp.EnableHistory(true)
+
+func (shared *ViewportInstanceType) GetLines() []string
+    GetLines is a method which allows you to obtain every line a viewport
+    currently holds, in order, as they are stored for display. When the viewport
+    wraps long lines, each wrapped row is a line of its own, and when history
+    is limited only the lines it still keeps are returned. If the viewport does
+    not exist, an empty slice is returned. In addition, the following should be
+    noted:
+
+      - The slice returned is a copy, so changing it does not change the
+        viewport.
+
+    Example:
+
+        lines := viewportInstance.GetLines()
+
+func (shared *ViewportInstanceType) GetViewport() (int, int)
+    GetViewport is a method which allows you to obtain how far a viewport is
+    scrolled, as the column offset of its first visible column and the index of
+    its first visible line. If the viewport does not exist, zero and zero are
+    returned.
+
+    Example:
+
+        columnOffset, lineIndex := viewportInstance.GetViewport()
+
+func (shared *ViewportInstanceType) Print(text string) *ViewportInstanceType
+    Print is a method which allows you to add text to the viewport without
+    ending the line, so it continues the current line and the next text printed
+    follows it. A "\n" in the text starts a new line, and Print("a\n") is the
+    same as Println("a"). Text is wrapped to the viewport's width when line
+    wrapping is enabled, and the viewport is then scrolled so its last line is
+    shown.
+
+    Example:
+
+        vp.Print("Appending some text...")
+
+func (shared *ViewportInstanceType) Println(text string) *ViewportInstanceType
+    Println is a method which allows you to add text to the viewport and
+    then end the line, as Println does elsewhere in Go. The text continues
+    the current line, so it follows anything Print left there, and whatever
+    is printed next starts on a new line. Println("") ends the current line,
+    or adds a blank line when the current line is already ended. Text is wrapped
+    to the viewport's width when line wrapping is enabled, and the viewport is
+    then scrolled so its last line is shown. In addition, the following should
+    be noted:
+
+      - The line break is remembered rather than stored as an empty line, so no
+        blank row is left at the bottom of the viewport after the last Println.
+
+    Example:
+
+        vp.Println("Hello World!")
+
+func (shared *ViewportInstanceType) ScrollToBottom() *ViewportInstanceType
+    ScrollToBottom is a method which allows you to scroll the viewport to
+    the bottom of its content, so its last line is shown on its bottom row,
+    or to its first line when all of its lines fit.
+
+    Example:
+
+        vp.ScrollToBottom()
+
+func (shared *ViewportInstanceType) SetContent(text string) *ViewportInstanceType
+    SetContent is a method which allows you to replace everything the viewport
+    holds with the given text and show it from its first line and column,
+    as a document would be opened. The text is split into lines exactly as
+    Print would add it to an empty viewport, so a final "\n" means the next text
+    printed starts on a new line. Call ScrollToBottom afterwards to show the end
+    of the text instead. In addition, the following should be noted:
+
+      - When history is disabled the viewport keeps only the lines it can show,
+        so for text longer than that the kept lines are the last ones, and those
+        are shown from the top.
+
+    Example:
+
+        vp.SetContent("New content starts here.")
+
+func (shared *ViewportInstanceType) SetMaxHistoryLines(maxLines int) *ViewportInstanceType
+    SetMaxHistoryLines is a method which allows you to set the maximum number of
+    lines to keep in history. A negative number of lines is ignored, leaving the
+    current limit unchanged.
+
+    Example:
+
+        vp.SetMaxHistoryLines(500)
+
+func (shared *ViewportInstanceType) SetTransparent(isTransparent bool) *ViewportInstanceType
+    SetTransparent is a method which allows you to set whether the viewport
+    background is transparent.
+
+    Example:
+
+        vp.SetTransparent(true)
+
+func (shared *ViewportInstanceType) SetViewport(xLocation int, yLocation int) *ViewportInstanceType
+    SetViewport is a method which allows you to set the viewport scroll
+    position, as the column and line of the content shown in the viewport's top
+    left corner. A negative column or line is treated as zero, since content
+    cannot be scrolled to before its start.
+
+    Example:
+
+        vp.SetViewport(0, 10)
+

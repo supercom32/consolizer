@@ -1,0 +1,27 @@
+package scrambler // import "github.com/supercom32/consolizer/scrambler"
+
+
+FUNCTIONS
+
+func Decrypt(dataToDecrypt, key []byte) ([]byte, error)
+    Decrypt is a method which decrypts data that was encrypted using AES-GCM.
+
+    Example:
+
+        decrypted, err := Decrypt(encryptedData, key)
+
+func Encrypt(dataToEncrypt, key []byte) ([]byte, error)
+    Encrypt is a method which encrypts data using AES-GCM.
+
+    Example:
+
+        encrypted, err := Encrypt([]byte("secret"), key)
+
+func GenerateKey() ([]byte, error)
+    GenerateKey is a method which generates a random 32-byte key suitable for
+    AES-256 encryption.
+
+    Example:
+
+        key, err := GenerateKey()
+

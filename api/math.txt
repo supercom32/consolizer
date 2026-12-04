@@ -1,0 +1,61 @@
+package math // import "github.com/supercom32/consolizer/math"
+
+
+FUNCTIONS
+
+func GetAbsoluteValueAsFloat64(number interface{}) float64
+    GetAbsoluteValueAsFloat64 is a method which gets the absolute value of a
+    number as a float64.
+
+    Example:
+
+        absoluteValue := GetAbsoluteValueAsFloat64(-3.3)
+
+func GetAbsoluteValueAsInt(number interface{}) int
+    GetAbsoluteValueAsInt is a method which gets the absolute value of a number
+    as an int.
+
+    Example:
+
+        absoluteValue := GetAbsoluteValueAsInt(-3)
+
+func IsFloatEffectivelyEqual(firstNumber, secondNumber float64) bool
+    IsFloatEffectivelyEqual is a method which checks if two floating point
+    numbers are effectively equal to each other. In addition, the following
+    should be noted:
+
+      - Since floating point operations perform approximate arithmetic,
+        it is normal that there will be an accumulation of rounding errors in
+        floating-point operations.
+
+      - By using this method, you can check if your numbers are for most
+        practical purposes, equal or not by automatically rounding numbers down
+        to 7 places.
+
+    Example:
+
+        isEqual := IsFloatEffectivelyEqual(1.00000001, 1.00000002)
+
+func IsNumberEven(number interface{}) bool
+    IsNumberEven is a method which checks if a number is even.
+
+    Example:
+
+        isEven := IsNumberEven(12)
+
+func RoundToDecimal(number interface{}, numberOfPlaces int) float64
+    RoundToDecimal is a method which rounds a number to a specific number of
+    decimal places.
+
+    Example:
+
+        roundedNumber := RoundToDecimal(5.1234567, 4)
+
+func RoundToWholeNumber(number interface{}) float64
+    RoundToWholeNumber is a method which rounds a number to the nearest whole
+    number.
+
+    Example:
+
+        roundedNumber := RoundToWholeNumber(5.5)
+
