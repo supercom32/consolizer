@@ -124,6 +124,12 @@ func UpdateEventQueues() {
 	}
 
 	event := commonResource.backend.PollEvent()
+	// A close request is handled on its own goroutine without the UI lock: the application's handler may call any
+	// consolizer function, and RestoreTerminalSettings waits for this goroutine to stop.
+	if _, isCloseRequested := event.(backend.CloseRequestedEvent); isCloseRequested {
+		go applyClosePolicy(closeRequestedExitStatus)
+		return
+	}
 	// The UI lock is taken only once an event has arrived, never while waiting for one, and is held until the event
 	// has been handled and the screen redrawn.
 	defer lockUIState()()

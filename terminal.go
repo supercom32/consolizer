@@ -11,10 +11,8 @@ import (
 	"github.com/supercom32/consolizer/types"
 	"math/rand"
 	"os"
-	"os/signal"
 	"runtime"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -75,7 +73,7 @@ func GetVersion() string {
 InitializeTerminal is a method which allows you to initialize consolizer for the first time, drawing in the terminal
 the program is running in. This method must be called first before any operations take place. The parameters width
 and height represent the display size of the terminal instance you wish to create. It is InitializeWithBackend with
-the tcell backend, plus the terminal's signal handling. In addition, the following should be noted:
+the tcell backend. In addition, the following should be noted:
 
   - If you pass in a negative value for either width or height, or a value of zero while the physical terminal size
     cannot be detected, a panic will be generated to fail as fast as possible.
@@ -133,7 +131,8 @@ never ended. In addition, the following should be noted:
 
   - A previous session is torn down first, exactly as InitializeTerminal does, even when an error is then returned.
 
-  - No signal handler is installed; the application's own handling of signals is left alone.
+  - SIGINT, SIGTERM, SIGQUIT, and SIGHUP, and the user closing the display, are handled by the close policy
+    described for SetCloseRequestedHandler, as they are for InitializeTerminal.
 
 Example:
 
@@ -147,7 +146,7 @@ func InitializeWithBackend(display backend.Backend, width int, height int) error
 	if display == nil {
 		return errors.New("InitializeWithBackend needs a backend, but nil was given")
 	}
-	return initializeSession(display, width, height, false)
+	return initializeSession(display, width, height, true)
 }
 
 /*
@@ -190,8 +189,8 @@ previous session is torn down, the backend is initialized, the logical size is r
 goroutines are started. On error, nothing of the new session is left running. In addition, the following should be
 noted:
 
-  - When isSignalHandled is true, a handler is installed that restores the display and exits on SIGINT, SIGTERM,
-    SIGQUIT, and SIGHUP, as consolizer has always done for the terminal.
+  - When isSignalHandled is true, SIGINT, SIGTERM, SIGQUIT, and SIGHUP are handled by the close policy, as
+    described for SetCloseRequestedHandler, until the session is restored.
 
 Example:
 
@@ -237,7 +236,7 @@ func initializeSession(display backend.Backend, width int, height int, isSignalH
 	commonResource.backend = display
 	commonResource.displayUpdate.Unlock()
 	if isSignalHandled {
-		setupCloseHandler()
+		startSignalWatcher()
 	}
 	commonResource.terminalWidth = resolvedWidth
 	commonResource.terminalHeight = resolvedHeight
@@ -291,28 +290,6 @@ func setupEventUpdater() {
 }
 
 /*
-setupCloseHandler is a method which enables the trapping of all unexpected system calls and shuts down the terminal
-gracefully. This means all terminal settings should be reset back to normal if anything unexpected happens to the user
-or if the process is killed.
-
-Example:
-
-	setupCloseHandler()
-*/
-func setupCloseHandler() {
-	// signal.Notify does not block waiting to deliver: an unbuffered channel not ready to receive at the exact
-	// moment a signal arrives causes that signal to be dropped instead of queued, so it must be buffered.
-	channel := make(chan os.Signal, 1)
-	signal.Notify(channel, syscall.SIGTERM, syscall.SIGKILL, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGHUP)
-	go func() {
-		<-channel
-		RestoreTerminalSettings()
-		os.Exit(1)
-	}()
-
-}
-
-/*
 stopEventGoroutines is a method which allows you to signal the background goroutines started by InitializeTerminal
 to stop, and blocks until both have actually exited. This must be called before the screen is torn down via Fini,
 since setupEventUpdater and setupPeriodicEventUpdater call into the screen (SetContent, Show) on every key, mouse,
@@ -324,7 +301,7 @@ racing that teardown can crash inside tcell with an out-of-range index. In addit
     would otherwise leak them into whatever runs next in the same process.
 
   - Safe to call more than once, for example once from RestoreTerminalSettings and once from the signal handler
-    installed by setupCloseHandler: later callers simply block until the first call's shutdown has completed.
+    started by startSignalWatcher: later callers simply block until the first call's shutdown has completed.
 
 Example:
 
@@ -379,7 +356,7 @@ This should be called once your application is finished using consolizer so that
 left in a bad state. In addition, the following should be noted:
 
   - Safe to call more than once, and safe to call concurrently with itself, with the signal handler installed by
-    setupCloseHandler, or with any other goroutine still calling UpdateDisplay, RefreshDisplay, or DrawLayerToScreen: the
+    startSignalWatcher, or with any other goroutine still calling UpdateDisplay, RefreshDisplay, or DrawLayerToScreen: the
     teardown below runs under displayUpdate, the same lock those methods take, and marks the session terminated before
     releasing it, so only the first caller ever reaches Fini and every screen-touching call after it becomes a no-op
     instead of racing tcell's teardown.
@@ -389,6 +366,7 @@ Example:
 	RestoreTerminalSettings()
 */
 func RestoreTerminalSettings() {
+	stopSignalWatcher()
 	stopEventGoroutines()
 	DeleteAllLayers()
 	commonResource.displayUpdate.Lock()
