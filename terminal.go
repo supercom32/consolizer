@@ -86,6 +86,10 @@ instance you wish to create. In addition, the following should be noted:
   session and race its setup. When there is no previous session, or it was already restored, this step does
   nothing.
 
+- 24-bit color is used when the terminal says it supports it, or when SetTrueColorForced asked for it. Otherwise,
+  the warning GetTrueColorWarning returns is printed to standard error when RestoreTerminalSettings ends the
+  session, unless SetTrueColorWarningPrinted turned that off.
+
 Example:
     InitializeTerminal(80, 25)
 */
@@ -112,12 +116,16 @@ func InitializeTerminal(width int, height int) {
 	// debug mode any terminal dependency it did not already have.
 	commonResource.updateDisplayChannel = make(chan bool)
 	if !commonResource.isDebugEnabled {
+		restoreEnvironment := applyTrueColorOverride(isTrueColorForced())
 		screen, err := tcell.NewScreen()
 		if err != nil {
+			restoreEnvironment()
 			fmt.Fprintf(os.Stderr, "%v\n", err)
 			os.Exit(1)
 		}
-		if err := screen.Init(); err != nil {
+		err = screen.Init()
+		restoreEnvironment()
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "%v\n", err)
 			os.Exit(1)
 		}
@@ -125,6 +133,9 @@ func InitializeTerminal(width int, height int) {
 		commonResource.screen.EnableMouse()
 		setupCloseHandler()
 		detectedWidth, detectedHeight = GetTerminalSize()
+		recordTrueColorWarning(screen)
+	} else {
+		recordTrueColorWarning(nil)
 	}
 	if width == 0 {
 		commonResource.terminalWidth = detectedWidth
@@ -271,10 +282,14 @@ left in a bad state. In addition, the following should be noted:
   releasing it, so only the first caller ever reaches Fini and every screen-touching call after it becomes a no-op
   instead of racing tcell's teardown.
 
+- Once the screen is released, the session's warning that the terminal is not using 24-bit color, if there is one,
+  is printed to standard error, once, unless SetTrueColorWarningPrinted turned that off.
+
 Example:
     RestoreTerminalSettings()
 */
 func RestoreTerminalSettings() {
+	defer printPendingTrueColorWarning()
 	stopEventGoroutines()
 	DeleteAllLayers()
 	commonResource.displayUpdate.Lock()
