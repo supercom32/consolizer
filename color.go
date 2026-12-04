@@ -1,7 +1,6 @@
 package consolizer
 
 import (
-	"github.com/gdamore/tcell/v2"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/math"
 )
@@ -45,7 +44,7 @@ func GetTransitionedColor(sourceColor constants.ColorType, targetColor constants
 			newColorIndex[currentColorIndex] = 0
 		}
 	}
-	return constants.ColorType(tcell.NewRGBColor(newColorIndex[0], newColorIndex[1], newColorIndex[2]))
+	return constants.NewRGBColor(newColorIndex[0], newColorIndex[1], newColorIndex[2])
 }
 
 /*
@@ -57,9 +56,5 @@ Example:
 	red, green, blue := GetRGBColorComponents(constants.ColorRed)
 */
 func GetRGBColorComponents(color constants.ColorType) (int32, int32, int32) {
-	var redColorIndex int32
-	var greenColorIndex int32
-	var blueColorIndex int32
-	redColorIndex, greenColorIndex, blueColorIndex = tcell.Color.RGB(tcell.Color(color))
-	return redColorIndex, greenColorIndex, blueColorIndex
+	return constants.GetRGBComponents(color)
 }

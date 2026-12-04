@@ -2,7 +2,6 @@ package consolizer
 
 import (
 	"fmt"
-	"github.com/gdamore/tcell/v2"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
 	"github.com/supercom32/consolizer/types"
@@ -748,6 +747,5 @@ func GetDarkenedColor(color constants.ColorType, percentChange float32) constant
 	redColorIndex = int32(float32(redColorIndex) * percentChange)
 	greenColorIndex = int32(float32(greenColorIndex) * percentChange)
 	blueColorIndex = int32(float32(blueColorIndex) * percentChange)
-	newColor := tcell.NewRGBColor(redColorIndex, greenColorIndex, blueColorIndex)
-	return constants.ColorType(newColor)
+	return constants.NewRGBColor(redColorIndex, greenColorIndex, blueColorIndex)
 }

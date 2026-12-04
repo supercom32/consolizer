@@ -6,7 +6,6 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
-	"github.com/gdamore/tcell/v2"
 	"github.com/klauspost/compress/zstd"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
@@ -268,11 +267,7 @@ Example:
 	r, g, b := instance.GetRGBColorComponents(color)
 */
 func (shared LayerEntryType) GetRGBColorComponents(color constants.ColorType) (int32, int32, int32) {
-	var redColorIndex int32
-	var greenColorIndex int32
-	var blueColorIndex int32
-	redColorIndex, greenColorIndex, blueColorIndex = tcell.Color.RGB(tcell.Color(color))
-	return redColorIndex, greenColorIndex, blueColorIndex
+	return constants.GetRGBComponents(color)
 }
 
 /*

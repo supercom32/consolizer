@@ -1,9 +1,5 @@
 package constants
 
-import (
-	"github.com/gdamore/tcell/v2"
-)
-
 /*
 ImageStyle is a type which represents the style used for rendering images in the terminal.
 */
@@ -283,42 +279,42 @@ const (
 )
 
 var AnsiColorByIndex = map[int]ColorType{
-	ColorBlack:         ColorType(tcell.NewRGBColor(0, 0, 0)),
-	ColorRed:           ColorType(tcell.GetColor("maroon")),
-	ColorGreen:         ColorType(tcell.GetColor("green")),
-	ColorYellow:        ColorType(tcell.GetColor("olive")),
-	ColorBlue:          ColorType(tcell.GetColor("navy")),
-	ColorMagenta:       ColorType(tcell.GetColor("purple")),
-	ColorCyan:          ColorType(tcell.GetColor("teal")),
-	ColorWhite:         ColorType(tcell.GetColor("silver")),
-	ColorBrightBlack:   ColorType(tcell.GetColor("gray")),
-	ColorBrightRed:     ColorType(tcell.GetColor("red")),
-	ColorBrightGreen:   ColorType(tcell.GetColor("lime")),
-	ColorBrightYellow:  ColorType(tcell.GetColor("yellow")),
-	ColorBrightBlue:    ColorType(tcell.GetColor("blue")),
-	ColorBrightMagenta: ColorType(tcell.GetColor("fuchsia")),
-	ColorBrightCyan:    ColorType(tcell.GetColor("aqua")),
-	ColorBrightWhite:   ColorType(tcell.GetColor("white")),
+	ColorBlack:         NewRGBColor(0, 0, 0),
+	ColorRed:           PaletteColor(1),
+	ColorGreen:         PaletteColor(2),
+	ColorYellow:        PaletteColor(3),
+	ColorBlue:          PaletteColor(4),
+	ColorMagenta:       PaletteColor(5),
+	ColorCyan:          PaletteColor(6),
+	ColorWhite:         PaletteColor(7),
+	ColorBrightBlack:   PaletteColor(8),
+	ColorBrightRed:     PaletteColor(9),
+	ColorBrightGreen:   PaletteColor(10),
+	ColorBrightYellow:  PaletteColor(11),
+	ColorBrightBlue:    PaletteColor(12),
+	ColorBrightMagenta: PaletteColor(13),
+	ColorBrightCyan:    PaletteColor(14),
+	ColorBrightWhite:   PaletteColor(15),
 }
 
 // TdfToRgbMap maps the 16-color TDF palette to 24-bit RGB ColorType values.
 var TdfToRgbMap = []ColorType{
-	ColorType(tcell.NewRGBColor(0, 0, 0)),       // 0: Black
-	ColorType(tcell.NewRGBColor(0, 0, 170)),     // 1: Blue
-	ColorType(tcell.NewRGBColor(0, 170, 0)),     // 2: Green
-	ColorType(tcell.NewRGBColor(0, 170, 170)),   // 3: Cyan
-	ColorType(tcell.NewRGBColor(170, 0, 0)),     // 4: Red
-	ColorType(tcell.NewRGBColor(170, 0, 170)),   // 5: Magenta
-	ColorType(tcell.NewRGBColor(170, 85, 0)),    // 6: Brown
-	ColorType(tcell.NewRGBColor(170, 170, 170)), // 7: Light Gray
-	ColorType(tcell.NewRGBColor(85, 85, 85)),    // 8: Dark Gray
-	ColorType(tcell.NewRGBColor(85, 85, 255)),   // 9: Light Blue
-	ColorType(tcell.NewRGBColor(85, 255, 85)),   // 10: Light Green
-	ColorType(tcell.NewRGBColor(85, 255, 255)),  // 11: Light Cyan
-	ColorType(tcell.NewRGBColor(255, 85, 85)),   // 12: Light Red
-	ColorType(tcell.NewRGBColor(255, 85, 255)),  // 13: Light Magenta
-	ColorType(tcell.NewRGBColor(255, 255, 85)),  // 14: Yellow
-	ColorType(tcell.NewRGBColor(255, 255, 255)), // 15: White
+	NewRGBColor(0, 0, 0),       // 0: Black
+	NewRGBColor(0, 0, 170),     // 1: Blue
+	NewRGBColor(0, 170, 0),     // 2: Green
+	NewRGBColor(0, 170, 170),   // 3: Cyan
+	NewRGBColor(170, 0, 0),     // 4: Red
+	NewRGBColor(170, 0, 170),   // 5: Magenta
+	NewRGBColor(170, 85, 0),    // 6: Brown
+	NewRGBColor(170, 170, 170), // 7: Light Gray
+	NewRGBColor(85, 85, 85),    // 8: Dark Gray
+	NewRGBColor(85, 85, 255),   // 9: Light Blue
+	NewRGBColor(85, 255, 85),   // 10: Light Green
+	NewRGBColor(85, 255, 255),  // 11: Light Cyan
+	NewRGBColor(255, 85, 85),   // 12: Light Red
+	NewRGBColor(255, 85, 255),  // 13: Light Magenta
+	NewRGBColor(255, 255, 85),  // 14: Yellow
+	NewRGBColor(255, 255, 255), // 15: White
 }
 
 const (

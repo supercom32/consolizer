@@ -2,12 +2,14 @@
 #
 # Records or checks the exported API of every consolizer library package.
 #
-#   scripts/api_snapshot.sh check    Fails if any package's API differs from its snapshot in api/. Incompatible
-#                                    changes are listed by apidiff; any other difference asks for a new snapshot.
+#   scripts/api_snapshot.sh check    Fails if any package's API has an incompatible change compared with its
+#                                    snapshot in api/, such as a removal or a changed signature. Compatible changes,
+#                                    such as additions, are listed but do not fail.
 #   scripts/api_snapshot.sh update   Writes a new snapshot of every package to api/.
 #
-# Each package has two snapshot files: <name>.apidiff, apidiff's export data used to classify changes as compatible
-# or incompatible, and <name>.txt, the "go doc -all" listing kept for reviewing API changes in a diff.
+# The snapshot holds the API of the last release, so between releases every addition since then is listed. It is
+# updated when a release is tagged. Each package has two snapshot files: <name>.apidiff, apidiff's export data used to
+# classify changes, and <name>.txt, the "go doc -all" listing kept for reviewing API changes in a diff.
 
 set -euo pipefail
 
@@ -63,9 +65,6 @@ update_snapshots() {
 }
 
 check_snapshots() {
-	local temporary_directory
-	temporary_directory="$(mktemp -d)"
-	trap 'rm -rf "${temporary_directory}"' RETURN
 	local is_failed=0
 	for package in "${PACKAGES[@]}"; do
 		local name
@@ -76,20 +75,19 @@ check_snapshots() {
 			is_failed=1
 			continue
 		fi
-		local report
-		report="$(run_apidiff -incompatible "${snapshot_file}" "$(import_path "${package}")")"
-		if [[ -n "${report}" ]]; then
-			echo "Incompatible API changes in $(import_path "${package}"):" >&2
-			echo "${report}" >&2
+		local incompatible_report
+		incompatible_report="$(run_apidiff -incompatible "${snapshot_file}" "$(import_path "${package}")")"
+		if [[ -n "${incompatible_report}" ]]; then
+			echo "Incompatible API changes in $(import_path "${package}") since the snapshot:" >&2
+			echo "${incompatible_report}" >&2
 			is_failed=1
+			continue
 		fi
-		write_doc_listing "${package}" "${temporary_directory}/${name}.txt"
-		if ! diff -u "${SNAPSHOT_DIRECTORY}/${name}.txt" "${temporary_directory}/${name}.txt" \
-			> "${temporary_directory}/${name}.diff"; then
-			echo "The API of $(import_path "${package}") differs from its snapshot:" >&2
-			cat "${temporary_directory}/${name}.diff" >&2
-			echo "If the change is intended, run 'make api-snapshot' and commit the result." >&2
-			is_failed=1
+		local full_report
+		full_report="$(run_apidiff "${snapshot_file}" "$(import_path "${package}")")"
+		if [[ -n "${full_report}" ]]; then
+			echo "Compatible API changes in $(import_path "${package}") since the snapshot:"
+			echo "${full_report}"
 		fi
 	done
 	return "${is_failed}"

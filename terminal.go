@@ -541,7 +541,7 @@ Example:
 */
 func GetRGBColor(redColorIndex int32, greenColorIndex int32, blueColorIndex int32) constants.ColorType {
 	validateRGBColorIndex(redColorIndex, greenColorIndex, blueColorIndex)
-	return constants.ColorType(tcell.NewRGBColor(redColorIndex, greenColorIndex, blueColorIndex))
+	return constants.NewRGBColor(redColorIndex, greenColorIndex, blueColorIndex)
 }
 
 /*
