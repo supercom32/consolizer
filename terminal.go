@@ -1,6 +1,7 @@
 package consolizer
 
 import (
+	"errors"
 	"fmt"
 	"github.com/supercom32/consolizer/backend"
 	"github.com/supercom32/consolizer/backend/memorybackend"
@@ -71,12 +72,15 @@ func GetVersion() string {
 }
 
 /*
-InitializeTerminal is a method which allows you to initialize consolizer for the first time. This method must be called
-first before any operations take place. The parameters width and height represent the display size of the terminal
-instance you wish to create. In addition, the following should be noted:
+InitializeTerminal is a method which allows you to initialize consolizer for the first time, drawing in the terminal
+the program is running in. This method must be called first before any operations take place. The parameters width
+and height represent the display size of the terminal instance you wish to create. It is InitializeWithBackend with
+the tcell backend, plus the terminal's signal handling. In addition, the following should be noted:
 
   - If you pass in a negative value for either width or height, or a value of zero while the physical terminal size
     cannot be detected, a panic will be generated to fail as fast as possible.
+
+  - If the terminal cannot be opened, the error is printed and the program exits with status 1.
 
   - Passing zero for both width and height enables auto size mode, where the logical drawing area starts at the
     detected physical terminal size and is re-synchronized to match it on every later resize.
@@ -95,7 +99,125 @@ Example:
 	InitializeTerminal(80, 25)
 */
 func InitializeTerminal(width int, height int) {
+	var display backend.Backend
+	isTerminal := !commonResource.isDebugEnabled
+	if isTerminal {
+		display = tcellbackend.New()
+	} else {
+		display = memorybackend.New(getSizeOrDefault(width, memorybackend.DefaultColumns),
+			getSizeOrDefault(height, memorybackend.DefaultRows))
+	}
+	err := initializeSession(display, width, height, isTerminal)
+	var sizeError *invalidSizeError
+	if errors.As(err, &sizeError) {
+		safeSttyPanic(sizeError.Error())
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(1)
+	}
+}
+
+/*
+InitializeWithBackend is a method which allows you to initialize consolizer on a backend you choose, such as a graphics
+window or a memory backend, instead of the terminal. It initializes the backend, which must not have been initialized
+yet, and then behaves exactly as InitializeTerminal, except that problems are returned as errors and the program is
+never ended. In addition, the following should be noted:
+
+  - Width and height are the logical drawing area. Passing zero for both uses the backend's own size and follows it
+    when the backend reports a resize; passing explicit values pins the drawing area to that size.
+
+  - An error is returned if the backend is nil, either size is negative, the backend cannot be initialized, or a size
+    of zero is given while the backend reports a size of zero. A backend that was initialized is finished again
+    before the error is returned, so nothing is left to clean up.
+
+  - A previous session is torn down first, exactly as InitializeTerminal does, even when an error is then returned.
+
+  - No signal handler is installed; the application's own handling of signals is left alone.
+
+Example:
+
+	display := memorybackend.New(80, 25)
+	if err := InitializeWithBackend(display, 80, 25); err != nil {
+		return err
+	}
+	defer RestoreTerminalSettings()
+*/
+func InitializeWithBackend(display backend.Backend, width int, height int) error {
+	if display == nil {
+		return errors.New("InitializeWithBackend needs a backend, but nil was given")
+	}
+	return initializeSession(display, width, height, false)
+}
+
+/*
+invalidSizeError is a class which allows you to tell a session size problem apart from a backend failure, so that
+InitializeTerminal can keep panicking on an invalid size, as it always has, while still exiting on a terminal failure.
+*/
+type invalidSizeError struct {
+	width  int
+	height int
+}
+
+/*
+Error is a method which allows you to obtain the message of an invalid size error.
+
+Example:
+
+	message := sizeError.Error()
+*/
+func (shared *invalidSizeError) Error() string {
+	return fmt.Sprintf("The specified terminal width and height of '%d, %d' is invalid!", shared.width, shared.height)
+}
+
+/*
+getSizeOrDefault is a method which allows you to obtain a size, or the given default when the size is zero.
+
+Example:
+
+	columns := getSizeOrDefault(width, memorybackend.DefaultColumns)
+*/
+func getSizeOrDefault(size int, defaultSize int) int {
+	if size == 0 {
+		return defaultSize
+	}
+	return size
+}
+
+/*
+initializeSession is a method which allows you to start a session on a backend that has not been initialized: the
+previous session is torn down, the backend is initialized, the logical size is resolved, and the background event
+goroutines are started. On error, nothing of the new session is left running. In addition, the following should be
+noted:
+
+  - When isSignalHandled is true, a handler is installed that restores the display and exits on SIGINT, SIGTERM,
+    SIGQUIT, and SIGHUP, as consolizer has always done for the terminal.
+
+Example:
+
+	err := initializeSession(display, 80, 25, false)
+*/
+func initializeSession(display backend.Backend, width int, height int, isSignalHandled bool) error {
 	RestoreTerminalSettings()
+	if width < 0 || height < 0 {
+		return &invalidSizeError{width: width, height: height}
+	}
+	if err := display.Init(); err != nil {
+		return fmt.Errorf("could not initialize the display: %w", err)
+	}
+	detectedWidth, detectedHeight := display.Size()
+	resolvedWidth := width
+	if resolvedWidth == 0 {
+		resolvedWidth = detectedWidth
+	}
+	resolvedHeight := height
+	if resolvedHeight == 0 {
+		resolvedHeight = detectedHeight
+	}
+	if resolvedWidth <= 0 || resolvedHeight <= 0 {
+		display.Fini()
+		return &invalidSizeError{width: resolvedWidth, height: resolvedHeight}
+	}
 	InitializeTimerMemory()
 	// Reset in case a prior session was torn down by RestoreTerminalSettings: without this, every screen-touching
 	// function would keep treating the new session as already terminated and silently refuse to draw.
@@ -104,52 +226,28 @@ func InitializeTerminal(width int, height int) {
 	// function once for the life of the value, so without a fresh Once, a second stopEventGoroutines call in this
 	// same process (for example a later RestoreTerminalSettings call after a prior Initialize/Restore cycle) would
 	// silently skip waiting for this session's own setupEventUpdater and setupPeriodicEventUpdater, leaving them
-	// to keep running against whatever screen and channel this call is about to install.
+	// to keep running against whatever backend and channel this call is about to install.
 	commonResource.eventGoroutinesStopOnce = sync.Once{}
 	commonResource.eventGoroutinesSignalOnce = sync.Once{}
 	// Set the mouse location off screen so it won't trigger events at 0,0 which the user never moved to.
 	SetMouseStatus(-1, -1, 0, "")
-	var detectedWidth int
-	var detectedHeight int
-	// Created unconditionally, unlike the real screen below: setupEventUpdater and setupPeriodicEventUpdater are
-	// spawned unconditionally too, and this channel is the only signal stopEventGoroutines has to stop them,
-	// debug mode or not. It is a plain Go channel with no relation to tcell, so creating it here does not give
-	// debug mode any terminal dependency it did not already have.
+	// This channel is the only signal stopEventGoroutines has to stop the two background goroutines started below.
 	commonResource.updateDisplayChannel = make(chan bool)
-	if commonResource.isDebugEnabled {
-		display := memorybackend.New(width, height)
-		if err := display.Init(); err != nil {
-			fmt.Fprintf(os.Stderr, "%v\n", err)
-			os.Exit(1)
-		}
-		commonResource.backend = display
-	} else {
-		terminal := tcellbackend.New()
-		if err := terminal.Init(); err != nil {
-			fmt.Fprintf(os.Stderr, "%v\n", err)
-			os.Exit(1)
-		}
-		commonResource.backend = terminal
+	commonResource.displayUpdate.Lock()
+	commonResource.backend = display
+	commonResource.displayUpdate.Unlock()
+	if isSignalHandled {
 		setupCloseHandler()
 	}
-	detectedWidth, detectedHeight = GetTerminalSize()
-	if width == 0 {
-		commonResource.terminalWidth = detectedWidth
-	} else {
-		commonResource.terminalWidth = width
-	}
-	if height == 0 {
-		commonResource.terminalHeight = detectedHeight
-	} else {
-		commonResource.terminalHeight = height
-	}
+	commonResource.terminalWidth = resolvedWidth
+	commonResource.terminalHeight = resolvedHeight
 	commonResource.isAutoSizeEnabled = width == 0 && height == 0
 	commonResource.debugDirectory = "/tmp/"
-	validateTerminalWidthAndHeight(commonResource.terminalWidth, commonResource.terminalHeight)
 	DeleteAllLayers()
 	commonResource.eventGoroutines.Add(2)
 	go setupEventUpdater()
 	go setupPeriodicEventUpdater()
+	return nil
 }
 
 /*
