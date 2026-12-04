@@ -1,11 +1,9 @@
 package consolizer
 
 import (
-	"github.com/gdamore/tcell/v2"
 	"github.com/supercom32/consolizer/backend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/types"
-	"strings"
 	"sync"
 	"time"
 )
@@ -120,18 +118,18 @@ Example:
 	UpdateEventQueues()
 */
 func UpdateEventQueues() {
-	// Skip event processing if screen is not initialized (e.g., in debug mode or tests)
-	if commonResource.screen == nil {
+	// Skip event processing if there is no display (e.g., in debug mode or tests)
+	if commonResource.backend == nil {
 		return
 	}
 
-	event := commonResource.screen.PollEvent()
+	event := commonResource.backend.PollEvent()
 	// The UI lock is taken only once an event has arrived, never while waiting for one, and is held until the event
 	// has been handled and the screen redrawn.
 	defer lockUIState()()
 	switch event := event.(type) {
-	case *tcell.EventResize:
-		newWidth, newHeight := event.Size()
+	case backend.ResizeEvent:
+		newWidth, newHeight := event.Columns, event.Rows
 		// Each new resize event cancels any pending one and reschedules, so the actual work below only runs
 		// once resizing has paused for resizeDebounceDelay, not on every intermediate tick of an active drag.
 		if resizeDebounceTimer != nil {
@@ -159,15 +157,15 @@ func UpdateEventQueues() {
 				commonResource.terminalWidth = newWidth
 				commonResource.terminalHeight = newHeight
 			}
-			commonResource.screen.Sync()
+			commonResource.backend.Show(true)
 			commonResource.displayUpdate.Unlock()
 			// Called outside the display lock above since it is not reentrant and the redraw takes it itself.
 			// Without this, the display would stay stale until whatever unrelated event happens to trigger the
 			// next UpdateDisplay call, such as a keypress.
 			updateDisplayLocked(false)
 		})
-	case *tcell.EventKey:
-		keyEvent := newKeyEvent(event)
+	case backend.KeyEvent:
+		keyEvent := keyEventType{keystroke: event.Keystroke, modifiers: event.Modifiers}
 		if orderedKeyboard.holdIfActive(keyEvent) {
 			return
 		}
@@ -181,25 +179,16 @@ func UpdateEventQueues() {
 			KeyboardMemory.AddToBuffer(keystroke)
 		}
 
-	case *tcell.EventMouse:
-		mouseXLocation, mouseYLocation := event.Position()
+	case backend.MouseEvent:
+		mouseXLocation, mouseYLocation := event.Column, event.Row
 		var mouseButtonNumber uint
-		mouseButton := event.Buttons()
+		mouseButton := event.Buttons
 		for index := uint(0); index < 8; index++ {
 			if int(mouseButton)&(1<<index) != 0 {
 				mouseButtonNumber = index + 1
 			}
 		}
-		wheelState := ""
-		if mouseButton&tcell.WheelUp != 0 {
-			wheelState = "Up"
-		} else if mouseButton&tcell.WheelDown != 0 {
-			wheelState = "Down"
-		} else if mouseButton&tcell.WheelLeft != 0 {
-			wheelState = "Left"
-		} else if mouseButton&tcell.WheelRight != 0 {
-			wheelState = "Right"
-		}
+		wheelState := event.WheelState
 		isScreenUpdateRequired := false
 
 		// Throttle mouse movement events, but never a release: a release is only ever detected here by comparing
@@ -245,7 +234,7 @@ func UpdateEventQueues() {
 
 		// A press of the left button focuses the control under it. Only the press itself does, not held movement,
 		// so dragging out of a control does not take focus away from it.
-		if mouseButton&tcell.Button1 != 0 && lastRecordedButtonNumber == 0 && getEventStateId() == constants.EventStateNone {
+		if mouseButton&backend.Button1 != 0 && lastRecordedButtonNumber == 0 && getEventStateId() == constants.EventStateNone {
 			focusControlFromClick(getCellInformationUnderMouseCursor(mouseXLocation, mouseYLocation))
 			isScreenUpdateRequired = true
 		}
@@ -302,24 +291,6 @@ func UpdateEventQueues() {
 			updateDisplayLocked(false)
 		}
 	}
-}
-
-/*
-newKeyEvent is a method which allows you to convert a terminal key event into the keystroke form Inkey returns, a
-single character for a printable key or the lower case key name otherwise, together with the modifier keys held.
-
-Example:
-
-	keyEvent := newKeyEvent(tcell.NewEventKey(tcell.KeyDown, 0, tcell.ModNone))
-*/
-func newKeyEvent(event *tcell.EventKey) keyEventType {
-	keyEvent := keyEventType{modifiers: backend.ModifierMask(event.Modifiers())}
-	if strings.Contains(event.Name(), "Rune") {
-		keyEvent.keystroke = []rune{event.Rune()}
-	} else {
-		keyEvent.keystroke = []rune(strings.ToLower(event.Name()))
-	}
-	return keyEvent
 }
 
 /*

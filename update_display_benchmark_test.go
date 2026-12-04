@@ -40,8 +40,8 @@ func BenchmarkUpdateDisplay(benchmark *testing.B) {
 
 /*
 setUpBenchmarkScreen is a method which allows you to initialize consolizer on a tcell simulation screen of the given
-size for a benchmark, with the event goroutines stopped so they do not compete with the measurement. Everything is
-restored when the benchmark ends.
+size, through the tcell backend, for a benchmark, with the event goroutines stopped so they do not compete with the
+measurement. Everything is restored when the benchmark ends.
 
 Example:
 
@@ -54,22 +54,15 @@ func setUpBenchmarkScreen(benchmark *testing.B, width int, height int) {
 	InitializeTerminal(width, height)
 	benchmark.Cleanup(RestoreTerminalSettings)
 	stopEventGoroutines()
-	simulationScreen := tcell.NewSimulationScreen("UTF-8")
-	if err := simulationScreen.Init(); err != nil {
-		benchmark.Fatalf("could not initialize the simulation screen: %v", err)
-	}
-	simulationScreen.SetSize(width, height)
-	commonResource.displayUpdate.Lock()
-	commonResource.screen = simulationScreen
-	commonResource.isDebugEnabled = false
-	commonResource.displayUpdate.Unlock()
 	benchmark.Cleanup(func() {
 		commonResource.displayUpdate.Lock()
 		commonResource.isDebugEnabled = true
-		commonResource.screen = nil
 		commonResource.displayUpdate.Unlock()
-		simulationScreen.Fini()
 	})
+	installSimulationBackend(benchmark, tcell.NewSimulationScreen("UTF-8"), width, height)
+	commonResource.displayUpdate.Lock()
+	commonResource.isDebugEnabled = false
+	commonResource.displayUpdate.Unlock()
 }
 
 /*

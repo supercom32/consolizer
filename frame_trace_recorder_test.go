@@ -62,22 +62,16 @@ type recordingScreenType struct {
 }
 
 /*
-newRecordingScreen is a constructor which allows you to create an initialized recording screen of the given size, with
-mouse reporting enabled as InitializeTerminal enables it on a real screen.
+newRecordingScreen is a constructor which allows you to create a recording screen over a new tcell simulation screen.
+The screen is not initialized; install it with installSimulationBackend, whose backend initializes it and enables
+mouse reporting as InitializeTerminal does on a real terminal.
 
 Example:
 
-	recordingScreen := newRecordingScreen(test, 40, 20)
+	recordingScreen := newRecordingScreen()
 */
-func newRecordingScreen(test *testing.T, width int, height int) *recordingScreenType {
-	test.Helper()
-	simulationScreen := tcell.NewSimulationScreen("")
-	if err := simulationScreen.Init(); err != nil {
-		test.Fatalf("failed to initialize the simulation screen: %v", err)
-	}
-	simulationScreen.SetSize(width, height)
-	simulationScreen.EnableMouse()
-	return &recordingScreenType{SimulationScreen: simulationScreen}
+func newRecordingScreen() *recordingScreenType {
+	return &recordingScreenType{SimulationScreen: tcell.NewSimulationScreen("")}
 }
 
 /*
@@ -280,18 +274,16 @@ func runFrameTraceScenario(test *testing.T, scenarioName string, terminalWidth i
 	InitializeTerminal(terminalWidth, terminalHeight)
 	test.Cleanup(RestoreTerminalSettings)
 	stopEventGoroutines()
-	recordingScreen := newRecordingScreen(test, screenWidth, screenHeight)
-	commonResource.displayUpdate.Lock()
-	commonResource.screen = recordingScreen
-	commonResource.isDebugEnabled = false
-	commonResource.displayUpdate.Unlock()
+	recordingScreen := newRecordingScreen()
 	test.Cleanup(func() {
 		commonResource.displayUpdate.Lock()
 		commonResource.isDebugEnabled = true
-		commonResource.screen = nil
 		commonResource.displayUpdate.Unlock()
-		recordingScreen.SimulationScreen.Fini()
 	})
+	installSimulationBackend(test, recordingScreen, screenWidth, screenHeight)
+	commonResource.displayUpdate.Lock()
+	commonResource.isDebugEnabled = false
+	commonResource.displayUpdate.Unlock()
 	session := &traceSessionType{
 		test:           test,
 		screen:         recordingScreen,

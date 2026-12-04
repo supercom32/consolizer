@@ -669,15 +669,9 @@ Example:
 func TestPanicInsideEntryPointReleasesUIStateLock(test *testing.T) {
 	layerAlias, _ := setupInputTest(test)
 	layerInstance := &LayerInstanceType{layerAlias: layerAlias}
-	// The screen is set up here rather than with startInputSimulation, since the panic guard releases it and
-	// tcell's simulation screen cannot be released a second time by that helper's cleanup.
+	// The panic guard finishes the backend; the cleanup's second Fini then does nothing.
 	stopEventGoroutines()
-	simScreen := tcell.NewSimulationScreen("")
-	if err := simScreen.Init(); err != nil {
-		test.Fatalf("failed to initialize simulation screen: %v", err)
-	}
-	commonResource.screen = simScreen
-	test.Cleanup(func() { commonResource.screen = nil })
+	installSimulationBackend(test, tcell.NewSimulationScreen(""), 80, 25)
 	recovered := func() (recovered interface{}) {
 		defer func() { recovered = recover() }()
 		layerInstance.PrintDialog(999, 999, 0, 0, false, "text")

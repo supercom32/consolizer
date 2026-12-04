@@ -2,7 +2,8 @@ package consolizer
 
 import (
 	"fmt"
-	"github.com/gdamore/tcell/v2"
+	"github.com/supercom32/consolizer/backend"
+	"github.com/supercom32/consolizer/backend/tcellbackend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
 	"github.com/supercom32/consolizer/types"
@@ -27,7 +28,8 @@ defaultValueType is a structure which holds common information about the current
 shared.
 */
 type defaultValueType struct {
-	screen            tcell.Screen
+	// backend draws the composed cells and supplies input. It is nil in debug mode, where nothing is displayed.
+	backend           backend.Backend
 	terminalWidth     int
 	terminalHeight    int
 	isAutoSizeEnabled bool
@@ -114,17 +116,12 @@ func InitializeTerminal(width int, height int) {
 	// debug mode any terminal dependency it did not already have.
 	commonResource.updateDisplayChannel = make(chan bool)
 	if !commonResource.isDebugEnabled {
-		screen, err := tcell.NewScreen()
-		if err != nil {
+		terminal := tcellbackend.New()
+		if err := terminal.Init(); err != nil {
 			fmt.Fprintf(os.Stderr, "%v\n", err)
 			os.Exit(1)
 		}
-		if err := screen.Init(); err != nil {
-			fmt.Fprintf(os.Stderr, "%v\n", err)
-			os.Exit(1)
-		}
-		commonResource.screen = screen
-		commonResource.screen.EnableMouse()
+		commonResource.backend = terminal
 		setupCloseHandler()
 		detectedWidth, detectedHeight = GetTerminalSize()
 	}
@@ -257,8 +254,8 @@ Example:
 */
 func signalEventGoroutinesToStop() {
 	commonResource.eventGoroutinesSignalOnce.Do(func() {
-		if commonResource.screen != nil {
-			commonResource.screen.PostEvent(tcell.NewEventInterrupt(nil))
+		if commonResource.backend != nil {
+			commonResource.backend.PostInterrupt()
 		}
 		if commonResource.updateDisplayChannel != nil {
 			close(commonResource.updateDisplayChannel)
@@ -286,15 +283,11 @@ func RestoreTerminalSettings() {
 	DeleteAllLayers()
 	commonResource.displayUpdate.Lock()
 	defer commonResource.displayUpdate.Unlock()
-	if commonResource.isTerminated || commonResource.screen == nil {
+	if commonResource.isTerminated || commonResource.backend == nil {
 		return
 	}
 	commonResource.isTerminated = true
-	commonResource.screen.DisableMouse()
-	commonResource.screen.Clear()
-	commonResource.screen.Sync()
-	commonResource.screen.Suspend()
-	commonResource.screen.Fini()
+	commonResource.backend.Fini()
 	if getOsType() == OS_WINDOWS {
 		fmt.Println("")
 	}
@@ -322,14 +315,18 @@ func getOsType() int {
 }
 
 /*
-GetTerminalSize is a method which allows you to obtain width and height of the current terminal characters.
+GetTerminalSize is a method which allows you to obtain the width and height of the display in characters, which can be
+larger than the area consolizer draws. It returns 0 by 0 when there is no display, as in debug mode.
 
 Example:
 
 	width, height := GetTerminalSize()
 */
 func GetTerminalSize() (int, int) {
-	return commonResource.screen.Size()
+	if commonResource.backend == nil {
+		return 0, 0
+	}
+	return commonResource.backend.Size()
 }
 
 /*
@@ -934,7 +931,7 @@ func updateDisplayLocked(isRefreshForced bool) {
 blankDeadZoneCells is a method which allows you to explicitly clear every physical screen cell that lies outside the
 pinned logical drawing canvas of the given base layer. Passing explicit nonzero width and height to
 InitializeTerminal pins the logical canvas to that fixed size for the life of the session, but the real
-tcell.Screen underneath it can still be physically larger, since consolizer never resizes the real screen to match.
+display underneath it can still be physically larger, since consolizer never resizes the real display to match.
 In addition, the following should be noted:
 
   - tcell marks the physical column immediately to the right of a double-wide rune dirty on its own initiative,
@@ -965,25 +962,24 @@ func blankDeadZoneCells(baseLayerEntry *types.LayerEntryType) {
 	if commonResource.isDebugEnabled {
 		return
 	}
-	realWidth, realHeight := commonResource.screen.Size()
-	style := tcell.StyleDefault
-	style = style.Foreground(tcell.ColorDefault)
-	style = style.Background(tcell.ColorDefault)
+	realWidth, realHeight := commonResource.backend.Size()
+	var blankAttribute types.AttributeEntryType
 	for currentRow := 0; currentRow < realHeight; currentRow++ {
 		for currentColumn := baseLayerEntry.Width; currentColumn < realWidth; currentColumn++ {
-			commonResource.screen.SetContent(currentColumn, currentRow, ' ', nil, style)
+			commonResource.backend.SetCell(currentColumn, currentRow, ' ', blankAttribute)
 		}
 	}
 	for currentRow := baseLayerEntry.Height; currentRow < realHeight; currentRow++ {
 		for currentColumn := 0; currentColumn < realWidth; currentColumn++ {
-			commonResource.screen.SetContent(currentColumn, currentRow, ' ', nil, style)
+			commonResource.backend.SetCell(currentColumn, currentRow, ' ', blankAttribute)
 		}
 	}
-	commonResource.screen.Show()
+	commonResource.backend.Show(false)
 }
 
 /*
-RefreshDisplay is a method which allows you to sync the terminal screen. In addition, the following should be noted:
+RefreshDisplay is a method which allows you to redraw the whole display, which repairs anything another program wrote
+over the terminal. In addition, the following should be noted:
 
   - Once RestoreTerminalSettings has torn the screen down, this becomes a silent no-op instead of touching the freed
     screen, so it remains safe to call from a goroutine that outlives shutdown.
@@ -995,10 +991,10 @@ Example:
 func RefreshDisplay() {
 	commonResource.displayUpdate.Lock()
 	defer commonResource.displayUpdate.Unlock()
-	if commonResource.isTerminated || commonResource.screen == nil {
+	if commonResource.isTerminated || commonResource.backend == nil {
 		return
 	}
-	commonResource.screen.Sync()
+	commonResource.backend.Show(true)
 }
 
 /*
@@ -1597,22 +1593,12 @@ func drawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired
 		for currentRow := 0; currentRow < height; currentRow++ {
 			characterRow := layerEntry.CharacterMemory[currentRow][:width]
 			for currentCharacter := 0; currentCharacter < width; currentCharacter++ {
-				style := tcell.StyleDefault
-				attributeEntry := characterRow[currentCharacter].AttributeEntry
-				style = style.Foreground(tcell.Color(attributeEntry.ForegroundColor))
-				style = style.Background(tcell.Color(attributeEntry.BackgroundColor))
-				style = style.Blink(attributeEntry.IsBlinking)
-				style = style.Bold(attributeEntry.IsBold)
-				style = style.Reverse(attributeEntry.IsReversed)
-				style = style.Underline(attributeEntry.IsUnderlined)
 				character := getCharacterToDraw(characterRow, currentCharacter)
-				commonResource.screen.SetContent(currentCharacter, currentRow, character, nil, style)
+				commonResource.backend.SetCell(currentCharacter, currentRow, character,
+					characterRow[currentCharacter].AttributeEntry)
 			}
 		}
-		if isForcedRefreshRequired {
-			commonResource.screen.Sync()
-		}
-		commonResource.screen.Show()
+		commonResource.backend.Show(isForcedRefreshRequired)
 	}
 }
 

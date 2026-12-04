@@ -729,25 +729,19 @@ func setupPinnedCanvasOnLargerSimulationScreen(test *testing.T, canvasWidth int,
 	realHeight int) (tcell.SimulationScreen, *LayerInstanceType) {
 	test.Helper()
 	simulationScreen := tcell.NewSimulationScreen("")
-	if err := simulationScreen.Init(); err != nil {
-		test.Fatalf("Failed to initialize the simulation screen: %v", err)
-	}
-	simulationScreen.SetSize(realWidth, realHeight)
 	DeleteAllLayers()
-	commonResource.screen = simulationScreen
+	test.Cleanup(func() {
+		commonResource.isTerminated = true
+		commonResource.isDebugEnabled = true
+		DeleteAllLayers()
+	})
+	installSimulationBackend(test, simulationScreen, realWidth, realHeight)
 	commonResource.isDebugEnabled = false
 	commonResource.isTerminated = false
 	commonResource.terminalWidth = canvasWidth
 	commonResource.terminalHeight = canvasHeight
 	commonResource.isAutoSizeEnabled = false
 	layerInstance := AddLayer(0, 0, canvasWidth, canvasHeight, 1, nil)
-	test.Cleanup(func() {
-		commonResource.isTerminated = true
-		simulationScreen.Fini()
-		commonResource.screen = nil
-		commonResource.isDebugEnabled = true
-		DeleteAllLayers()
-	})
 	return simulationScreen, layerInstance
 }
 

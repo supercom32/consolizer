@@ -53,11 +53,8 @@ synchronously and one at a time. In addition, the following should be noted:
     test's own, synchronous UpdateEventQueues calls are never racing another goroutine's calls to the same function
     over the same screen and package-level mouse state.
 
-  - This registers its own cleanup that finalizes the simulation screen and clears commonResource.screen back to
-    nil, and does so before returning control to the test. Cleanups run last-registered-first, so this one runs
-    before CommonTestSetup's own RestoreTerminalSettings cleanup, which would otherwise find commonResource.screen
-    still pointing at a screen debug mode never created and, in a later test reusing this same process, at a screen
-    an earlier test had already finalized, doubly closing it and panicking.
+  - The screen is installed with installSimulationBackend, which removes and finishes it when the test ends, before
+    the RestoreTerminalSettings cleanup of CommonTestSetup runs.
 
 Example:
 
@@ -69,16 +66,7 @@ func setupSimulationMouseScreen(test *testing.T) tcell.SimulationScreen {
 	test.Helper()
 	stopEventGoroutines()
 	simScreen := tcell.NewSimulationScreen("")
-	if err := simScreen.Init(); err != nil {
-		test.Fatalf("failed to initialize simulation screen: %v", err)
-	}
-	simScreen.SetSize(commonResource.terminalWidth, commonResource.terminalHeight)
-	simScreen.EnableMouse()
-	commonResource.screen = simScreen
-	test.Cleanup(func() {
-		simScreen.Fini()
-		commonResource.screen = nil
-	})
+	installSimulationBackend(test, simScreen, commonResource.terminalWidth, commonResource.terminalHeight)
 	return simScreen
 }
 

@@ -33,7 +33,7 @@ func TestTransparencyVisualDemo(test *testing.T) {
 	commonResource.isDebugEnabled = true
 	InitializeTerminal(80, 25)
 	demoSleep := func(duration time.Duration) {
-		if commonResource.screen != nil {
+		if commonResource.backend != nil {
 			time.Sleep(duration)
 		}
 	}

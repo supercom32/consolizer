@@ -101,12 +101,11 @@ Example:
 	releaseScreenAfterFatalError()
 */
 func releaseScreenAfterFatalError() {
-	if commonResource.isTerminated || commonResource.screen == nil {
+	if commonResource.isTerminated || commonResource.backend == nil {
 		return
 	}
 	commonResource.isTerminated = true
-	commonResource.screen.DisableMouse()
-	commonResource.screen.Fini()
+	commonResource.backend.Fini()
 }
 
 /*

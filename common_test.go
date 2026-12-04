@@ -6,6 +6,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/supercom32/consolizer/backend"
+	"github.com/supercom32/consolizer/backend/tcellbackend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
 	"github.com/supercom32/consolizer/types"
@@ -526,4 +527,39 @@ func assertCellsShowText(test *testing.T, context string, getCell func(column in
 		test.Errorf("%s: expected %q from column %d, got %q", context, expectedText, startColumn, string(actualText))
 	}
 	return column
+}
+
+/*
+installSimulationBackend is a method which allows you to make consolizer draw on, and read input from, a tcell
+simulation screen through the tcell backend. The screen must not be initialized yet: the backend's Init initializes it
+and turns mouse reporting on, and the screen is then resized to the given size. The backend is removed and finished
+when the test ends. In addition, the following should be noted:
+
+  - The cleanup is registered here, so it runs before cleanups registered earlier, such as the
+    RestoreTerminalSettings cleanup of CommonTestSetup, which then finds no backend left to finish.
+
+  - Finishing the backend is safe even if the code under test already finished it, as the fatal error path does,
+    since the tcell backend's Fini does nothing the second time.
+
+Example:
+
+	simulationScreen := tcell.NewSimulationScreen("")
+	installSimulationBackend(test, simulationScreen, 80, 25)
+*/
+func installSimulationBackend(test testing.TB, simulationScreen tcell.SimulationScreen, width int, height int) {
+	test.Helper()
+	terminal := tcellbackend.NewWithScreen(simulationScreen)
+	if err := terminal.Init(); err != nil {
+		test.Fatalf("could not initialize the tcell backend on the simulation screen: %v", err)
+	}
+	simulationScreen.SetSize(width, height)
+	commonResource.displayUpdate.Lock()
+	commonResource.backend = terminal
+	commonResource.displayUpdate.Unlock()
+	test.Cleanup(func() {
+		commonResource.displayUpdate.Lock()
+		commonResource.backend = nil
+		commonResource.displayUpdate.Unlock()
+		terminal.Fini()
+	})
 }
