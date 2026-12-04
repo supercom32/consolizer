@@ -3,6 +3,7 @@ package consolizer
 import (
 	"fmt"
 	"github.com/supercom32/consolizer/backend"
+	"github.com/supercom32/consolizer/backend/memorybackend"
 	"github.com/supercom32/consolizer/backend/tcellbackend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
@@ -115,7 +116,14 @@ func InitializeTerminal(width int, height int) {
 	// debug mode or not. It is a plain Go channel with no relation to tcell, so creating it here does not give
 	// debug mode any terminal dependency it did not already have.
 	commonResource.updateDisplayChannel = make(chan bool)
-	if !commonResource.isDebugEnabled {
+	if commonResource.isDebugEnabled {
+		display := memorybackend.New(width, height)
+		if err := display.Init(); err != nil {
+			fmt.Fprintf(os.Stderr, "%v\n", err)
+			os.Exit(1)
+		}
+		commonResource.backend = display
+	} else {
 		terminal := tcellbackend.New()
 		if err := terminal.Init(); err != nil {
 			fmt.Fprintf(os.Stderr, "%v\n", err)
@@ -123,8 +131,8 @@ func InitializeTerminal(width int, height int) {
 		}
 		commonResource.backend = terminal
 		setupCloseHandler()
-		detectedWidth, detectedHeight = GetTerminalSize()
 	}
+	detectedWidth, detectedHeight = GetTerminalSize()
 	if width == 0 {
 		commonResource.terminalWidth = detectedWidth
 	} else {
@@ -248,17 +256,21 @@ noted:
     unbuffered channel only wakes whichever of them happens to be selecting on it at that instant, while a close is
     observed by every current and future receiver.
 
+  - The channel is closed before the interrupt is posted. Posted first, the interrupt could be consumed by an
+    event goroutine that then still finds the channel open and waits in PollEvent again, with nothing left to
+    wake it.
+
 Example:
 
 	signalEventGoroutinesToStop()
 */
 func signalEventGoroutinesToStop() {
 	commonResource.eventGoroutinesSignalOnce.Do(func() {
-		if commonResource.backend != nil {
-			commonResource.backend.PostInterrupt()
-		}
 		if commonResource.updateDisplayChannel != nil {
 			close(commonResource.updateDisplayChannel)
+		}
+		if commonResource.backend != nil {
+			commonResource.backend.PostInterrupt()
 		}
 	})
 }
@@ -959,7 +971,7 @@ Example:
 	blankDeadZoneCells(&baseLayerEntry)
 */
 func blankDeadZoneCells(baseLayerEntry *types.LayerEntryType) {
-	if commonResource.isDebugEnabled {
+	if commonResource.backend == nil {
 		return
 	}
 	realWidth, realHeight := commonResource.backend.Size()
@@ -1577,14 +1589,14 @@ never modified. In addition, the following should be noted:
   - A double width rune whose placeholder cell was covered by something else is drawn as a space with the rune's own
     attributes, as decided by getCharacterToDraw, so it cannot paint over the content that covered it.
 
-  - If debug is enabled, this method does nothing since the terminal is virtual.
+  - If there is no backend, this method does nothing.
 
 Example:
 
 	drawLayerToScreen(layerEntry, false)
 */
 func drawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired bool) {
-	if !commonResource.isDebugEnabled {
+	if commonResource.backend != nil {
 		width := layerEntry.Width
 		height := layerEntry.Height
 		// Every cell is blitted, including the blank placeholder cell that putRune writes after a wide rune.

@@ -532,11 +532,11 @@ func assertCellsShowText(test *testing.T, context string, getCell func(column in
 /*
 installSimulationBackend is a method which allows you to make consolizer draw on, and read input from, a tcell
 simulation screen through the tcell backend. The screen must not be initialized yet: the backend's Init initializes it
-and turns mouse reporting on, and the screen is then resized to the given size. The backend is removed and finished
-when the test ends. In addition, the following should be noted:
+and turns mouse reporting on, and the screen is then resized to the given size. When the test ends the simulation
+backend is finished and the backend it replaced, if any, is put back. In addition, the following should be noted:
 
   - The cleanup is registered here, so it runs before cleanups registered earlier, such as the
-    RestoreTerminalSettings cleanup of CommonTestSetup, which then finds no backend left to finish.
+    RestoreTerminalSettings cleanup of CommonTestSetup, which then finishes the session's own backend.
 
   - Finishing the backend is safe even if the code under test already finished it, as the fatal error path does,
     since the tcell backend's Fini does nothing the second time.
@@ -554,11 +554,12 @@ func installSimulationBackend(test testing.TB, simulationScreen tcell.Simulation
 	}
 	simulationScreen.SetSize(width, height)
 	commonResource.displayUpdate.Lock()
+	replacedBackend := commonResource.backend
 	commonResource.backend = terminal
 	commonResource.displayUpdate.Unlock()
 	test.Cleanup(func() {
 		commonResource.displayUpdate.Lock()
-		commonResource.backend = nil
+		commonResource.backend = replacedBackend
 		commonResource.displayUpdate.Unlock()
 		terminal.Fini()
 	})
