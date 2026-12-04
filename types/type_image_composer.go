@@ -33,7 +33,8 @@ type ImageComposerImageEntryType struct {
 NewImageComposerEntry is a constructor which creates a new image composer entry.
 
 Example:
-    NewImageComposerEntry()
+
+	NewImageComposerEntry()
 */
 func NewImageComposerEntry() ImageComposerEntryType {
 	var imageComposerEntry ImageComposerEntryType
@@ -45,7 +46,8 @@ func NewImageComposerEntry() ImageComposerEntryType {
 NewImageComposerImageEntry is a constructor which creates a new image composer image entry.
 
 Example:
-    NewImageComposerImageEntry()
+
+	NewImageComposerImageEntry()
 */
 func NewImageComposerImageEntry() ImageComposerImageEntryType {
 	var imageComposerImageEntry ImageComposerImageEntryType

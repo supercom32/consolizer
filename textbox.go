@@ -48,7 +48,8 @@ func getTextbox(layerAlias string, textboxAlias string) *types.TextboxEntryType 
 IsTextboxExists is a method which allows you to check if a textbox exists on a layer.
 
 Example:
-    exists := IsTextboxExists("layer1", "textbox1")
+
+	exists := IsTextboxExists("layer1", "textbox1")
 */
 func IsTextboxExists(layerAlias string, textboxAlias string) bool {
 	// Use the generic memory manager to check existence
@@ -66,7 +67,8 @@ following should be noted:
 - Follow the same pattern as other controls for consistency.
 
 Example:
-    textbox.GetTooltip().SetText("This is a tooltip")
+
+	textbox.GetTooltip().SetText("This is a tooltip")
 */
 func (shared *TextboxInstanceType) GetTooltip() *TextboxInstanceType {
 	defer lockUIState()()
@@ -78,7 +80,8 @@ func (shared *TextboxInstanceType) GetTooltip() *TextboxInstanceType {
 SetTooltipText is a method which allows you to set the text for the tooltip associated with this textbox.
 
 Example:
-    textbox.SetTooltipText("This is a tooltip")
+
+	textbox.SetTooltipText("This is a tooltip")
 */
 func (shared *TextboxInstanceType) SetTooltipText(text string) *TextboxInstanceType {
 	defer lockUIState()()
@@ -95,7 +98,8 @@ func (shared *TextboxInstanceType) SetTooltipText(text string) *TextboxInstanceT
 EnableTooltip is a method which allows you to enable or disable the tooltip associated with this textbox.
 
 Example:
-    textbox.EnableTooltip(true)
+
+	textbox.EnableTooltip(true)
 */
 func (shared *TextboxInstanceType) EnableTooltip(enabled bool) *TextboxInstanceType {
 	defer lockUIState()()
@@ -175,7 +179,8 @@ SetViewport is a method which allows you to set the current viewport for a textb
 exists, then no operation takes place.
 
 Example:
-    textbox.SetViewport(0, 0)
+
+	textbox.SetViewport(0, 0)
 */
 func (shared *TextboxInstanceType) SetViewport(xLocation int, yLocation int) *TextboxInstanceType {
 	defer lockUIState()()
@@ -197,7 +202,8 @@ longer exists, then no operation takes place. In addition, the following should 
 - Returns the textbox instance for method chaining.
 
 Example:
-    textbox.SetWordWrap(true)
+
+	textbox.SetWordWrap(true)
 */
 func (shared *TextboxInstanceType) SetWordWrap(enabled bool) *TextboxInstanceType {
 	defer lockUIState()()
@@ -228,7 +234,8 @@ no longer exists, then no operation takes place. In addition, the following shou
 - Returns the textbox instance for method chaining.
 
 Example:
-    textbox.SetAutoIndent(true)
+
+	textbox.SetAutoIndent(true)
 */
 func (shared *TextboxInstanceType) SetAutoIndent(enabled bool) *TextboxInstanceType {
 	defer lockUIState()()
@@ -460,7 +467,8 @@ textbox. In addition, the following should be noted:
 - The cursor position is updated to after the inserted character.
 
 Example:
-    textbox.insertCharacterUsingAbsoluteCoordinates(entry, 5, 0, 'A')
+
+	textbox.insertCharacterUsingAbsoluteCoordinates(entry, 5, 0, 'A')
 */
 func (shared *textboxType) insertCharacterUsingAbsoluteCoordinates(textboxEntry *types.TextboxEntryType, xLocation int, yLocation int, characterToInsert rune) {
 	stringDataSuffixAfterInsert := textboxEntry.TextData[yLocation][xLocation:len(textboxEntry.TextData[yLocation])]
@@ -481,7 +489,8 @@ In addition, the following should be noted:
 - The cursor position is updated after the deletion.
 
 Example:
-    textbox.backspaceCharacterUsingRelativeCoordinates(entry)
+
+	textbox.backspaceCharacterUsingRelativeCoordinates(entry)
 */
 func (shared *textboxType) backspaceCharacterUsingRelativeCoordinates(textboxEntry *types.TextboxEntryType) {
 	// If nothing left to backspace, do nothing.
@@ -513,7 +522,8 @@ addition, the following should be noted:
 - The cursor position is updated after the deletion.
 
 Example:
-    textbox.deleteCharacterUsingAbsoluteCoordinates(entry, 5, 0)
+
+	textbox.deleteCharacterUsingAbsoluteCoordinates(entry, 5, 0)
 */
 func (shared *textboxType) deleteCharacterUsingAbsoluteCoordinates(textboxEntry *types.TextboxEntryType, xLocation int, yLocation int) {
 	// If cursor yLocation is out of bounds, do nothing.
@@ -555,7 +565,8 @@ In addition, the following should be noted:
 - The current line is removed if it becomes empty after the move.
 
 Example:
-    textbox.moveRemainingTextToPreviousLine(entry, 1)
+
+	textbox.moveRemainingTextToPreviousLine(entry, 1)
 */
 func (shared *textboxType) moveRemainingTextToPreviousLine(textboxEntry *types.TextboxEntryType, yLocation int) {
 	// If the only row of text or the cursor yLocation is out of bounds, then exit.
@@ -575,7 +586,8 @@ removeLine is a method which allows you to remove a line from a textbox. In addi
 - The remaining lines are shifted up to fill the gap.
 
 Example:
-    textData = textbox.removeLine(textData, 1)
+
+	textData = textbox.removeLine(textData, 1)
 */
 func (shared *textboxType) removeLine(textData [][]rune, index int) [][]rune {
 	return append(textData[:index], textData[index+1:]...)
@@ -589,7 +601,8 @@ insertLine is a method which allows you to insert a new line into a textbox. In 
 - If the index is out of bounds, the line is appended to the end.
 
 Example:
-    textData = textbox.insertLine(textData, rune{' '}, 1)
+
+	textData = textbox.insertLine(textData, rune{' '}, 1)
 */
 func (shared *textboxType) insertLine(textData [][]rune, lineData []rune, index int) [][]rune {
 	// If the index provided is inbounds, insert the line data accordingly.
@@ -618,7 +631,8 @@ In addition, the following should be noted:
 - Maintains proper text formatting and cursor visibility.
 
 Example:
-    textbox.moveTextAfterCursorToNextLine(entry, 0)
+
+	textbox.moveTextAfterCursorToNextLine(entry, 0)
 */
 func (shared *textboxType) moveTextAfterCursorToNextLine(textboxEntry *types.TextboxEntryType, yLocation int) {
 	// Record operation for undo - this is a complex operation that splits a line
@@ -683,7 +697,8 @@ current viewport position of a textbox. In addition, the following should be not
 - Ensures the scrollbars accurately reflect the current view of the textbox.
 
 Example:
-    textbox.updateScrollbarBasedOnTextboxViewport("layer1", "textbox1")
+
+	textbox.updateScrollbarBasedOnTextboxViewport("layer1", "textbox1")
 */
 func (shared *textboxType) updateScrollbarBasedOnTextboxViewport(layerAlias string, textboxAlias string) {
 	textboxEntry, isFound := textboxRegistry.Lookup(layerAlias, textboxAlias)
@@ -710,7 +725,8 @@ columns. Wide runes count as two columns, so the value is the exact number of te
 occupies and is used directly as the ceiling for the horizontal scrollbar.
 
 Example:
-    maxWidth := textbox.getMaxHorizontalTextValue("layer1", "textbox1")
+
+	maxWidth := textbox.getMaxHorizontalTextValue("layer1", "textbox1")
 */
 func (shared *textboxType) getMaxHorizontalTextValue(layerAlias string, textboxAlias string) int {
 	textboxEntry, isFound := textboxRegistry.Lookup(layerAlias, textboxAlias)
@@ -744,7 +760,8 @@ addition, the following should be noted:
 - Ensures scrollbars accurately reflect the text dimensions.
 
 Example:
-    textbox.setTextboxMaxScrollBarValues("layer1", "textbox1")
+
+	textbox.setTextboxMaxScrollBarValues("layer1", "textbox1")
 */
 func (shared *textboxType) setTextboxMaxScrollBarValues(layerAlias string, textboxAlias string) {
 	textboxEntry, isFound := textboxRegistry.Lookup(layerAlias, textboxAlias)
@@ -898,15 +915,16 @@ Add is a method which allows you to add a text box to a text layer. Once called,
 returned which will allow you to read or manipulate the properties for it. The Style of the text box will be determined
 by the style entry passed in. If you wish to remove a text box from a text layer, simply call 'DeleteTextBox'. In addition, the following should be noted:
 
-- Text boxes are not drawn physically to the text layer provided. Instead they are rendered to the terminal at the same
-  time when the text layer is rendered. This allows you to create text boxes without actually overwriting the text layer
-  data under it.
+  - Text boxes are not drawn physically to the text layer provided. Instead they are rendered to the terminal at the same
+    time when the text layer is rendered. This allows you to create text boxes without actually overwriting the text layer
+    data under it.
 
-- If the text box to be drawn falls outside the range of the provided layer, then only the visible portion of the text
-  box will be drawn.
+  - If the text box to be drawn falls outside the range of the provided layer, then only the visible portion of the text
+    box will be drawn.
 
 Example:
-    instance := textbox.Add("layer1", "textbox1", style, 10, 10, 20, 5, true)
+
+	instance := textbox.Add("layer1", "textbox1", style, 10, 10, 20, 5, true)
 */
 func (shared *textboxType) Add(layerAlias string, textboxAlias string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isBorderDrawn bool) TextboxInstanceType {
 	newTextboxEntry := types.NewTexboxEntry()
@@ -964,7 +982,8 @@ Delete is a method which allows you to remove a text box from a text layer. In a
 - If you attempt to delete a text box which does not exist, then the request will simply be ignored.
 
 Example:
-    textbox.Delete("layer1", "textbox1")
+
+	textbox.Delete("layer1", "textbox1")
 */
 func (shared *textboxType) Delete(layerAlias string, textboxAlias string) {
 	textboxRegistry.Remove(layerAlias, textboxAlias)
@@ -982,7 +1001,8 @@ noted:
 - The textboxes will be removed from the tab index if they were added.
 
 Example:
-    textbox.DeleteAll("layer1")
+
+	textbox.DeleteAll("layer1")
 */
 func (shared *textboxType) DeleteAll(layerAlias string) {
 	removeAllControlsAndClearCells(textboxRegistry, layerAlias, constants.CellTypeTextbox, func(entry *types.TextboxEntryType) string { return entry.Alias })
@@ -998,7 +1018,8 @@ drawOnLayer is a method which allows you to draw all textboxes on a layer. In ad
 - Handles cursor and highlight rendering.
 
 Example:
-    textbox.drawOnLayer(layerEntry)
+
+	textbox.drawOnLayer(layerEntry)
 */
 func (shared *textboxType) drawOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -1197,7 +1218,8 @@ draw is a method which allows you to draw a textbox on a given text layer. In ad
 - Adjusts the viewport to show the correct portion of text.
 
 Example:
-    textbox.draw(&layerEntry, "textbox1")
+
+	textbox.draw(&layerEntry, "textbox1")
 */
 func (shared *textboxType) draw(layerEntry *types.LayerEntryType, textboxAlias string) {
 	textboxEntry := textboxRegistry.Get(layerEntry.LayerAlias, textboxAlias)
@@ -1258,7 +1280,8 @@ drawBorder is a method which allows you to draw a border around a textbox. In ad
 - Adjusts the border position based on the textbox dimensions.
 
 Example:
-    textbox.drawBorder(layerEntry, style, attribute, 10, 10, 20, 5, false)
+
+	textbox.drawBorder(layerEntry, style, attribute, 10, 10, 20, 5, false)
 */
 func (shared *textboxType) drawBorder(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int, isDoubleLine bool) {
 	// Implementation of drawBorder method
@@ -1274,7 +1297,8 @@ drawContent is a method which allows you to draw the content of a textbox. In ad
 - Manages cursor and highlight rendering.
 
 Example:
-    textbox.drawContent(layerEntry, "textbox1", style, attribute, 10, 10, 20, 5)
+
+	textbox.drawContent(layerEntry, "textbox1", style, attribute, 10, 10, 20, 5)
 */
 func (shared *textboxType) drawContent(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int) {
 	// Implementation of drawTextboxContent method
@@ -1290,7 +1314,8 @@ drawCursor is a method which allows you to draw the cursor in a textbox. In addi
 - Handles cursor visibility and blinking.
 
 Example:
-    textbox.drawCursor(layerEntry, "textbox1", style, attribute, 10, 10)
+
+	textbox.drawCursor(layerEntry, "textbox1", style, attribute, 10, 10)
 */
 func (shared *textboxType) drawCursor(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int) {
 	// Implementation of drawTextboxCursor method
@@ -1307,7 +1332,8 @@ noted:
 - Manages highlight start and end positions.
 
 Example:
-    textbox.drawHighlight(layerEntry, "textbox1", style, attribute, 10, 10, 5, 1)
+
+	textbox.drawHighlight(layerEntry, "textbox1", style, attribute, 10, 10, 5, 1)
 */
 func (shared *textboxType) drawHighlight(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int) {
 	// Implementation of drawTextboxHighlight method
@@ -1324,7 +1350,8 @@ noted:
 - Handles scrollbar visibility and interaction.
 
 Example:
-    textbox.drawScrollbars(layerEntry, "textbox1", style, attribute, 10, 10, 20, 5)
+
+	textbox.drawScrollbars(layerEntry, "textbox1", style, attribute, 10, 10, 20, 5)
 */
 func (shared *textboxType) drawScrollbars(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int) {
 	// Implementation of drawTextboxScrollbars method
@@ -1341,7 +1368,8 @@ be noted:
 - Handles scrollbar interaction and updates.
 
 Example:
-    textbox.drawScrollbar(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
+
+	textbox.drawScrollbar(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
 */
 func (shared *textboxType) drawScrollbar(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, length int, isHorizontal bool) {
 	// Implementation of drawTextboxScrollbar method
@@ -1358,7 +1386,8 @@ noted:
 - Handles handle interaction and updates.
 
 Example:
-    textbox.drawScrollbarHandle(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
+
+	textbox.drawScrollbarHandle(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
 */
 func (shared *textboxType) drawScrollbarHandle(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, length int, isHorizontal bool) {
 	// Implementation of drawTextboxScrollbarHandle method
@@ -1375,7 +1404,8 @@ noted:
 - Updates the track appearance based on scrollbar state.
 
 Example:
-    textbox.drawScrollbarTrack(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
+
+	textbox.drawScrollbarTrack(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
 */
 func (shared *textboxType) drawScrollbarTrack(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, length int, isHorizontal bool) {
 	// Implementation of drawTextboxScrollbarTrack method
@@ -1392,7 +1422,8 @@ noted:
 - Updates arrow appearance based on scrollbar state.
 
 Example:
-    textbox.drawScrollbarArrows(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
+
+	textbox.drawScrollbarArrows(layerEntry, "textbox1", style, attribute, 10, 10, 20, true)
 */
 func (shared *textboxType) drawScrollbarArrows(layerEntry *types.LayerEntryType, textboxAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, length int, isHorizontal bool) {
 	// Implementation of drawTextboxScrollbarArrows method
@@ -1528,7 +1559,8 @@ be noted:
 - Updates the cursor position in the textbox entry.
 
 Example:
-    textbox.updateCursor(entry, 0, 0)
+
+	textbox.updateCursor(entry, 0, 0)
 */
 func (shared *textboxType) updateCursor(textboxEntry *types.TextboxEntryType, xLocation int, yLocation int) {
 	// Ensure TextData is initialized
@@ -1573,7 +1605,8 @@ be noted:
 - Updates the viewport position in the textbox entry.
 
 Example:
-    textbox.updateViewport(entry)
+
+	textbox.updateViewport(entry)
 */
 func (shared *textboxType) updateViewport(textboxEntry *types.TextboxEntryType) {
 	// Ensure TextData is initialized
@@ -1663,7 +1696,8 @@ In addition, the following should be noted:
 - Maintains all textbox functionality like highlighting and cursor movement.
 
 Example:
-    textbox.UpdateKeyboardEventTextboxWithString("Hello World")
+
+	textbox.UpdateKeyboardEventTextboxWithString("Hello World")
 */
 func (shared *textboxType) UpdateKeyboardEventTextboxWithString(keystroke string) {
 	for _, currentCharacter := range keystroke {
@@ -1680,7 +1714,8 @@ the following should be noted:
 - Useful for programmatically inserting text or executing commands.
 
 Example:
-    textbox.UpdateKeyboardEventTextboxWithCommands("ctrl+a", "backspace")
+
+	textbox.UpdateKeyboardEventTextboxWithCommands("ctrl+a", "backspace")
 */
 func (shared *textboxType) UpdateKeyboardEventTextboxWithCommands(keystroke ...string) {
 	for _, currentCommand := range keystroke {
@@ -2037,7 +2072,8 @@ addition, the following should be noted:
 - Manages text highlighting and selection.
 
 Example:
-    update, consumed := textbox.UpdateKeyboardEvent(rune("A"))
+
+	update, consumed := textbox.UpdateKeyboardEvent(rune("A"))
 */
 func (shared *textboxType) UpdateKeyboardEvent(keystroke []rune) (bool, bool) {
 	focusedControl := getFocusedControl()
@@ -2162,7 +2198,8 @@ noted:
 - Manages text selection with mouse drag.
 
 Example:
-    update := textbox.updateMouseEvent()
+
+	update := textbox.updateMouseEvent()
 */
 func (shared *textboxType) updateMouseEvent() bool {
 	isUpdateRequired := false

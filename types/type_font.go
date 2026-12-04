@@ -46,7 +46,8 @@ type Glyph struct {
 MarshalJSON is a method which marshals the FontEntryType into a JSON byte array.
 
 Example:
-    instance.MarshalJSON()
+
+	instance.MarshalJSON()
 */
 func (shared FontEntryType) MarshalJSON() ([]byte, error) {
 	j, err := json.Marshal(struct {
@@ -80,7 +81,8 @@ func (shared FontEntryType) MarshalJSON() ([]byte, error) {
 GetEntryAsJsonDump is a method which returns a JSON string representation of the FontEntryType.
 
 Example:
-    instance.GetEntryAsJsonDump()
+
+	instance.GetEntryAsJsonDump()
 */
 func (shared FontEntryType) GetEntryAsJsonDump() string {
 	j, err := json.Marshal(shared)

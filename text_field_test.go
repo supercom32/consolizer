@@ -19,10 +19,11 @@ const TEXT_FIELD_TEST_SUITE_NAME = "text_field"
 TestTextFieldDefaultText is a test which verifies that a text field with default text is rendered correctly.
 
 Example:
-    Expected Inputs:
-        A text field initialized with the default string "default".
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the default text.
+
+	Expected Inputs:
+	    A text field initialized with the default string "default".
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the default text.
 */
 func TestTextFieldDefaultText(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -45,10 +46,11 @@ func TestTextFieldDefaultText(test *testing.T) {
 TestTextFieldPasswordText is a test which verifies that a text field in password mode masks its text.
 
 Example:
-    Expected Inputs:
-        A text field with password protection enabled and default text "default".
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) where "default" is replaced by masks.
+
+	Expected Inputs:
+	    A text field with password protection enabled and default text "default".
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) where "default" is replaced by masks.
 */
 func TestTextFieldPasswordText(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -71,10 +73,11 @@ func TestTextFieldPasswordText(test *testing.T) {
 TestTextFieldLongText is a test which verifies that a text field handles scrolling for long text correctly.
 
 Example:
-    Expected Inputs:
-        A text field containing text significantly longer than its 20-character display width.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the scrolled viewport.
+
+	Expected Inputs:
+	    A text field containing text significantly longer than its 20-character display width.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the scrolled viewport.
 */
 func TestTextFieldLongText(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -98,10 +101,11 @@ func TestTextFieldLongText(test *testing.T) {
 TestTextFieldLongTypedText is a test which verifies that a text field correctly displays text typed by the user.
 
 Example:
-    Expected Inputs:
-        A text field where the sequence "abcdefghijklmnopqrstuvwxyz" is programmatically typed.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the end portion of the typed alphabet.
+
+	Expected Inputs:
+	    A text field where the sequence "abcdefghijklmnopqrstuvwxyz" is programmatically typed.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the end portion of the typed alphabet.
 */
 func TestTextFieldLongTypedText(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -125,10 +129,11 @@ func TestTextFieldLongTypedText(test *testing.T) {
 TestTextFieldHomeKey is a test which verifies that the Home key correctly moves the cursor to the beginning of the text field.
 
 Example:
-    Expected Inputs:
-        A text field with full alphabet text followed by a "home" keystroke.
-    Expected Outputs:
-        The cursor is positioned at index 0 and the viewport scrolls back to the beginning.
+
+	Expected Inputs:
+	    A text field with full alphabet text followed by a "home" keystroke.
+	Expected Outputs:
+	    The cursor is positioned at index 0 and the viewport scrolls back to the beginning.
 */
 func TestTextFieldHomeKey(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -153,10 +158,11 @@ func TestTextFieldHomeKey(test *testing.T) {
 TestTextFieldInsert is a test which verifies that text can be correctly inserted into an existing string.
 
 Example:
-    Expected Inputs:
-        Alphabet string followed by moving cursor to index 5 and inserting "_INSERTED_".
-    Expected Outputs:
-        Screen content shows the merged string at the correct cursor position.
+
+	Expected Inputs:
+	    Alphabet string followed by moving cursor to index 5 and inserting "_INSERTED_".
+	Expected Outputs:
+	    Screen content shows the merged string at the correct cursor position.
 */
 func TestTextFieldInsert(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -183,10 +189,11 @@ func TestTextFieldInsert(test *testing.T) {
 TestTextFieldBackspace is a test which verifies that the Backspace key correctly removes characters from the text field.
 
 Example:
-    Expected Inputs:
-        Alphabet string followed by moving cursor to index 5 and performing 4 backspaces.
-    Expected Outputs:
-        The characters preceding index 5 are removed and the string is collapsed.
+
+	Expected Inputs:
+	    Alphabet string followed by moving cursor to index 5 and performing 4 backspaces.
+	Expected Outputs:
+	    The characters preceding index 5 are removed and the string is collapsed.
 */
 func TestTextFieldBackspace(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -212,10 +219,11 @@ func TestTextFieldBackspace(test *testing.T) {
 TestTextFieldDelete is a test which verifies that the Delete key correctly removes characters following the cursor.
 
 Example:
-    Expected Inputs:
-        Alphabet string followed by moving cursor to index 5 and performing 4 deletes.
-    Expected Outputs:
-        The characters at and after index 5 are removed as expected.
+
+	Expected Inputs:
+	    Alphabet string followed by moving cursor to index 5 and performing 4 deletes.
+	Expected Outputs:
+	    The characters at and after index 5 are removed as expected.
 */
 func TestTextFieldDelete(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -241,10 +249,11 @@ func TestTextFieldDelete(test *testing.T) {
 TestTextFieldDeleteAtEnd is a test which verifies that the Delete key behaves correctly at the end of the text.
 
 Example:
-    Expected Inputs:
-        Alphabet string with cursor moved to the final character followed by multiple delete commands.
-    Expected Outputs:
-        Delete commands at the end of the string have no visual or data effect.
+
+	Expected Inputs:
+	    Alphabet string with cursor moved to the final character followed by multiple delete commands.
+	Expected Outputs:
+	    Delete commands at the end of the string have no visual or data effect.
 */
 func TestTextFieldDeleteAtEnd(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -270,10 +279,11 @@ func TestTextFieldDeleteAtEnd(test *testing.T) {
 TestTextFieldMaxFieldLimit is a test which verifies that the text field respects the maximum character limit.
 
 Example:
-    Expected Inputs:
-        A text field with a 10-character limit where the full 26-character alphabet is typed.
-    Expected Outputs:
-        The field only contains the first 10 characters "abcdefghij".
+
+	Expected Inputs:
+	    A text field with a 10-character limit where the full 26-character alphabet is typed.
+	Expected Outputs:
+	    The field only contains the first 10 characters "abcdefghij".
 */
 func TestTextFieldMaxFieldLimit(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -297,10 +307,11 @@ func TestTextFieldMaxFieldLimit(test *testing.T) {
 TestTextFieldBackspaceStop is a test which verifies that the Backspace key correctly stops at the beginning of the text field.
 
 Example:
-    Expected Inputs:
-        Cursor moved to index 4 followed by 10 backspace commands.
-    Expected Outputs:
-        The cursor remains at index 0 and no data corruption occurs.
+
+	Expected Inputs:
+	    Cursor moved to index 4 followed by 10 backspace commands.
+	Expected Outputs:
+	    The cursor remains at index 0 and no data corruption occurs.
 */
 func TestTextFieldBackspaceStop(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -328,16 +339,17 @@ so the wide-rune reconciliation work cannot silently regress plain-text typing, 
 scrolling.
 
 Example:
-    Expected Inputs:
-        A width 6 text field, max length 20, into which "abcdef" is typed, then "home", "right" x3, "end",
-        "backspace".
-    Expected Outputs:
-        After "abcdef": CurrentValue "abcdef " (runes a b c d e f space), CursorPosition 6, ViewportPosition 1.
-        After "home": CursorPosition 0, ViewportPosition 0.
-        After "right" x3: CursorPosition 3, ViewportPosition 0.
-        After "end": CursorPosition 6, ViewportPosition 1.
-        After "backspace": CurrentValue "abcde ", CursorPosition 5, ViewportPosition 1, and the rendered screen
-        matches the committed master image.
+
+	Expected Inputs:
+	    A width 6 text field, max length 20, into which "abcdef" is typed, then "home", "right" x3, "end",
+	    "backspace".
+	Expected Outputs:
+	    After "abcdef": CurrentValue "abcdef " (runes a b c d e f space), CursorPosition 6, ViewportPosition 1.
+	    After "home": CursorPosition 0, ViewportPosition 0.
+	    After "right" x3: CursorPosition 3, ViewportPosition 0.
+	    After "end": CursorPosition 6, ViewportPosition 1.
+	    After "backspace": CurrentValue "abcde ", CursorPosition 5, ViewportPosition 1, and the rendered screen
+	    matches the committed master image.
 */
 func TestTextFieldAsciiCharacterization(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -383,11 +395,12 @@ TestTextFieldCjkInsert is a test which verifies that typing wide CJK runes into 
 ideograph and leaves the cursor on a rune boundary.
 
 Example:
-    Expected Inputs:
-        A width 6 text field into which the string "中文" is typed.
-    Expected Outputs:
-        CurrentValue is the rune slice [中 文 space], CursorPosition 2, ViewportPosition 0, and the rendered
-        screen matches the committed master image (the two ideographs occupy four columns plus the cursor cell).
+
+	Expected Inputs:
+	    A width 6 text field into which the string "中文" is typed.
+	Expected Outputs:
+	    CurrentValue is the rune slice [中 文 space], CursorPosition 2, ViewportPosition 0, and the rendered
+	    screen matches the committed master image (the two ideographs occupy four columns plus the cursor cell).
 */
 func TestTextFieldCjkInsert(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -416,10 +429,11 @@ TestTextFieldCjkBackspace is a test which verifies that backspacing across a wid
 rune and keeps the trailing sentinel blank.
 
 Example:
-    Expected Inputs:
-        A width 6 text field where "中文" is typed and then one "backspace" is issued.
-    Expected Outputs:
-        CurrentValue is the rune slice [中 space], CursorPosition 1, ViewportPosition 0.
+
+	Expected Inputs:
+	    A width 6 text field where "中文" is typed and then one "backspace" is issued.
+	Expected Outputs:
+	    CurrentValue is the rune slice [中 space], CursorPosition 1, ViewportPosition 0.
 */
 func TestTextFieldCjkBackspace(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -440,10 +454,11 @@ TestTextFieldCjkDeleteMidString is a test which verifies that a forward delete i
 wide and narrow runes removes only the targeted rune.
 
 Example:
-    Expected Inputs:
-        A width 6 text field where "中A文" is typed, then "home", "right", "delete".
-    Expected Outputs:
-        The narrow 'A' at rune index 1 is removed, leaving CurrentValue [中 文 space] with CursorPosition 1.
+
+	Expected Inputs:
+	    A width 6 text field where "中A文" is typed, then "home", "right", "delete".
+	Expected Outputs:
+	    The narrow 'A' at rune index 1 is removed, leaving CurrentValue [中 文 space] with CursorPosition 1.
 */
 func TestTextFieldCjkDeleteMidString(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -464,11 +479,12 @@ TestTextFieldCjkViewportScrollRight is a test which verifies that typing past th
 scrolls the viewport in columns so the caret stays visible and no wide rune is split at either edge.
 
 Example:
-    Expected Inputs:
-        A width 6 text field into which "中文中文中" (ten printed columns) is typed.
-    Expected Outputs:
-        CurrentValue [中 文 中 文 中 space], CursorPosition 5, ViewportPosition 3. The visible prefix printed
-        width is at most 6 columns and the caret column relative to the viewport is strictly less than 6.
+
+	Expected Inputs:
+	    A width 6 text field into which "中文中文中" (ten printed columns) is typed.
+	Expected Outputs:
+	    CurrentValue [中 文 中 文 中 space], CursorPosition 5, ViewportPosition 3. The visible prefix printed
+	    width is at most 6 columns and the caret column relative to the viewport is strictly less than 6.
 */
 func TestTextFieldCjkViewportScrollRight(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -493,11 +509,12 @@ TestTextFieldCjkViewportScrollLeftHome is a test which verifies that pressing Ho
 state snaps the viewport back to the first rune and renders the first wide rune at the left edge.
 
 Example:
-    Expected Inputs:
-        A width 6 text field scrolled by typing "中文中文中", then a "home" keystroke.
-    Expected Outputs:
-        CursorPosition 0, ViewportPosition 0. On screen the first ideograph occupies columns 0 and 1 (the lead
-        cell holds 中 and the placeholder cell holds a blank).
+
+	Expected Inputs:
+	    A width 6 text field scrolled by typing "中文中文中", then a "home" keystroke.
+	Expected Outputs:
+	    CursorPosition 0, ViewportPosition 0. On screen the first ideograph occupies columns 0 and 1 (the lead
+	    cell holds 中 and the placeholder cell holds a blank).
 */
 func TestTextFieldCjkViewportScrollLeftHome(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -521,13 +538,14 @@ TestTextFieldCjkClickRightHalf is a test which verifies that both cells of a wid
 CellControlId so a click on either half resolves to the same cursor position.
 
 Example:
-    Expected Inputs:
-        A width 6 focused text field with default value "中文" rendered to the screen; a simulated click on the
-        trailing-half column of each ideograph.
-    Expected Outputs:
-        Screen cells for 中 (columns 2 and 3) both report CellControlId 0; cells for 文 (columns 4 and 5) both
-        report CellControlId 1. A click at column 3 sets CursorPosition 0; a click at column 5 sets
-        CursorPosition 1.
+
+	Expected Inputs:
+	    A width 6 focused text field with default value "中文" rendered to the screen; a simulated click on the
+	    trailing-half column of each ideograph.
+	Expected Outputs:
+	    Screen cells for 中 (columns 2 and 3) both report CellControlId 0; cells for 文 (columns 4 and 5) both
+	    report CellControlId 1. A click at column 3 sets CursorPosition 0; a click at column 5 sets
+	    CursorPosition 1.
 */
 func TestTextFieldCjkClickRightHalf(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -558,11 +576,12 @@ TestTextFieldCjkHighlightDrag is a test which verifies that dragging a selection
 highlight bounds as rune indices.
 
 Example:
-    Expected Inputs:
-        A width 6 focused text field with default value "中文"; a click on the first ideograph followed by a
-        drag whose mouse position lands on the trailing half of the second ideograph.
-    Expected Outputs:
-        HighlightStart 0, HighlightEnd 1, IsHighlightActive true.
+
+	Expected Inputs:
+	    A width 6 focused text field with default value "中文"; a click on the first ideograph followed by a
+	    drag whose mouse position lands on the trailing half of the second ideograph.
+	Expected Outputs:
+	    HighlightStart 0, HighlightEnd 1, IsHighlightActive true.
 */
 func TestTextFieldCjkHighlightDrag(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -591,11 +610,12 @@ with a single asterisk plus a blank pad cell so the masked field keeps the same 
 one.
 
 Example:
-    Expected Inputs:
-        A width 6 password protected text field with default value "中文" rendered to the screen.
-    Expected Outputs:
-        Screen columns 2 and 4 hold '*'; columns 3 and 5 hold a blank pad; the rendered screen matches the
-        committed master image.
+
+	Expected Inputs:
+	    A width 6 password protected text field with default value "中文" rendered to the screen.
+	Expected Outputs:
+	    Screen columns 2 and 4 hold '*'; columns 3 and 5 hold a blank pad; the rendered screen matches the
+	    committed master image.
 */
 func TestTextFieldCjkPasswordAlignment(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -623,10 +643,11 @@ TestTextFieldMaxLengthIsRunes is a test which pins the contract that the text fi
 not printed columns, so a limit of three admits three wide ideographs even though they print as six columns.
 
 Example:
-    Expected Inputs:
-        A width 10 text field with max length 3 into which "中文字字" is typed.
-    Expected Outputs:
-        Only the first three ideographs are stored: CurrentValue is the rune slice [中 文 字 space] of length 4.
+
+	Expected Inputs:
+	    A width 10 text field with max length 3 into which "中文字字" is typed.
+	Expected Outputs:
+	    Only the first three ideographs are stored: CurrentValue is the rune slice [中 文 字 space] of length 4.
 */
 func TestTextFieldMaxLengthIsRunes(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -644,10 +665,11 @@ TestTextFieldSentinelPreserved is a test which verifies that the trailing sentin
 an arbitrary mix of insert, delete, backspace, and navigation edits over wide and narrow runes.
 
 Example:
-    Expected Inputs:
-        A width 6 text field driven through: type "中a文b", home, "delete", end, "backspace", type "字".
-    Expected Outputs:
-        The last rune of CurrentValue is always a blank space after every edit.
+
+	Expected Inputs:
+	    A width 6 text field driven through: type "中a文b", home, "delete", end, "backspace", type "字".
+	Expected Outputs:
+	    The last rune of CurrentValue is always a blank space after every edit.
 */
 func TestTextFieldSentinelPreserved(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -705,12 +727,13 @@ field's numeric value past a caller-defined ceiling is clamped back down to that
 update, so CurrentValue never holds the raw, over-ceiling digit even for a single frame.
 
 Example:
-    Expected Inputs:
-        A text field with an OnValueChanged hook clamping to 100, into which "9", then "9", then "9" are typed one
-        keystroke at a time.
-    Expected Outputs:
-        After the first two keystrokes CurrentValue is "9 " then "99 ". After the third keystroke, which would
-        otherwise produce "999", CurrentValue is clamped to "100 " with CursorPosition 3.
+
+	Expected Inputs:
+	    A text field with an OnValueChanged hook clamping to 100, into which "9", then "9", then "9" are typed one
+	    keystroke at a time.
+	Expected Outputs:
+	    After the first two keystrokes CurrentValue is "9 " then "99 ". After the third keystroke, which would
+	    otherwise produce "999", CurrentValue is clamped to "100 " with CursorPosition 3.
 */
 func TestTextFieldOnValueChangedClampsExcessDigit(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -736,12 +759,13 @@ digits-only text field is stripped out within the same keystroke update, so Curr
 non-digit character even for a single frame.
 
 Example:
-    Expected Inputs:
-        A text field with an OnValueChanged hook clamping to 1000, into which "1", "2", "a" are typed one keystroke
-        at a time.
-    Expected Outputs:
-        After "1" and "2", CurrentValue is "1 " then "12 ". After "a", the non-digit is stripped so CurrentValue
-        remains "12 " with CursorPosition re-clamped to 2.
+
+	Expected Inputs:
+	    A text field with an OnValueChanged hook clamping to 1000, into which "1", "2", "a" are typed one keystroke
+	    at a time.
+	Expected Outputs:
+	    After "1" and "2", CurrentValue is "1 " then "12 ". After "a", the non-digit is stripped so CurrentValue
+	    remains "12 " with CursorPosition re-clamped to 2.
 */
 func TestTextFieldOnValueChangedStripsNonDigit(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -771,11 +795,12 @@ site. In addition, the following should be noted:
     this sandbox, rather than failing on an environment limitation unrelated to the hook's correctness.
 
 Example:
-    Expected Inputs:
-        A text field with an OnValueChanged hook clamping to 100, with clipboard content "9999" pasted via
-        "ctrl+v".
-    Expected Outputs:
-        CurrentValue is clamped to "100 " with CursorPosition 3.
+
+	Expected Inputs:
+	    A text field with an OnValueChanged hook clamping to 100, with clipboard content "9999" pasted via
+	    "ctrl+v".
+	Expected Outputs:
+	    CurrentValue is clamped to "100 " with CursorPosition 3.
 */
 func TestTextFieldOnValueChangedPasteClamped(test *testing.T) {
 	if err := clipboard.WriteAll("9999"); err != nil {
@@ -798,10 +823,11 @@ OnValueChanged hook configured behaves exactly as it did before the hook existed
 hook would otherwise clamp to and never stripping non-digit characters.
 
 Example:
-    Expected Inputs:
-        A text field with no OnValueChanged hook, into which "9", "9", "9", "a" are typed one keystroke at a time.
-    Expected Outputs:
-        CurrentValue accumulates every typed character unmodified, ending as "999a ".
+
+	Expected Inputs:
+	    A text field with no OnValueChanged hook, into which "9", "9", "9", "a" are typed one keystroke at a time.
+	Expected Outputs:
+	    CurrentValue accumulates every typed character unmodified, ending as "999a ".
 */
 func TestTextFieldOnValueChangedUnsetPreservesPriorBehavior(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)

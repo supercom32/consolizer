@@ -493,7 +493,8 @@ func updatePressOrigins(characterEntry types.CharacterEntryType, buttonPressed u
 setPreviouslyHighlightedControl is a method which records the control that was previously highlighted by the mouse.
 
 Example:
-    setPreviouslyHighlightedControl("layer1", "item1", constants.CellTypeSelector)
+
+	setPreviouslyHighlightedControl("layer1", "item1", constants.CellTypeSelector)
 */
 func setPreviouslyHighlightedControl(layerAlias string, controlAlias string, controlType int) {
 	eventStateMemory.mutex.Lock()
@@ -592,16 +593,17 @@ moveLayerIfRequired is a method which moves any interactive layer that has been 
 the mouse button is pressed over an interactive part of a layer and not released, this method will move the layer
 according to the mouse's new position. In addition, the following should be noted:
 
-- If the layer being moved causes the top row of characters (the interactive title bar of a layer) to fall outside the
-  visible screen area, the move is cancelled.
+  - If the layer being moved causes the top row of characters (the interactive title bar of a layer) to fall outside the
+    visible screen area, the move is cancelled.
 
 - This is done so that it is impossible to move a window off-screen where it can never be grabbed again.
 
-- The layer being dragged is tracked separately from focus, so dragging a window by its title bar never takes focus
-  away from the control that has it.
+  - The layer being dragged is tracked separately from focus, so dragging a window by its title bar never takes focus
+    away from the control that has it.
 
 Example:
-    moveLayerIfRequired()
+
+	moveLayerIfRequired()
 */
 func moveLayerIfRequired() bool {
 	isScreenUpdateRequired := false
@@ -639,7 +641,8 @@ clicked is focusable. In addition, the following should be noted:
     held movement, and clearing unconditionally on those would wipe a press before the application ever reads it.
 
 Example:
-    bringLayerToFrontIfRequired()
+
+	bringLayerToFrontIfRequired()
 */
 func bringLayerToFrontIfRequired() {
 	mouseXLocation, mouseYLocation, buttonPressed, _ := GetMouseStatus()
@@ -673,19 +676,20 @@ isInteractiveLayerOffscreen is a method which detects if a layer has been moved 
 when you want to constrain a window from moving off-screen because it would be impossible for the user to drag it back
 to the visible viewing area. In addition, the following should be noted:
 
-- This method only considers a layer off-screen if the top row of characters are not visible (the
-  interactive title bar).
+  - This method only considers a layer off-screen if the top row of characters are not visible (the
+    interactive title bar).
 
 - Layers that are moved to the far left are considered off-screen when only two character spaces remain.
 
-- This constraint is triggered two spaces early to account for window drop shadows that are not part of the
-  interactive area.
+  - This constraint is triggered two spaces early to account for window drop shadows that are not part of the
+    interactive area.
 
-- If a layer has a parent alias, then the constraining area is set to the parent layer dimensions instead of the
-  terminal dimensions.
+  - If a layer has a parent alias, then the constraining area is set to the parent layer dimensions instead of the
+    terminal dimensions.
 
 Example:
-    isInteractiveLayerOffscreen("layer1")
+
+	isInteractiveLayerOffscreen("layer1")
 */
 func isInteractiveLayerOffscreen(layerAlias string) bool {
 	layerEntry, isFound := layerRegistry.Lookup(layerAlias)
@@ -738,7 +742,8 @@ func getCellInformationUnderMouseCursor(mouseXLocation int, mouseYLocation int) 
 IsModifierKeyPressed is a method which checks if a specific modifier key is currently pressed.
 
 Example:
-    IsModifierKeyPressed(tcell.ModShift)
+
+	IsModifierKeyPressed(tcell.ModShift)
 */
 func IsModifierKeyPressed(modifier tcell.ModMask) bool {
 	eventStateMemory.mutex.Lock()
@@ -750,7 +755,8 @@ func IsModifierKeyPressed(modifier tcell.ModMask) bool {
 IsShiftPressed is a method which checks if the shift key is currently pressed.
 
 Example:
-    IsShiftPressed()
+
+	IsShiftPressed()
 */
 func IsShiftPressed() bool {
 	return IsModifierKeyPressed(tcell.ModShift)
@@ -760,7 +766,8 @@ func IsShiftPressed() bool {
 IsCtrlPressed is a method which checks if the control key is currently pressed.
 
 Example:
-    IsCtrlPressed()
+
+	IsCtrlPressed()
 */
 func IsCtrlPressed() bool {
 	return IsModifierKeyPressed(tcell.ModCtrl)
@@ -770,7 +777,8 @@ func IsCtrlPressed() bool {
 IsAltPressed is a method which checks if the alt key is currently pressed.
 
 Example:
-    IsAltPressed()
+
+	IsAltPressed()
 */
 func IsAltPressed() bool {
 	return IsModifierKeyPressed(tcell.ModAlt)

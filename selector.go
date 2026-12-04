@@ -167,7 +167,8 @@ addition, the following should be noted:
 - This method is useful for validating selector existence before performing operations on it.
 
 Example:
-    exists := IsSelectorExists("Layer1", "Selector1")
+
+	exists := IsSelectorExists("Layer1", "Selector1")
 */
 func IsSelectorExists(layerAlias string, selectorAlias string) bool {
 	// Use the generic memory manager to check existence
@@ -203,7 +204,8 @@ Delete is a method which removes a selector from a text layer. In addition, the 
 - All memory associated with the selector will be freed.
 
 Example:
-    selector = selector.Delete()
+
+	selector = selector.Delete()
 */
 func (shared *SelectorInstanceType) Delete() *SelectorInstanceType {
 	defer lockUIState()()
@@ -216,7 +218,8 @@ IsNewItemSelected is a method which checks if a new item has been selected in th
 tell whether the selection came from the keyboard, a single click, or a double click.
 
 Example:
-    if selector.IsNewItemSelected() { ... }
+
+	if selector.IsNewItemSelected() { ... }
 */
 func (shared *SelectorInstanceType) IsNewItemSelected() bool {
 	defer lockUIState()()
@@ -305,7 +308,8 @@ Unselect is a method which clears the current selection for a selector. In addit
 - If the selector does not exist, no operation occurs.
 
 Example:
-    selector.Unselect()
+
+	selector.Unselect()
 */
 func (shared *SelectorInstanceType) Unselect() {
 	defer lockUIState()()
@@ -334,7 +338,8 @@ Select is a method which allows you to select an item by its alias. In addition,
 - If the selector or the item does not exist, no operation occurs.
 
 Example:
-    selector.Select("Option1")
+
+	selector.Select("Option1")
 */
 func (shared *SelectorInstanceType) Select(selectionAlias string) {
 	defer lockUIState()()
@@ -737,7 +742,8 @@ Delete is a method which allows you to remove a selector from a text layer. In a
 - All memory associated with the selector will be freed.
 
 Example:
-    Selector.Delete("Layer1", "Selector1")
+
+	Selector.Delete("Layer1", "Selector1")
 */
 func (shared *selectorType) Delete(layerAlias string, selectorAlias string) {
 	defer lockUIState()()
@@ -766,7 +772,8 @@ noted:
 - All memory associated with the selectors will be freed.
 
 Example:
-    Selector.DeleteAll("Layer1")
+
+	Selector.DeleteAll("Layer1")
 */
 func (shared *selectorType) DeleteAll(layerAlias string) {
 	defer lockUIState()()
@@ -784,7 +791,8 @@ entries for a selector based on the provided style entry. In addition, the follo
 - These attributes control the visual appearance of selector items when drawn.
 
 Example:
-    attr, highAttr := Selector.setupSelectorAttributes(style)
+
+	attr, highAttr := Selector.setupSelectorAttributes(style)
 */
 func (shared *selectorType) setupSelectorAttributes(styleEntry types.TuiStyleEntryType) (types.AttributeEntryType, types.AttributeEntryType) {
 	menuAttributeEntry := types.NewAttributeEntry()
@@ -836,7 +844,8 @@ and whether the item is highlighted. In addition, the following should be noted:
 - Returns a string formatted to the specified width with appropriate padding.
 
 Example:
-    formattedText := Selector.formatSelectorItemText("Option 1", 20, style, false)
+
+	formattedText := Selector.formatSelectorItemText("Option 1", 20, style, false)
 */
 func (shared *selectorType) formatSelectorItemText(menuItemText string, itemWidth int, styleEntry types.TuiStyleEntryType, isHighlighted bool) string {
 	var menuItemName string
@@ -890,7 +899,8 @@ the following should be noted:
 - Returns the width of the drawn item, which may vary based on the content.
 
 Example:
-    width := Selector.drawSelectorItem(&layerEntry, attr, "Option 1", 0, 0, 0, false)
+
+	width := Selector.drawSelectorItem(&layerEntry, attr, "Option 1", 0, 0, 0, false)
 */
 func (shared *selectorType) drawSelectorItem(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType,
 	menuItemName string, xLocation int, currentXOffset int, currentYLocation int, isHighlighted bool) int {
@@ -1342,7 +1352,8 @@ event. In addition, the following should be noted:
 - Returns true if the screen needs to be updated due to state changes.
 
 Example:
-    updateRequired, consumed := Selector.updateKeyboardEvent(rune("up"))
+
+	updateRequired, consumed := Selector.updateKeyboardEvent(rune("up"))
 */
 func (shared *selectorType) updateKeyboardEvent(keystroke []rune) (bool, bool) {
 	isScreenUpdateRequired := false

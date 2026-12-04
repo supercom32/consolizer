@@ -11,7 +11,8 @@ import (
 CheckboxInstanceType is a structure which represents an instance of a checkbox control.
 
 Example:
-    var checkboxInstance CheckboxInstanceType
+
+	var checkboxInstance CheckboxInstanceType
 */
 type CheckboxInstanceType struct {
 	BaseControlInstanceType
@@ -21,7 +22,8 @@ type CheckboxInstanceType struct {
 checkboxType is a structure which provides the global namespace for checkbox management operations.
 
 Example:
-    var checkbox checkboxType
+
+	var checkbox checkboxType
 */
 type checkboxType struct{}
 
@@ -33,7 +35,8 @@ var checkboxRegistry = memory.NewControlMemoryManager[types.CheckboxEntryType]()
 Delete is a method which removes a checkbox instance from its memory manager.
 
 Example:
-    checkbox.Delete()
+
+	checkbox.Delete()
 */
 func (shared *CheckboxInstanceType) Delete() *CheckboxInstanceType {
 	defer lockUIState()()
@@ -46,7 +49,8 @@ IsSelected is a method which detects if the checkbox is selected. If the checkbo
 longer exists, then a result of false is always returned.
 
 Example:
-    isSelected := checkbox.IsSelected()
+
+	isSelected := checkbox.IsSelected()
 */
 func (shared *CheckboxInstanceType) IsSelected() bool {
 	defer lockUIState()()
@@ -62,7 +66,8 @@ func (shared *CheckboxInstanceType) IsSelected() bool {
 SetState is a method which sets the selection state of the checkbox.
 
 Example:
-    checkbox.SetState(true)
+
+	checkbox.SetState(true)
 */
 func (shared *CheckboxInstanceType) SetState(isChecked bool) {
 	defer lockUIState()()
@@ -183,7 +188,8 @@ noted:
 - If you attempt to delete a checkbox which does not exist, then the request will simply be ignored.
 
 Example:
-    Checkbox.Delete("layer1", "cb1")
+
+	Checkbox.Delete("layer1", "cb1")
 */
 func (shared *checkboxType) Delete(layerAlias string, checkboxAlias string) {
 	defer lockUIState()()
@@ -195,7 +201,8 @@ func (shared *checkboxType) Delete(layerAlias string, checkboxAlias string) {
 DeleteAll is a method which deletes all checkboxes on a given text layer.
 
 Example:
-    Checkbox.DeleteAll("layer1")
+
+	Checkbox.DeleteAll("layer1")
 */
 func (shared *checkboxType) DeleteAll(layerAlias string) {
 	defer lockUIState()()
@@ -206,7 +213,8 @@ func (shared *checkboxType) DeleteAll(layerAlias string) {
 drawOnLayer is a method which draws all checkboxes on a given text layer.
 
 Example:
-    Checkbox.drawOnLayer(myLayer)
+
+	Checkbox.drawOnLayer(myLayer)
 */
 func (shared *checkboxType) drawOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -300,7 +308,8 @@ updateMouseEvent is a method which updates the state of all checkboxes according
 state.
 
 Example:
-    isUpdateNeeded := Checkbox.updateMouseEvent()
+
+	isUpdateNeeded := Checkbox.updateMouseEvent()
 */
 func (shared *checkboxType) updateMouseEvent() bool {
 	isUpdateRequired := false

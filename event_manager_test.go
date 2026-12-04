@@ -17,7 +17,8 @@ mouse status and press origins back to their zero values. In addition, the follo
     scrollbar-drag guard tripped unexpectedly, or its first press look like held movement.
 
 Example:
-    resetMouseEventState()
+
+	resetMouseEventState()
 */
 func resetMouseEventState() {
 	setEventStateId(constants.EventStateNone)
@@ -59,9 +60,10 @@ synchronously and one at a time. In addition, the following should be noted:
     an earlier test had already finalized, doubly closing it and panicking.
 
 Example:
-    simScreen := setupSimulationMouseScreen(test)
-    simScreen.InjectMouse(3, 3, tcell.Button1, tcell.ModNone)
-    UpdateEventQueues()
+
+	simScreen := setupSimulationMouseScreen(test)
+	simScreen.InjectMouse(3, 3, tcell.Button1, tcell.ModNone)
+	UpdateEventQueues()
 */
 func setupSimulationMouseScreen(test *testing.T) tcell.SimulationScreen {
 	test.Helper()
@@ -85,7 +87,8 @@ findScrollbarHandle is a method which scans a vertical scrollbar's track for the
 handle, so tests do not need to duplicate the handle position formula from scrollbar.go.
 
 Example:
-    handleX, handleY := findScrollbarHandle(test, 5, 2, 10)
+
+	handleX, handleY := findScrollbarHandle(test, 5, 2, 10)
 */
 func findScrollbarHandle(test *testing.T, xLocation int, yLocation int, length int) (int, int) {
 	test.Helper()
@@ -110,12 +113,13 @@ In addition, the following should be noted:
     IsPressed is false.
 
 Example:
-    Expected Inputs:
-        A mouse down on a button immediately followed by a release within 50ms of the last recorded movement, then
-        a second down/release pair on the same button.
 
-    Expected Outputs:
-        Button.GetPressed() reports the button after each of the two release events.
+	Expected Inputs:
+	    A mouse down on a button immediately followed by a release within 50ms of the last recorded movement, then
+	    a second down/release pair on the same button.
+
+	Expected Outputs:
+	    Button.GetPressed() reports the button after each of the two release events.
 */
 func TestButtonFastClickAfterMovementReportsBothPresses(test *testing.T) {
 	resetMouseEventState()
@@ -173,12 +177,13 @@ reported as a click. In addition, the following should be noted:
     armed (IsPressed) state.
 
 Example:
-    Expected Inputs:
-        A mouse down on a button, a held move to another cell within the same button's bounds, then a release over
-        that same button.
 
-    Expected Outputs:
-        Button.GetPressed() reports nothing after the held move, but reports the button after the release.
+	Expected Inputs:
+	    A mouse down on a button, a held move to another cell within the same button's bounds, then a release over
+	    that same button.
+
+	Expected Outputs:
+	    Button.GetPressed() reports nothing after the held move, but reports the button after the release.
 */
 func TestButtonHeldMoveWithinSameButtonStillClicksOnRelease(test *testing.T) {
 	resetMouseEventState()
@@ -224,13 +229,14 @@ release is still reported as a click. In addition, the following should be noted
     button, or over a different one, must cancel silently instead.
 
 Example:
-    Expected Inputs:
-        A mouse down on a button, a held move off it, a release while off it, then a fresh down/move-back-on/release
-        sequence on the same button.
 
-    Expected Outputs:
-        The first release (off the button) reports no click. The second, after dragging back onto the button before
-        releasing, reports the button.
+	Expected Inputs:
+	    A mouse down on a button, a held move off it, a release while off it, then a fresh down/move-back-on/release
+	    sequence on the same button.
+
+	Expected Outputs:
+	    The first release (off the button) reports no click. The second, after dragging back onto the button before
+	    releasing, reports the button.
 */
 func TestButtonDragOffAndBackOnStillClicksOnRelease(test *testing.T) {
 	resetMouseEventState()
@@ -297,12 +303,13 @@ the following should be noted:
     must cancel silently: neither A nor B should be reported by GetPressed, and neither should remain pressed.
 
 Example:
-    Expected Inputs:
-        A mouse down on button A followed by a release over button B.
 
-    Expected Outputs:
-        GetPressed reports nothing for that sequence. Button A is no longer pressed, and a following down/up on A
-        alone is reported by GetPressed.
+	Expected Inputs:
+	    A mouse down on button A followed by a release over button B.
+
+	Expected Outputs:
+	    GetPressed reports nothing for that sequence. Button A is no longer pressed, and a following down/up on A
+	    alone is reported by GetPressed.
 */
 func TestButtonReleaseOverDifferentButtonClearsOriginalPress(test *testing.T) {
 	resetMouseEventState()
@@ -358,11 +365,12 @@ clicks register. In addition, the following should be noted:
     stuck, and buttonType.updateStateMouse bails out unconditionally while that state is set.
 
 Example:
-    Expected Inputs:
-        A mouse down on a scrollbar handle, a held drag move, then a release within 50ms of that move.
 
-    Expected Outputs:
-        eventStateMemory.stateId returns to EventStateNone, and a following button click is reported.
+	Expected Inputs:
+	    A mouse down on a scrollbar handle, a held drag move, then a release within 50ms of that move.
+
+	Expected Outputs:
+	    eventStateMemory.stateId returns to EventStateNone, and a following button click is reported.
 */
 func TestScrollbarDragReleaseWithinThrottleWindowUnsticksState(test *testing.T) {
 	resetMouseEventState()
@@ -426,7 +434,8 @@ race. In addition, the following should be noted:
     only that concurrent access is safe.
 
 Example:
-    go test -run TestButtonHistoryConcurrentAccess -race -count=1 .
+
+	go test -run TestButtonHistoryConcurrentAccess -race -count=1 .
 */
 func TestButtonHistoryConcurrentAccess(test *testing.T) {
 	resetMouseEventState()

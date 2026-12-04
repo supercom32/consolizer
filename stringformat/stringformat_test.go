@@ -11,10 +11,11 @@ TestIsRuneCharacterWide is a test which verifies that various rune characters ar
 wide or not.
 
 Example:
-    Expected Inputs:
-        '读', 'ひ', '밥', 'W', '\u25B2', '\u25B3', '\u25B6', '\u25B7', '\u25BC', '\u25BD', '\u25C0', '\u25C1'
-    Expected Outputs:
-        true, true, true, false, false, false, false, false, false, false, false, false
+
+	Expected Inputs:
+	    '读', 'ひ', '밥', 'W', '\u25B2', '\u25B3', '\u25B6', '\u25B7', '\u25BC', '\u25BD', '\u25C0', '\u25C1'
+	Expected Outputs:
+	    true, true, true, false, false, false, false, false, false, false, false, false
 */
 func TestIsRuneCharacterWide(test *testing.T) {
 	wideChineseCharacter := '读'
@@ -62,10 +63,11 @@ func TestIsRuneCharacterWide(test *testing.T) {
 TestGetRunesFromString is a test which verifies that a string is correctly converted into an array of runes.
 
 Example:
-    Expected Inputs:
-        "This is a test string to be converted into a rune array!"
-    Expected Outputs:
-        A rune array with a length of exactly 56.
+
+	Expected Inputs:
+	    "This is a test string to be converted into a rune array!"
+	Expected Outputs:
+	    A rune array with a length of exactly 56.
 */
 func TestGetRunesFromString(test *testing.T) {
 	arrayOfRunes := GetRunesFromString("This is a test string to be converted into a rune array!")
@@ -79,10 +81,11 @@ TestGetIntAsString is a test which verifies that a numeric value is correctly co
 representing an integer.
 
 Example:
-    Expected Inputs:
-        Float value 123.456.
-    Expected Outputs:
-        String "123".
+
+	Expected Inputs:
+	    Float value 123.456.
+	Expected Outputs:
+	    String "123".
 */
 func TestGetIntAsString(test *testing.T) {
 	obtainedResult := GetIntAsString(123.456)
@@ -95,10 +98,11 @@ TestGetFloatAsString is a test which verifies that a numeric value is correctly 
 representation as a float.
 
 Example:
-    Expected Inputs:
-        Float value 123.456.
-    Expected Outputs:
-        String "123.456".
+
+	Expected Inputs:
+	    Float value 123.456.
+	Expected Outputs:
+	    String "123.456".
 */
 func TestGetFloatAsString(test *testing.T) {
 	obtainedResult := GetFloatAsString(123.456)
@@ -110,10 +114,11 @@ func TestGetFloatAsString(test *testing.T) {
 TestGetSubString is a test which verifies that a substring is correctly extracted from a given string.
 
 Example:
-    Expected Inputs:
-        "This is a long string", start=5, length=2.
-    Expected Outputs:
-        String "is".
+
+	Expected Inputs:
+	    "This is a long string", start=5, length=2.
+	Expected Outputs:
+	    String "is".
 */
 func TestGetSubString(test *testing.T) {
 	obtainedResult := GetSubString("This is a long string", 5, 2)
@@ -125,10 +130,11 @@ func TestGetSubString(test *testing.T) {
 TestGetStringAsBase64 is a test which verifies that a string is correctly encoded to base64.
 
 Example:
-    Expected Inputs:
-        "This is base64 encoded string".
-    Expected Outputs:
-        The resulting base64 string "VGhpcyBpcyBiYXNlNjQgZW5jb2RlZCBzdHJpbmc=".
+
+	Expected Inputs:
+	    "This is base64 encoded string".
+	Expected Outputs:
+	    The resulting base64 string "VGhpcyBpcyBiYXNlNjQgZW5jb2RlZCBzdHJpbmc=".
 */
 func TestGetStringAsBase64(test *testing.T) {
 	obtainedResult := GetStringAsBase64("This is base64 encoded string")
@@ -140,10 +146,11 @@ func TestGetStringAsBase64(test *testing.T) {
 TestGetStringFromBase64 is a test which verifies that a base64 encoded string is correctly decoded.
 
 Example:
-    Expected Inputs:
-        Base64 string "VGhpcyBpcyBiYXNlNjQgZW5jb2RlZCBzdHJpbmc=".
-    Expected Outputs:
-        The decoded plaintext string "This is base64 encoded string".
+
+	Expected Inputs:
+	    Base64 string "VGhpcyBpcyBiYXNlNjQgZW5jb2RlZCBzdHJpbmc=".
+	Expected Outputs:
+	    The decoded plaintext string "This is base64 encoded string".
 */
 func TestGetStringFromBase64(test *testing.T) {
 	obtainedResult := GetStringFromBase64("VGhpcyBpcyBiYXNlNjQgZW5jb2RlZCBzdHJpbmc=")
@@ -157,10 +164,11 @@ symbol block ballot box glyph is counted as narrow because the width oracle now 
 the CJK ideographs, kana, and hangul in the sample are wide.
 
 Example:
-    Expected Inputs:
-        "AL 读写汉字 ひらがな コンピュータワンワンローソク 보리밥보리밥☑  EX"
-    Expected Outputs:
-        Correct count of 28 wide characters detected (4 CJK + 4 kana + 14 katakana + 6 hangul; the ☑ is narrow).
+
+	Expected Inputs:
+	    "AL 读写汉字 ひらがな コンピュータワンワンローソク 보리밥보리밥☑  EX"
+	Expected Outputs:
+	    Correct count of 28 wide characters detected (4 CJK + 4 kana + 14 katakana + 6 hangul; the ☑ is narrow).
 */
 func TestGetNumberOfWideCharacters(test *testing.T) {
 	arrayOfRunes := GetRunesFromString("AL 读写汉字 ひらがな コンピュータワンワンローソク 보리밥보리밥☑  EX")
@@ -176,12 +184,13 @@ block which the corrected width oracle treats as narrow, so the printed content 
 counts are one larger than under the old assume-wide oracle.
 
 Example:
-    Expected Inputs:
-        "Formatted 밥☑ String" (printed width 20), 40, Left/Right/Center alignment.
-    Expected Outputs:
-        Left:   "Formatted 밥☑ String" followed by 20 spaces        (39 runes, printed width 40)
-        Right:  20 spaces followed by "Formatted 밥☑ String"        (39 runes, printed width 40)
-        Center: 10 spaces, "Formatted 밥☑ String", 10 spaces        (39 runes, printed width 40)
+
+	Expected Inputs:
+	    "Formatted 밥☑ String" (printed width 20), 40, Left/Right/Center alignment.
+	Expected Outputs:
+	    Left:   "Formatted 밥☑ String" followed by 20 spaces        (39 runes, printed width 40)
+	    Right:  20 spaces followed by "Formatted 밥☑ String"        (39 runes, printed width 40)
+	    Center: 10 spaces, "Formatted 밥☑ String", 10 spaces        (39 runes, printed width 40)
 */
 func TestGetFormattedString(test *testing.T) {
 	obtainedResult := GetFormattedString("Formatted 밥☑ String", 40, constants.AlignmentLeft)
@@ -211,10 +220,11 @@ TestGetFormattedStringWithShortAsciiInput is a test which verifies that a plain 
 desired length is padded correctly for left, right, and no-padding alignment.
 
 Example:
-    Expected Inputs:
-        "Hi", 5, Left/Right/NoPadding alignment.
-    Expected Outputs:
-        "Hi   ", "   Hi", " Hi ".
+
+	Expected Inputs:
+	    "Hi", 5, Left/Right/NoPadding alignment.
+	Expected Outputs:
+	    "Hi   ", "   Hi", " Hi ".
 */
 func TestGetFormattedStringWithShortAsciiInput(test *testing.T) {
 	obtainedResult := GetFormattedString("Hi", 5, constants.AlignmentLeft)

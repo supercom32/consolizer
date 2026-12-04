@@ -8,7 +8,8 @@ import (
 TransitionStyleEntryType is a structure which contains the configuration for a spatial transition effect.
 
 Example:
-    transitionStyle := NewTransitionStyleEntry()
+
+	transitionStyle := NewTransitionStyleEntry()
 */
 type TransitionStyleEntryType struct {
 	TransitionType constants.TransitionType
@@ -21,7 +22,8 @@ type TransitionStyleEntryType struct {
 NewTransitionStyleEntry is a constructor which creates a new transition style entry with default values.
 
 Example:
-    transitionStyle := NewTransitionStyleEntry()
+
+	transitionStyle := NewTransitionStyleEntry()
 */
 func NewTransitionStyleEntry(existingTransitionStyleEntry ...*TransitionStyleEntryType) TransitionStyleEntryType {
 	var transitionStyle TransitionStyleEntryType

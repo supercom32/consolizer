@@ -22,7 +22,8 @@ carries no width rules of its own.
 :return: True when the rune is wide (occupies two cells), false otherwise.
 
 Example:
-    isWide := IsRuneCharacterWide('读')
+
+	isWide := IsRuneCharacterWide('读')
 */
 func IsRuneCharacterWide(character rune) bool {
 	return GetWidthOfRuneWhenPrinted(character) == 2
@@ -32,7 +33,8 @@ func IsRuneCharacterWide(character rune) bool {
 GetWidthOfRunesWhenPrinted is a method which calculates the total width of an array of runes when printed.
 
 Example:
-    width := GetWidthOfRunesWhenPrinted(rune("test"))
+
+	width := GetWidthOfRunesWhenPrinted(rune("test"))
 */
 func GetWidthOfRunesWhenPrinted(arrayOfRunes []rune) int {
 	widthOfString := 0
@@ -51,7 +53,8 @@ GetWidthOfRunesWhenPrintedWithoutMarkup is a method which calculates the width o
 markup characters.
 
 Example:
-    width := GetWidthOfRunesWhenPrintedWithoutMarkup(rune("{{red}}test{{/}}"))
+
+	width := GetWidthOfRunesWhenPrintedWithoutMarkup(rune("{{red}}test{{/}}"))
 */
 func GetWidthOfRunesWhenPrintedWithoutMarkup(arrayOfRunes []rune) int {
 	// Convert runes to string for easier markup detection
@@ -68,7 +71,8 @@ func GetWidthOfRunesWhenPrintedWithoutMarkup(arrayOfRunes []rune) int {
 GetTextWithoutMarkup is a method which removes markup tags (enclosed in {{ and }}) from a given string.
 
 Example:
-    plainText := GetTextWithoutMarkup("{{red}}test{{/}}")
+
+	plainText := GetTextWithoutMarkup("{{red}}test{{/}}")
 */
 func GetTextWithoutMarkup(textString string) string {
 	var result []rune
@@ -99,7 +103,8 @@ func GetTextWithoutMarkup(textString string) string {
 GetRunesFromString is a method which converts a string into an array of runes.
 
 Example:
-    runes := GetRunesFromString("test")
+
+	runes := GetRunesFromString("test")
 */
 func GetRunesFromString(stringToConvert string) []rune {
 	var runes []rune
@@ -111,7 +116,8 @@ func GetRunesFromString(stringToConvert string) []rune {
 GetIntAsString is a method which converts a numeric variable to its string representation as an integer.
 
 Example:
-    strValue := GetIntAsString(123.45)
+
+	strValue := GetIntAsString(123.45)
 */
 func GetIntAsString(number interface{}) string {
 	numberAsFloatint64 := recast.GetNumberAsInt64(number)
@@ -122,7 +128,8 @@ func GetIntAsString(number interface{}) string {
 GetFloatAsString is a method which converts a numeric variable to its string representation as a float.
 
 Example:
-    strValue := GetFloatAsString(123.45)
+
+	strValue := GetFloatAsString(123.45)
 */
 func GetFloatAsString(number interface{}) string {
 	numberAsFloat64 := recast.GetNumberAsFloat64(number)
@@ -133,7 +140,8 @@ func GetFloatAsString(number interface{}) string {
 GetSubString is a method which gets a substring from a given string.
 
 Example:
-    sub := GetSubString("hello world", 0, 5)
+
+	sub := GetSubString("hello world", 0, 5)
 */
 func GetSubString(input string, start int, length int) string {
 	asRunes := []rune(input)
@@ -150,7 +158,8 @@ func GetSubString(input string, start int, length int) string {
 GetStringAsBase64 is a method which encodes a string to base64.
 
 Example:
-    b64 := GetStringAsBase64("test")
+
+	b64 := GetStringAsBase64("test")
 */
 func GetStringAsBase64(inputString string) string {
 	base64String := base64.StdEncoding.EncodeToString([]byte(inputString))
@@ -163,7 +172,8 @@ GetStringFromBase64 is a method which decodes a base64 encoded string. In additi
 - This method will panic if the input string is not a valid base64 encoded string.
 
 Example:
-    str := GetStringFromBase64("dGVzdA==")
+
+	str := GetStringFromBase64("dGVzdA==")
 */
 func GetStringFromBase64(inputString string) string {
 	decodedString, err := base64.StdEncoding.DecodeString(inputString)
@@ -185,7 +195,8 @@ returns the total printed width.
 :return: The zero-based printed column at which the rune at runeIndex begins.
 
 Example:
-    column := GetColumnIndexBasedOnRuneIndex([]rune("a中b"), 2)
+
+	column := GetColumnIndexBasedOnRuneIndex([]rune("a中b"), 2)
 */
 func GetColumnIndexBasedOnRuneIndex(arrayOfRunes []rune, runeIndex int) int {
 	if runeIndex < 0 {
@@ -213,7 +224,8 @@ zero-width runes.
 :return: The rune index covering the given column, or len(arrayOfRunes) when the column is past the end.
 
 Example:
-    runeIndex := GetRuneIndexBasedOnColumnIndex([]rune("a中b"), 2)
+
+	runeIndex := GetRuneIndexBasedOnColumnIndex([]rune("a中b"), 2)
 */
 func GetRuneIndexBasedOnColumnIndex(arrayOfRunes []rune, columnIndex int) int {
 	if columnIndex < 0 {
@@ -241,7 +253,8 @@ a straddling boundary is the caller's responsibility via GetRunesPaddedToColumnW
 :return: The prefix rune slice and the exact number of columns it occupies.
 
 Example:
-    prefix, columnsUsed := GetRunesThatFitInColumnCountFromStart([]rune("A中B"), 2)
+
+	prefix, columnsUsed := GetRunesThatFitInColumnCountFromStart([]rune("A中B"), 2)
 */
 func GetRunesThatFitInColumnCountFromStart(arrayOfRunes []rune, maxColumns int) ([]rune, int) {
 	columnsUsed := 0
@@ -266,7 +279,8 @@ stops without consuming it.
 :return: The suffix rune slice and the exact number of columns it occupies.
 
 Example:
-    suffix, columnsUsed := GetRunesThatFitInColumnCountFromEnd([]rune("A中B"), 2)
+
+	suffix, columnsUsed := GetRunesThatFitInColumnCountFromEnd([]rune("A中B"), 2)
 */
 func GetRunesThatFitInColumnCountFromEnd(arrayOfRunes []rune, maxColumns int) ([]rune, int) {
 	columnsUsed := 0
@@ -292,7 +306,8 @@ returned unchanged, so this method never truncates. In addition, the following s
 :return: A new rune slice whose printed width is at least the requested column count.
 
 Example:
-    padded := GetRunesPaddedToColumnWidth([]rune("中"), 4)
+
+	padded := GetRunesPaddedToColumnWidth([]rune("中"), 4)
 */
 func GetRunesPaddedToColumnWidth(arrayOfRunes []rune, columns int) []rune {
 	result := GetRuneArrayCopy(arrayOfRunes)
@@ -307,7 +322,8 @@ func GetRunesPaddedToColumnWidth(arrayOfRunes []rune, columns int) []rune {
 GetNumberOfWideCharacters is a method which gets the number of wide characters in an array of runes.
 
 Example:
-    count := GetNumberOfWideCharacters(rune("读test"))
+
+	count := GetNumberOfWideCharacters(rune("读test"))
 */
 func GetNumberOfWideCharacters(arrayOfRunes []rune) int {
 	numberOfWideCharacters := 0
@@ -331,7 +347,8 @@ result by rune count still see the slice filled to the requested width.
 :return: The prefix rune array, its printed width at most maxLengthOfString.
 
 Example:
-    runes := GetMaxCharactersThatFitInStringSize([]rune("{{red}}test{{/}}"), 2)
+
+	runes := GetMaxCharactersThatFitInStringSize([]rune("{{red}}test{{/}}"), 2)
 */
 func GetMaxCharactersThatFitInStringSize(arrayOfRunes []rune, maxLengthOfString int) []rune {
 	numberOfColumnsUsed := 0
@@ -400,7 +417,8 @@ only counted when its full two columns fit and is never partially admitted.
 :return: The number of trailing runes that fit within the column budget.
 
 Example:
-    count := GetMaxCharactersThatFitInStringSizeReverse([]rune("a中b"), 3)
+
+	count := GetMaxCharactersThatFitInStringSizeReverse([]rune("a中b"), 3)
 */
 func GetMaxCharactersThatFitInStringSizeReverse(arrayOfRunes []rune, maxLengthOfString int) int {
 	runesWithoutMarkup := []rune(GetTextWithoutMarkup(string(arrayOfRunes)))
@@ -412,7 +430,8 @@ func GetMaxCharactersThatFitInStringSizeReverse(arrayOfRunes []rune, maxLengthOf
 GetRuneArrayCopy is a method which creates a copy of a rune array.
 
 Example:
-    copy := GetRuneArrayCopy(original)
+
+	copy := GetRuneArrayCopy(original)
 */
 func GetRuneArrayCopy(sourceRuneArray []rune) []rune {
 	copyOfRuneArray := make([]rune, len(sourceRuneArray))
@@ -424,7 +443,8 @@ func GetRuneArrayCopy(sourceRuneArray []rune) []rune {
 logInfo is a method which logs information to a debug file.
 
 Example:
-    logInfo("debug message")
+
+	logInfo("debug message")
 */
 func logInfo(info string) {
 	filesystem.AppendLineToFile("/tmp/debug.log", info+"\n", 0)
@@ -434,7 +454,8 @@ func logInfo(info string) {
 GetFormattedString is a method which gets a formatted string based on specified length and alignment.
 
 Example:
-    fmtStr := GetFormattedString("test", 10, constants.AlignmentCenter)
+
+	fmtStr := GetFormattedString("test", 10, constants.AlignmentCenter)
 */
 func GetFormattedString(stringToFormat string, lengthOfString int, position int) string {
 	arrayOfRunes := GetRunesFromString(stringToFormat)
@@ -456,7 +477,8 @@ without padding. In addition, the following should be noted:
 :return: A new rune array padded or truncated to the desired printed width.
 
 Example:
-    fmtRunes := GetFormattedRuneArray([]rune("test"), 10, constants.AlignmentLeft)
+
+	fmtRunes := GetFormattedRuneArray([]rune("test"), 10, constants.AlignmentLeft)
 */
 func GetFormattedRuneArray(arrayOfRunes []rune, desiredLengthOfArray int, textAlignment int) []rune {
 	if len(arrayOfRunes) == 0 {
@@ -496,7 +518,8 @@ func GetFormattedRuneArray(arrayOfRunes []rune, desiredLengthOfArray int, textAl
 GetFilledRuneArray is a method which creates a rune array of a specified length filled with a given character.
 
 Example:
-    runes := GetFilledRuneArray(5, ' ')
+
+	runes := GetFilledRuneArray(5, ' ')
 */
 func GetFilledRuneArray(lengthOfString int, character rune) []rune {
 	result := GetFilledString(lengthOfString, string(character))
@@ -507,7 +530,8 @@ func GetFilledRuneArray(lengthOfString int, character rune) []rune {
 GetFilledString is a method which creates a string of a specified length filled with a given character.
 
 Example:
-    str := GetFilledString(5, " ")
+
+	str := GetFilledString(5, " ")
 */
 func GetFilledString(lengthOfString int, character string) string {
 	newString := ""
@@ -521,7 +545,8 @@ func GetFilledString(lengthOfString int, character string) string {
 GetLastSortedUUID is a method which generates a UUID that is prefixed to ensure it sorts correctly based on time.
 
 Example:
-    uuid := GetLastSortedUUID()
+
+	uuid := GetLastSortedUUID()
 */
 func GetLastSortedUUID() string {
 	id := uuid.New()

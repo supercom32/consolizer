@@ -28,7 +28,8 @@ GetAlias is a method which retrieves the alias of a dropdown control. In additio
 - The alias is set when the dropdown is created.
 
 Example:
-    instance.GetAlias()
+
+	instance.GetAlias()
 */
 func (shared DropdownEntryType) GetAlias() string {
 	return shared.Alias
@@ -44,7 +45,8 @@ MarshalJSON is a method which serializes a dropdown control to JSON. In addition
 - It is used for saving and loading dropdown configurations.
 
 Example:
-    instance.MarshalJSON()
+
+	instance.MarshalJSON()
 */
 func (shared DropdownEntryType) MarshalJSON() ([]byte, error) {
 	j, err := json.Marshal(struct {
@@ -83,7 +85,8 @@ following should be noted:
 - It panics if JSON marshaling fails.
 
 Example:
-    instance.GetEntryAsJsonDump()
+
+	instance.GetEntryAsJsonDump()
 */
 func (shared DropdownEntryType) GetEntryAsJsonDump() string {
 	j, err := json.Marshal(shared)
@@ -103,7 +106,8 @@ NewDropdownEntry is a constructor which creates a new dropdown control. In addit
 - It sets up the base control properties and dropdown-specific fields.
 
 Example:
-    NewDropdownEntry(existingSelectorEntry)
+
+	NewDropdownEntry(existingSelectorEntry)
 */
 func NewDropdownEntry(existingSelectorEntry ...*DropdownEntryType) DropdownEntryType {
 	var dropdownEntry DropdownEntryType
@@ -132,7 +136,8 @@ be noted:
 - It is used for change detection and state synchronization.
 
 Example:
-    IsDropdownEntryEqual(sourceDropdownEntry, targetDropdownEntry)
+
+	IsDropdownEntryEqual(sourceDropdownEntry, targetDropdownEntry)
 */
 func IsDropdownEntryEqual(sourceDropdownEntry *DropdownEntryType, targetDropdownEntry *DropdownEntryType) bool {
 	if sourceDropdownEntry.BaseControlType == targetDropdownEntry.BaseControlType &&
@@ -157,7 +162,8 @@ GetDropdownAlias is a method which retrieves the alias of a dropdown control. In
 - The alias is used to reference the dropdown in other operations.
 
 Example:
-    GetDropdownAlias(entry)
+
+	GetDropdownAlias(entry)
 */
 func GetDropdownAlias(entry *DropdownEntryType) string {
 	return entry.Alias

@@ -50,7 +50,8 @@ following should be noted:
 - It returns a formatted JSON string of the checkbox's state.
 
 Example:
-    instance.GetEntryAsJsonDump()
+
+	instance.GetEntryAsJsonDump()
 */
 func (shared CheckboxEntryType) GetEntryAsJsonDump() string {
 	j, err := json.Marshal(shared)
@@ -70,7 +71,8 @@ NewCheckboxEntry is a constructor which creates a new checkbox control. In addit
 - It uses Unicode characters U+2610 and U+2611 for rendering states.
 
 Example:
-    NewCheckboxEntry(existingCheckboxEntry)
+
+	NewCheckboxEntry(existingCheckboxEntry)
 */
 func NewCheckboxEntry(existingCheckboxEntry ...*CheckboxEntryType) CheckboxEntryType {
 	var checkboxEntry CheckboxEntryType
@@ -93,7 +95,8 @@ noted:
 - It compares the base control properties, the selection state, and whether the label is drawn first.
 
 Example:
-    IsCheckboxEqual(sourceCheckboxEntry, targetCheckboxEntry)
+
+	IsCheckboxEqual(sourceCheckboxEntry, targetCheckboxEntry)
 */
 func IsCheckboxEqual(sourceCheckboxEntry *CheckboxEntryType, targetCheckboxEntry *CheckboxEntryType) bool {
 	return sourceCheckboxEntry.BaseControlType.IsEqual(&targetCheckboxEntry.BaseControlType) &&

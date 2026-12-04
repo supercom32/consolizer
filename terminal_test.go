@@ -22,10 +22,11 @@ TestTerminalAddLayer is a test which verifies that layers can be correctly added
 including nested parent-child relationships.
 
 Example:
-    Expected Inputs:
-        Multiple layers added with and without parent aliases.
-    Expected Outputs:
-        All layers are correctly retrieved and their aliases match the input parameters.
+
+	Expected Inputs:
+	    Multiple layers added with and without parent aliases.
+	Expected Outputs:
+	    All layers are correctly retrieved and their aliases match the input parameters.
 */
 func TestTerminalAddLayer(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -47,10 +48,11 @@ TestTerminalSetAlpha is a test which verifies that the alpha transparency value 
 set and retrieved from its default attributes.
 
 Example:
-    Expected Inputs:
-        A layer instance where SetAlpha is called with a value of 50.0.
-    Expected Outputs:
-        Both foreground and background alpha values in the layer's default attributes are exactly 50.
+
+	Expected Inputs:
+	    A layer instance where SetAlpha is called with a value of 50.0.
+	Expected Outputs:
+	    Both foreground and background alpha values in the layer's default attributes are exactly 50.
 */
 func TestTerminalSetAlpha(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -70,10 +72,11 @@ TestTerminalGetColor is a test which verifies that GetColor correctly retrieves 
 predefined color palette.
 
 Example:
-    Expected Inputs:
-        Iterating through all valid ANSI color indices (0-15).
-    Expected Outputs:
-        The color values returned match those stored in the constants.AnsiColorByIndex palette.
+
+	Expected Inputs:
+	    Iterating through all valid ANSI color indices (0-15).
+	Expected Outputs:
+	    The color values returned match those stored in the constants.AnsiColorByIndex palette.
 */
 func TestTerminalGetColor(test *testing.T) {
 	for currentColorIndex := 0; currentColorIndex < len(constants.AnsiColorByIndex); currentColorIndex++ {
@@ -87,10 +90,11 @@ TestTerminalGetRGBColor is a test which verifies that GetRGBColor correctly cons
 and that GetRGBColorComponents can successfully deconstruct them.
 
 Example:
-    Expected Inputs:
-        Specific RGB component triplets (e.g., 0,0,0 and 20,50,75).
-    Expected Outputs:
-        Correct ColorType values are created and deconstructed back into their original red, green, and blue components.
+
+	Expected Inputs:
+	    Specific RGB component triplets (e.g., 0,0,0 and 20,50,75).
+	Expected Outputs:
+	    Correct ColorType values are created and deconstructed back into their original red, green, and blue components.
 */
 func TestTerminalGetRGBColor(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -124,10 +128,11 @@ TestTerminalColor is a test which verifies that setting a layer's default colors
 updates the layer's default attributes.
 
 Example:
-    Expected Inputs:
-        A layer where Color(3, 12) is called.
-    Expected Outputs:
-        The layer's default foreground and background colors match ANSI indices 3 and 12 respectively.
+
+	Expected Inputs:
+	    A layer where Color(3, 12) is called.
+	Expected Outputs:
+	    The layer's default foreground and background colors match ANSI indices 3 and 12 respectively.
 */
 func TestTerminalColor(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -146,10 +151,11 @@ TestTerminalColorRGB is a test which verifies that setting a layer's default col
 indices correctly updates the layer's default attributes.
 
 Example:
-    Expected Inputs:
-        A layer where ColorRGB is called with specific 24-bit component values.
-    Expected Outputs:
-        The layer's default foreground and background colors match the constructed 24-bit ColorType values.
+
+	Expected Inputs:
+	    A layer where ColorRGB is called with specific 24-bit component values.
+	Expected Outputs:
+	    The layer's default foreground and background colors match the constructed 24-bit ColorType values.
 */
 func TestTerminalColorRGB(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -174,10 +180,11 @@ TestTerminalMoveLayerByAbsoluteValue is a test which verifies that a layer can b
 position, including negative coordinates.
 
 Example:
-    Expected Inputs:
-        A layer moved to (9, 8) and then to (-10, -13).
-    Expected Outputs:
-        The layer's screen coordinates match the specified absolute positions after each move.
+
+	Expected Inputs:
+	    A layer moved to (9, 8) and then to (-10, -13).
+	Expected Outputs:
+	    The layer's screen coordinates match the specified absolute positions after each move.
 */
 func TestTerminalMoveLayerByAbsoluteValue(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -204,10 +211,11 @@ TestTerminalMoveLayerByRelativeValue is a test which verifies that a layer can b
 position using specified offsets.
 
 Example:
-    Expected Inputs:
-        A layer at (0, 0) moved by (9, -8) and then further by (10, -13).
-    Expected Outputs:
-        The final screen coordinates (19, -21) correctly reflect the sum of all relative movements.
+
+	Expected Inputs:
+	    A layer at (0, 0) moved by (9, -8) and then further by (10, -13).
+	Expected Outputs:
+	    The final screen coordinates (19, -21) correctly reflect the sum of all relative movements.
 */
 func TestTerminalMoveLayerByRelativeValue(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -234,10 +242,11 @@ TestTerminalLocate is a test which verifies that the layer's internal cursor pos
 to absolute coordinates.
 
 Example:
-    Expected Inputs:
-        A layer instance where Locate(9, 10) and then Locate(15, 15) are called.
-    Expected Outputs:
-        The layer's CursorXLocation and CursorYLocation match the specified coordinates after each call.
+
+	Expected Inputs:
+	    A layer instance where Locate(9, 10) and then Locate(15, 15) are called.
+	Expected Outputs:
+	    The layer's CursorXLocation and CursorYLocation match the specified coordinates after each call.
 */
 func TestTerminalLocate(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -264,10 +273,11 @@ TestTerminalPrint is a test which verifies that text printing correctly updates 
 handles scrolling when text exceeds the layer height.
 
 Example:
-    Expected Inputs:
-        A sequence of Print commands with different colors and coordinates.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) reflecting the final state of the layer memory.
+
+	Expected Inputs:
+	    A sequence of Print commands with different colors and coordinates.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) reflecting the final state of the layer memory.
 */
 func TestTerminalPrint(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -302,10 +312,11 @@ TestTerminalClear is a test which verifies that the Clear method successfully re
 attributes in a layer back to their default state.
 
 Example:
-    Expected Inputs:
-        A layer filled with text and then cleared.
-    Expected Outputs:
-        Screen content matches the master ANSI string for a filled layer (before) and a blank layer (after).
+
+	Expected Inputs:
+	    A layer filled with text and then cleared.
+	Expected Outputs:
+	    Screen content matches the master ANSI string for a filled layer (before) and a blank layer (after).
 */
 func TestTerminalClear(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -344,10 +355,11 @@ TestTerminalScrollCharacterMemory is a test which verifies that character memory
 number of lines printed exceeds the layer height.
 
 Example:
-    Expected Inputs:
-        13 lines of text printed to a layer with a height of 8.
-    Expected Outputs:
-        The final screen content matches the master ANSI string showing only the last few lines printed.
+
+	Expected Inputs:
+	    13 lines of text printed to a layer with a height of 8.
+	Expected Outputs:
+	    The final screen content matches the master ANSI string showing only the last few lines printed.
 */
 func TestTerminalScrollCharacterMemory(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -377,10 +389,11 @@ TestTerminalGetRuneOnLayer is a test which verifies that individual cell IDs and
 be accurately retrieved from specific layer locations.
 
 Example:
-    Expected Inputs:
-        Retrieve cell ID from (3, 7) on a layer where a character with ID 999 was printed.
-    Expected Outputs:
-        Correct cell ID (999) and NullCellId for adjacent unprinted locations.
+
+	Expected Inputs:
+	    Retrieve cell ID from (3, 7) on a layer where a character with ID 999 was printed.
+	Expected Outputs:
+	    Correct cell ID (999) and NullCellId for adjacent unprinted locations.
 */
 func TestTerminalGetRuneOnLayer(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -439,10 +452,11 @@ TestTerminalUpdateDisplay is a test which verifies that multiple layers with dif
 are correctly composited onto the final screen buffer.
 
 Example:
-    Expected Inputs:
-        Three layers with unique background colors and overlapping positions.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly layered and overlapping content.
+
+	Expected Inputs:
+	    Three layers with unique background colors and overlapping positions.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly layered and overlapping content.
 */
 func TestTerminalUpdateDisplay(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -478,10 +492,11 @@ TestTerminalRenderParentLayer is a test which verifies the rendering of deep lay
 levels of nesting and offsets.
 
 Example:
-    Expected Inputs:
-        Two distinct sets of nested layers (up to 5 levels deep) with unique fill patterns.
-    Expected Outputs:
-        Screen content matches the master ANSI string with all parent-child relationships correctly rendered.
+
+	Expected Inputs:
+	    Two distinct sets of nested layers (up to 5 levels deep) with unique fill patterns.
+	Expected Outputs:
+	    Screen content matches the master ANSI string with all parent-child relationships correctly rendered.
 */
 func TestTerminalRenderParentLayer(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -541,10 +556,11 @@ TestDeleteLayer is a test which verifies that deleting a parent layer correctly 
 from the layer system.
 
 Example:
-    Expected Inputs:
-        A hierarchy of 12 layers where three primary branches are selectively deleted.
-    Expected Outputs:
-        The total number of active layers in the system decreases correctly after each branch deletion.
+
+	Expected Inputs:
+	    A hierarchy of 12 layers where three primary branches are selectively deleted.
+	Expected Outputs:
+	    The total number of active layers in the system decreases correctly after each branch deletion.
 */
 func TestDeleteLayer(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -592,10 +608,11 @@ func TestDeleteLayer(test *testing.T) {
 TestNewAssetList is a test which verifies that asset lists correctly store and clear image asset metadata.
 
 Example:
-    Expected Inputs:
-        An asset list where one image metadata entry is added and then cleared.
-    Expected Outputs:
-        The metadata entry correctly reflects the input parameters, and the list becomes empty after clearing.
+
+	Expected Inputs:
+	    An asset list where one image metadata entry is added and then cleared.
+	Expected Outputs:
+	    The metadata entry correctly reflects the input parameters, and the list becomes empty after clearing.
 */
 func TestNewAssetList(test *testing.T) {
 	imageFileList := NewAssetList()
@@ -619,16 +636,17 @@ call in this process. A send on a nil channel blocks forever, which is why this 
 a background goroutine and races it against a short timeout rather than calling it directly. In addition, the
 following should be noted:
 
-- eventGoroutinesStopOnce is also forced to a fresh sync.Once here, since a prior test's Initialize/Restore cycle in
-  this same process would otherwise have already fired it, which would skip stopEventGoroutines's body, including the
-  nil check under test, entirely.
+  - eventGoroutinesStopOnce is also forced to a fresh sync.Once here, since a prior test's Initialize/Restore cycle in
+    this same process would otherwise have already fired it, which would skip stopEventGoroutines's body, including the
+    nil check under test, entirely.
 
 Example:
-    Expected Inputs:
-        commonResource.updateDisplayChannel and eventGoroutinesStopOnce forced to their zero values directly, with no
-        prior InitializeTerminal call establishing them in this process.
-    Expected Outputs:
-        RestoreTerminalSettings returns within the timeout rather than hanging.
+
+	Expected Inputs:
+	    commonResource.updateDisplayChannel and eventGoroutinesStopOnce forced to their zero values directly, with no
+	    prior InitializeTerminal call establishing them in this process.
+	Expected Outputs:
+	    RestoreTerminalSettings returns within the timeout rather than hanging.
 */
 func TestRestoreTerminalSettingsDoesNotHangWithNilUpdateDisplayChannel(test *testing.T) {
 	commonResource.updateDisplayChannel = nil
@@ -653,15 +671,16 @@ updateDisplayChannel in debug mode too, and that RestoreTerminalSettings actuall
 setupPeriodicEventUpdater instead of leaking them, by waiting on the same eventGoroutines WaitGroup those goroutines
 call Done on. In addition, the following should be noted:
 
-- Without this, a debug-mode session left un-restored keeps its two background goroutines running into whatever
-  test or code runs next in the same process, which is exactly the cross-test race this test guards against.
+  - Without this, a debug-mode session left un-restored keeps its two background goroutines running into whatever
+    test or code runs next in the same process, which is exactly the cross-test race this test guards against.
 
 Example:
-    Expected Inputs:
-        commonResource.isDebugEnabled true, InitializeTerminal already called.
-    Expected Outputs:
-        updateDisplayChannel is non-nil, and RestoreTerminalSettings returns only once eventGoroutines.Wait would
-        return immediately, confirming both background goroutines have already exited.
+
+	Expected Inputs:
+	    commonResource.isDebugEnabled true, InitializeTerminal already called.
+	Expected Outputs:
+	    updateDisplayChannel is non-nil, and RestoreTerminalSettings returns only once eventGoroutines.Wait would
+	    return immediately, confirming both background goroutines have already exited.
 */
 func TestRestoreTerminalSettingsStopsGoroutinesInDebugMode(test *testing.T) {
 	commonResource.isDebugEnabled = true
@@ -778,8 +797,8 @@ func TestUpdateDisplayBlanksDeadZoneCells(test *testing.T) {
 		y int
 	}
 	poisonedCells := []poisonedCell{
-		{canvasWidth, wideRuneRow},       // Vertical dead zone, immediately to the right of the wide rune's column.
-		{3, canvasHeight},                // Horizontal dead zone, below the pinned canvas.
+		{canvasWidth, wideRuneRow},      // Vertical dead zone, immediately to the right of the wide rune's column.
+		{3, canvasHeight},               // Horizontal dead zone, below the pinned canvas.
 		{realWidth - 1, realHeight - 1}, // Far corner of both dead zones at once.
 	}
 	for _, cell := range poisonedCells {

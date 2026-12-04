@@ -37,7 +37,8 @@ addition, the following should be noted:
 - The default wheel state is an empty string (no wheel movement).
 
 Example:
-    ClearMouseMemory()
+
+	ClearMouseMemory()
 */
 func ClearMouseMemory() {
 	MouseMemory.Lock()
@@ -69,7 +70,8 @@ following should be noted:
 - This method is thread-safe as it uses mutex locks to prevent race conditions.
 
 Example:
-    SetMouseStatus(10, 5, 1, "Up")
+
+	SetMouseStatus(10, 5, 1, "Up")
 */
 func SetMouseStatus(xLocation int, yLocation int, buttonPressed uint, wheelState string) {
 	PreviousMouseMemory.Lock()
@@ -97,7 +99,8 @@ In addition, the following should be noted:
 - This method is thread-safe as it uses mutex locks to prevent race conditions.
 
 Example:
-    mouseX, mouseY, button, wheel := GetMouseStatus()
+
+	mouseX, mouseY, button, wheel := GetMouseStatus()
 */
 func GetMouseStatus() (int, int, uint, string) {
 	MouseMemory.Lock()
@@ -115,7 +118,8 @@ addition, the following should be noted:
 - This method is thread-safe as it uses mutex locks to prevent race conditions.
 
 Example:
-    oldX, oldY, oldButton, oldWheel := GetPreviousMouseStatus()
+
+	oldX, oldY, oldButton, oldWheel := GetPreviousMouseStatus()
 */
 func GetPreviousMouseStatus() (int, int, uint, string) {
 	MouseMemory.Lock()
@@ -135,7 +139,8 @@ addition, the following should be noted:
 - This is useful for implementing drag and drop operations or waiting for user input.
 
 Example:
-    WaitForClickRelease()
+
+	WaitForClickRelease()
 */
 func WaitForClickRelease() {
 	for MouseMemory.buttonPressed != 0 {
@@ -151,9 +156,10 @@ addition, the following should be noted:
 - This is useful for detecting mouse hover or click events on UI elements.
 
 Example:
-    if IsMouseInBoundingBox(0, 0, 10, 10) {
-        fmt.Println("Mouse is in box")
-    }
+
+	if IsMouseInBoundingBox(0, 0, 10, 10) {
+	    fmt.Println("Mouse is in box")
+	}
 */
 func IsMouseInBoundingBox(xLocation int, yLocation int, width int, height int) bool {
 	mouseXLocation, mouseYLocation, _, _ := GetMouseStatus()

@@ -70,7 +70,8 @@ following should be noted:
 - The length and randomness of your password will directly influence the usefulness of your chosen scrambleKey.
 
 Example:
-    scrambled := GetScrambledPassword("mySecret", "myKey")
+
+	scrambled := GetScrambledPassword("mySecret", "myKey")
 */
 func GetScrambledPassword(password string, scrambleKey string) string {
 	scrambledPassword := xorString(password, scrambleKey)
@@ -86,7 +87,8 @@ by the user in order to avoid storing passwords in plaintext. In addition, the f
 - Password scrambling is not designed for cryptographic security. It is simply a method of transposing a password so.
 
 Example:
-    plaintext := getUnscrambledPassword(scrambled, "myKey")
+
+	plaintext := getUnscrambledPassword(scrambled, "myKey")
 */
 func getUnscrambledPassword(password string, scrambleKey string) string {
 	decodedString, _ := base64.StdEncoding.DecodeString(password)
@@ -105,7 +107,8 @@ useful for when you don't want to store something in plaintext. In addition, the
 - The scrambleKey will be MD5 hashed before being used. This ensures that if any part of the scramble key has been.
 
 Example:
-    xored := xorString("Secret Data", "myKey")
+
+	xored := xorString("Secret Data", "myKey")
 */
 func xorString(stringToXor string, scrambleKey string) string {
 	var xoredString string
@@ -120,7 +123,8 @@ func xorString(stringToXor string, scrambleKey string) string {
 getMD5Hash is a method which allows you to obtain an MD5 hash from a provided text string.
 
 Example:
-    hash := getMD5Hash("input string")
+
+	hash := getMD5Hash("input string")
 */
 func getMD5Hash(text string) string {
 	hash := md5.Sum([]byte(text))
@@ -138,7 +142,8 @@ is therefore also a valid io/fs path.
 :return: The canonical slash separated path with no leading slash.
 
 Example:
-    key := normalizeVirtualFileSystemPath("./myFolder\\sample.png")
+
+	key := normalizeVirtualFileSystemPath("./myFolder\\sample.png")
 */
 func normalizeVirtualFileSystemPath(filePath string) string {
 	slashedPath := strings.ReplaceAll(filePath, "\\", "/")
@@ -155,7 +160,8 @@ noted:
 - The caller must already hold the virtualFileSystemMutex write lock.
 
 Example:
-    rebuildVirtualFileSystemIndex()
+
+	rebuildVirtualFileSystemIndex()
 */
 func rebuildVirtualFileSystemIndex() {
 	rebuiltIndex := make(map[string]*virtualFileSystemMount)
@@ -891,11 +897,12 @@ func lookupVirtualFileSystemMount(filePath string) (*virtualFileSystemMount, str
 getImageFromFileSystem is a method which allows you to obtain image data from a file from the default file system. In
 addition, the following should be noted:
 
-- If for some reason the requested image could not be obtained, an error will be returned so that your application can
-  handle this case appropriately.
+  - If for some reason the requested image could not be obtained, an error will be returned so that your application can
+    handle this case appropriately.
 
 Example:
-    img, err := getImageFromFileSystem("logo.png")
+
+	img, err := getImageFromFileSystem("logo.png")
 */
 func getImageFromFileSystem(imageFile string) (image.Image, error) {
 	var imageData image.Image
@@ -921,11 +928,12 @@ func getImageFromFileSystem(imageFile string) (image.Image, error) {
 getTextFromFileSystem is a method which allows you to obtain text data from a file from the default file system. In
 addition, the following should be noted:
 
-- If for some reason the requested text data could not be obtained, an error will be returned so that your application
-  can handle this case appropriately.
+  - If for some reason the requested text data could not be obtained, an error will be returned so that your application
+    can handle this case appropriately.
 
 Example:
-    content, err := getTextFromFileSystem("readme.txt")
+
+	content, err := getTextFromFileSystem("readme.txt")
 */
 func getTextFromFileSystem(textFile string) (string, error) {
 	fileData, err := getFileDataFromFileSystem(textFile)
@@ -938,15 +946,16 @@ getFileDataFromFileSystem is a method which allows you to get the contents of a 
 mounted archive and embedded file system is consulted through the pre-built union index, so the lookup is a single map
 access followed by a direct extract from the archive that owns the file. In addition, the following should be noted:
 
-- When one or more mounts are present the virtual file system is authoritative. A path that is not found in any mount
-  returns an error and the local file system is not consulted.
+  - When one or more mounts are present the virtual file system is authoritative. A path that is not found in any mount
+    returns an error and the local file system is not consulted.
 
 - When nothing is mounted the file is read directly from the local file system.
 
 - The password supplied when the owning archive was mounted is applied automatically to decrypt encrypted entries.
 
 Example:
-    data, err := getFileDataFromFileSystem("config.json")
+
+	data, err := getFileDataFromFileSystem("config.json")
 */
 func getFileDataFromFileSystem(fileName string) ([]byte, error) {
 	virtualFileSystemMutex.RLock()
@@ -974,8 +983,8 @@ readFileFromVirtualFileSystemMount is a method which allows you to extract a sin
 union index has identified which mount owns it. The extraction path is chosen from the mount type and performs no
 scanning. In addition, the following should be noted:
 
-- The caller must already hold at least the virtualFileSystemMutex read lock so that the mount is not released while
-  the file is being extracted.
+  - The caller must already hold at least the virtualFileSystemMutex read lock so that the mount is not released while
+    the file is being extracted.
 
 :param mount: The mount that owns the requested file.
 :param normalizedName: The requested path already reduced to its canonical form.
@@ -983,7 +992,8 @@ scanning. In addition, the following should be noted:
 :return: The file contents, or an error if the file could not be extracted.
 
 Example:
-    data, err := readFileFromVirtualFileSystemMount(mount, "myFolder/sample.png")
+
+	data, err := readFileFromVirtualFileSystemMount(mount, "myFolder/sample.png")
 */
 func readFileFromVirtualFileSystemMount(mount *virtualFileSystemMount, normalizedName string) ([]byte, error) {
 	switch mount.mountType {
@@ -1011,7 +1021,8 @@ getFileDataFromLocalFileSystem is a method which allows you to get the contents 
 the contents of the file cannot be retrieved, then an error is returned instead.
 
 Example:
-    data, err := getFileDataFromLocalFileSystem("local.txt")
+
+	data, err := getFileDataFromLocalFileSystem("local.txt")
 */
 func getFileDataFromLocalFileSystem(fileName string) ([]byte, error) {
 	var fileData []byte
@@ -1040,7 +1051,8 @@ are read only, so the file is always written to the local file system. In additi
 - If the permissions parameter is 0, the default value of 0644 will be used.
 
 Example:
-    err := writeFileDataToFileSystem("output.txt", byte("Hello"), 0644)
+
+	err := writeFileDataToFileSystem("output.txt", byte("Hello"), 0644)
 */
 func writeFileDataToFileSystem(fileName string, data []byte, permissions int) error {
 	// Virtual file systems are read-only, so always write to the local file system
@@ -1061,7 +1073,8 @@ is resolved through the same union index as getFileDataFromFileSystem and the re
 of the file contents.
 
 Example:
-    reader, err := getFileReaderFromFileSystem("data.txt")
+
+	reader, err := getFileReaderFromFileSystem("data.txt")
 */
 func getFileReaderFromFileSystem(fileName string) (io.ReadCloser, error) {
 	fileData, err := getFileDataFromFileSystem(fileName)

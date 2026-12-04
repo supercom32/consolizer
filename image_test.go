@@ -20,11 +20,12 @@ const (
 setupTest is a method which allows you to initialize the testing environment by clearing image entries and setting up
 standard styles and layers. In addition, the following should be noted:
 
-- Forwards test to CommonTestSetupImages, which registers RestoreTerminalSettings as a cleanup on test, so the
-  terminal session this call starts is always torn down when the calling test finishes.
+  - Forwards test to CommonTestSetupImages, which registers RestoreTerminalSettings as a cleanup on test, so the
+    terminal session this call starts is always torn down when the calling test finishes.
 
 Example:
-    layer1, layer2, layer3, tuiStyle, imageStyle := setupTest(test)
+
+	layer1, layer2, layer3, tuiStyle, imageStyle := setupTest(test)
 */
 func setupTest(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *LayerInstanceType, types.TuiStyleEntryType, types.ImageStyleEntryType) {
 	test.Helper()
@@ -49,10 +50,11 @@ TestAddAndIsImageExists is a test which allows you to verify that an image can b
 confirmed using the IMAGE_COMPLEX asset.
 
 Example:
-    Expected Inputs:
-        IMAGE_COMPLEX file path.
-    Expected Outputs:
-        Image is successfully loaded into memory and IsImageExists returns true.
+
+	Expected Inputs:
+	    IMAGE_COMPLEX file path.
+	Expected Outputs:
+	    Image is successfully loaded into memory and IsImageExists returns true.
 */
 func TestAddAndIsImageExists(test *testing.T) {
 	setupTest(test)
@@ -69,10 +71,11 @@ TestDeleteImage is a test which allows you to verify that a loaded image can be 
 subsequently reported as non-existent.
 
 Example:
-    Expected Inputs:
-        IMAGE_COMPLEX file path.
-    Expected Outputs:
-        Image is removed from memory and IsImageExists returns false.
+
+	Expected Inputs:
+	    IMAGE_COMPLEX file path.
+	Expected Outputs:
+	    Image is removed from memory and IsImageExists returns false.
 */
 func TestDeleteImage(t *testing.T) {
 	setupTest(t)
@@ -87,10 +90,11 @@ TestIsImageExists is a test which allows you to verify the IsImageExists functio
 non-existent images.
 
 Example:
-    Expected Inputs:
-        IMAGE_COMPLEX file path and a non-existent alias.
-    Expected Outputs:
-        True for the loaded image and False for the non-existent alias.
+
+	Expected Inputs:
+	    IMAGE_COMPLEX file path and a non-existent alias.
+	Expected Outputs:
+	    True for the loaded image and False for the non-existent alias.
 */
 func TestIsImageExists(test *testing.T) {
 	setupTest(test)
@@ -105,10 +109,11 @@ TestUnloadImage is a test which allows you to verify that unloading an image cor
 existence checks.
 
 Example:
-    Expected Inputs:
-        IMAGE_COMPLEX file path.
-    Expected Outputs:
-        Image is removed from memory and is no longer available for use.
+
+	Expected Inputs:
+	    IMAGE_COMPLEX file path.
+	Expected Outputs:
+	    Image is removed from memory and is no longer available for use.
 */
 func TestUnloadImage(test *testing.T) {
 	setupTest(test)
@@ -123,10 +128,11 @@ TestUnloadNonExistentImage is a test which allows you to verify that attempting 
 cause errors and correctly reports non-existence.
 
 Example:
-    Expected Inputs:
-        A non-existent image alias string.
-    Expected Outputs:
-        Function completes without errors and IsImageExists remains false.
+
+	Expected Inputs:
+	    A non-existent image alias string.
+	Expected Outputs:
+	    Function completes without errors and IsImageExists remains false.
 */
 func TestUnloadNonExistentImage(test *testing.T) {
 	setupTest(test)
@@ -141,10 +147,11 @@ image using block style correctly handles background transparency by comparing a
 string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered with block element style.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing transparent background regions.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered with block element style.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing transparent background regions.
 */
 func TestTransparentImageBlockStyleBackgroundTransparency(test *testing.T) {
 	layer1, _, _, _, imageStyle := setupTest(test)
@@ -168,10 +175,11 @@ image using block style correctly handles foreground transparency by comparing a
 string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered with block element style on a secondary layer.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly handled foreground transparency.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered with block element style on a secondary layer.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly handled foreground transparency.
 */
 func TestTransparentImageBlockStyleForegroundTransparency(test *testing.T) {
 	_, layer2, _, _, imageStyle := setupTest(test)
@@ -194,10 +202,11 @@ TestTransparentImageBlockStyleBlendedTransparency is a test which allows you to 
 using block style correctly handles blended transparency by comparing against a known base64 encoded ANSI string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered with block element style and alpha blending.
-    Expected Outputs:
-        Screen content matches the master ANSI string with correct color blending in semi-transparent regions.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered with block element style and alpha blending.
+	Expected Outputs:
+	    Screen content matches the master ANSI string with correct color blending in semi-transparent regions.
 */
 func TestTransparentImageBlockStyleBlendedTransparency(test *testing.T) {
 	_, layer2, _, _, imageStyle := setupTest(test)
@@ -221,10 +230,11 @@ transparent image using medium resolution style correctly handles background tra
 base64 encoded ANSI string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered with half block style.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly handled background transparency in half-block resolution.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered with half block style.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly handled background transparency in half-block resolution.
 */
 func TestTransparentImageMediumResolutionStyleBackgroundTransparency(test *testing.T) {
 	layer1, _, _, _, imageStyle := setupTest(test)
@@ -249,10 +259,11 @@ transparent image using medium resolution style correctly handles foreground tra
 base64 encoded ANSI string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered with half block style on a layer with existing content.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly handled foreground transparency in half-block resolution.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered with half block style on a layer with existing content.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly handled foreground transparency in half-block resolution.
 */
 func TestTransparentImageMediumResolutionStyleForegroundTransparency(test *testing.T) {
 	layer1, _, _, _, imageStyle := setupTest(test)
@@ -277,10 +288,11 @@ transparent image using medium resolution style correctly handles blended transp
 base64 encoded ANSI string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered with half block style and color blending enabled.
-    Expected Outputs:
-        Screen content matches the master ANSI string with correct pixel color blending in half-block resolution.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered with half block style and color blending enabled.
+	Expected Outputs:
+	    Screen content matches the master ANSI string with correct pixel color blending in half-block resolution.
 */
 func TestTransparentImageMediumResolutionStyleBlendedTransparency(test *testing.T) {
 	layer1, _, _, _, imageStyle := setupTest(test)
@@ -305,10 +317,11 @@ image using Braille style correctly handles background transparency by comparing
 string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered using Braille characters.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly handled transparency in Braille resolution.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered using Braille characters.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly handled transparency in Braille resolution.
 */
 func TestTransparentImageBrailleStyleBackgroundTransparency(test *testing.T) {
 	layer1, _, _, _, imageStyle := setupTest(test)
@@ -333,10 +346,11 @@ image using Braille style correctly handles foreground transparency by comparing
 string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered using Braille characters on a layer with existing background characters.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly handled foreground transparency in Braille resolution.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered using Braille characters on a layer with existing background characters.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly handled foreground transparency in Braille resolution.
 */
 func TestTransparentImageBrailleStyleForegroundTransparency(test *testing.T) {
 	layer1, _, _, _, imageStyle := setupTest(test)
@@ -361,10 +375,11 @@ image using Braille style correctly handles blended transparency by comparing ag
 string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered using Braille characters with alpha blending enabled.
-    Expected Outputs:
-        Screen content matches the master ANSI string with correct dot patterns and color blending in semi-transparent regions.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered using Braille characters with alpha blending enabled.
+	Expected Outputs:
+	    Screen content matches the master ANSI string with correct dot patterns and color blending in semi-transparent regions.
 */
 func TestTransparentImageBrailleStyleBlendedTransparency(test *testing.T) {
 	layer1, _, _, _, imageStyle := setupTest(test)
@@ -389,10 +404,11 @@ image using ASCII style correctly handles background transparency by comparing a
 string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered using ASCII characters.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly handled transparency in ASCII character resolution.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered using ASCII characters.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly handled transparency in ASCII character resolution.
 */
 func TestTransparentImageAsciiStyleBackgroundTransparency(test *testing.T) {
 	_, layer2, _, _, imageStyle := setupTest(test)
@@ -418,10 +434,11 @@ image using ASCII style correctly handles foreground transparency by comparing a
 string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered using ASCII characters on a secondary layer with background content.
-    Expected Outputs:
-        Screen content matches the master ANSI string showing correctly handled foreground transparency in ASCII character resolution.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered using ASCII characters on a secondary layer with background content.
+	Expected Outputs:
+	    Screen content matches the master ANSI string showing correctly handled foreground transparency in ASCII character resolution.
 */
 func TestTransparentImageAsciiStyleForegroundTransparency(test *testing.T) {
 	_, layer2, _, _, imageStyle := setupTest(test)
@@ -446,10 +463,11 @@ TestTransparentImageAsciiStyleBlendedTransparency is a test which allows you to 
 using ASCII style correctly handles blended transparency by comparing against a known base64 encoded ANSI string.
 
 Example:
-    Expected Inputs:
-        IMAGE_TRANSPARENCY asset rendered using ASCII characters with alpha blending enabled.
-    Expected Outputs:
-        Screen content matches the master ANSI string with correct character selection and color blending.
+
+	Expected Inputs:
+	    IMAGE_TRANSPARENCY asset rendered using ASCII characters with alpha blending enabled.
+	Expected Outputs:
+	    Screen content matches the master ANSI string with correct character selection and color blending.
 */
 func TestTransparentImageAsciiStyleBlendedTransparency(test *testing.T) {
 	_, layer2, _, _, imageStyle := setupTest(test)
@@ -475,12 +493,13 @@ correctly reveals another image rendered on the layer beneath it. The transparen
 underlying image's block art with sub-cell accuracy rather than a substituted flat background color.
 
 Example:
-    Expected Inputs:
-        IMAGE_COMPLEX asset rendered with block element style on the bottom layer, with the IMAGE_TRANSPARENCY asset
-        rendered with block element style on the layer above it.
-    Expected Outputs:
-        Screen content matches the master ANSI string, with the underlying image visible through the transparent
-        regions and edges of the circle.
+
+	Expected Inputs:
+	    IMAGE_COMPLEX asset rendered with block element style on the bottom layer, with the IMAGE_TRANSPARENCY asset
+	    rendered with block element style on the layer above it.
+	Expected Outputs:
+	    Screen content matches the master ANSI string, with the underlying image visible through the transparent
+	    regions and edges of the circle.
 */
 func TestTransparentImageOverImage(test *testing.T) {
 	layer1, layer2, _, _, imageStyle := setupTest(test)
@@ -506,10 +525,11 @@ TestComplexGeometryImage is a test which allows you to verify that a complex geo
 accurate block element style at a specific size and aspect ratio.
 
 Example:
-    Expected Inputs:
-        Input: IMAGE_GEOMETRY asset, 140x50 size, accurate block style.
-    Expected Outputs:
-        The rendered image matches the master base64 string stored in the master images directory.
+
+	Expected Inputs:
+	    Input: IMAGE_GEOMETRY asset, 140x50 size, accurate block style.
+	Expected Outputs:
+	    The rendered image matches the master base64 string stored in the master images directory.
 */
 func TestComplexGeometryImage(test *testing.T) {
 	layer1, _, _, _ := CommonTestSetupHighResolutionImages(test)

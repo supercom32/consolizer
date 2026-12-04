@@ -29,7 +29,8 @@ var tooltipRegistry = memory.NewControlMemoryManager[types.TooltipEntryType]()
 SetEnabled is a method which enables or disables a tooltip instance.
 
 Example:
-    tooltip.SetEnabled(true)
+
+	tooltip.SetEnabled(true)
 */
 func (shared *TooltipInstanceType) SetEnabled(enabled bool) *TooltipInstanceType {
 	defer lockUIState()()
@@ -58,7 +59,8 @@ Add is a method which creates and adds a new tooltip to a given text layer. In a
 - The tooltip is defined by a hotspot area and a separate display area for the tooltip text.
 
 Example:
-    tooltip.Add("layer1", "tooltip1", "Info", style, 10, 10, 5, 1, 10, 12, 10, 3, true, true, 500)
+
+	tooltip.Add("layer1", "tooltip1", "Info", style, 10, 10, 5, 1, 10, 12, 10, 3, true, true, 500)
 */
 func (shared *tooltipType) Add(layerAlias string, tooltipAlias string, tooltipText string, styleEntry types.TuiStyleEntryType, hotspotXLocation int, hotspotYLocation int, hotspotWidth int, hotspotHeight int, tooltipXLocation int, tooltipYLocation int, tooltipWidth int, tooltipHeight int, isLocationAbsolute bool, isBorderDrawn bool, hoverTime int) TooltipInstanceType {
 	defer lockUIState()()
@@ -103,7 +105,8 @@ Delete is a method which removes a tooltip from a text layer. In addition, the f
 - If you attempt to delete a tooltip which does not exist, then the request will simply be ignored.
 
 Example:
-    tooltip.Delete("layer1", "tooltip1")
+
+	tooltip.Delete("layer1", "tooltip1")
 */
 func (shared *tooltipType) Delete(layerAlias string, labelAlias string) {
 	defer lockUIState()()
@@ -127,7 +130,8 @@ func (shared *tooltipType) delete(layerAlias string, labelAlias string) {
 DeleteAll is a method which removes all tooltips from a specified layer.
 
 Example:
-    tooltip.DeleteAll("layer1")
+
+	tooltip.DeleteAll("layer1")
 */
 func (shared *tooltipType) DeleteAll(layerAlias string) {
 	defer lockUIState()()
@@ -138,7 +142,8 @@ func (shared *tooltipType) DeleteAll(layerAlias string) {
 drawHotspotZonesOnLayer is a method which draws all tooltip hotspot zones on a given text layer.
 
 Example:
-    tooltip.drawHotspotZonesOnLayer(layerEntry)
+
+	tooltip.drawHotspotZonesOnLayer(layerEntry)
 */
 func (shared *tooltipType) drawHotspotZonesOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -154,7 +159,8 @@ drawHotspot is a method which draws a single tooltip hotspot zone. In addition, 
 - If a parent exists, do not overwrite the parent's attributes.
 
 Example:
-    tooltip.drawHotspot(layerEntry, entry)
+
+	tooltip.drawHotspot(layerEntry, entry)
 */
 func (shared *tooltipType) drawHotspot(layerEntry *types.LayerEntryType, tooltipEntry *types.TooltipEntryType) {
 	if !tooltipEntry.IsEnabled {
@@ -174,7 +180,8 @@ func (shared *tooltipType) drawHotspot(layerEntry *types.LayerEntryType, tooltip
 renderAll is a method which renders all tooltips on a given text layer.
 
 Example:
-    tooltip.renderAll(layerEntry)
+
+	tooltip.renderAll(layerEntry)
 */
 func (shared *tooltipType) renderAll(layerEntry types.LayerEntryType) {
 	for _, currentTooltipEntry := range tooltipRegistry.GetAllEntriesOverall() {
@@ -188,8 +195,8 @@ render is a method which renders a tooltip on a given text layer. In addition, t
 
 - This method handles both absolute and relative positioning based on the tooltip configuration.
 
-- Rendering always starts at the coordinates specified by the user. However, the dimensions are always for the text
-  area.
+  - Rendering always starts at the coordinates specified by the user. However, the dimensions are always for the text
+    area.
 
 - If the tooltip is not enabled or not marked as drawn, then no rendering will occur.
 
@@ -198,7 +205,8 @@ render is a method which renders a tooltip on a given text layer. In addition, t
 - If borders are enabled, they will be drawn around the text area, expanding the total rendered size by 2 characters.
 
 Example:
-    tooltip.render(layerEntry, entry)
+
+	tooltip.render(layerEntry, entry)
 */
 func (shared *tooltipType) render(layerEntry *types.LayerEntryType, tooltipEntry *types.TooltipEntryType) {
 	if !tooltipEntry.IsEnabled || !tooltipEntry.IsDrawn {
@@ -256,7 +264,8 @@ the following should be noted:
 - It checks various control types (buttons, labels, checkboxes, etc.) for associated tooltips.
 
 Example:
-    entry := tooltip.getFromCharacterEntry(charEntry)
+
+	entry := tooltip.getFromCharacterEntry(charEntry)
 */
 func (shared *tooltipType) getFromCharacterEntry(entry types.CharacterEntryType) *types.TooltipEntryType {
 	layer := entry.LayerAlias
@@ -387,7 +396,8 @@ func (shared *tooltipType) updateMouseEvent() bool {
 setParentControlAlias is a method which associates a tooltip with a parent control.
 
 Example:
-    tooltip.setParentControlAlias("parent1")
+
+	tooltip.setParentControlAlias("parent1")
 */
 func (shared *TooltipInstanceType) setParentControlAlias(parentControlAlias string) *TooltipInstanceType {
 	tooltipEntry := tooltipRegistry.Get(shared.layerAlias, shared.controlAlias)
@@ -404,7 +414,8 @@ following should be noted:
 - This function updates the value of the tooltip label identified by the layerAlias and tooltipAlias fields.
 
 Example:
-    tooltip.SetValue("New value")
+
+	tooltip.SetValue("New value")
 */
 func (shared *TooltipInstanceType) SetValue(text string) *TooltipInstanceType {
 	defer lockUIState()()
@@ -431,7 +442,8 @@ SetText is a method which sets the text of the tooltip. In addition, the followi
 - This is an alias for SetTooltipValue for consistency with other controls.
 
 Example:
-    tooltip.SetText("New text")
+
+	tooltip.SetText("New text")
 */
 func (shared *TooltipInstanceType) SetText(text string) *TooltipInstanceType {
 	defer lockUIState()()

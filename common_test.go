@@ -20,7 +20,8 @@ following should be noted:
 - If the environment variable UPDATE_MASTER_IMAGES is set to true, it will always perform the update.
 
 Example:
-    isUpdated := UpdateMasterImages(false, "TestName", "base64data")
+
+	isUpdated := UpdateMasterImages(false, "TestName", "base64data")
 */
 func UpdateMasterImages(isUpdateRequested bool, testSuiteName string, testCaseName string, ansiBase64 string) bool {
 	if os.Getenv("UPDATE_MASTER_IMAGES") == "true" || isUpdateRequested {
@@ -39,7 +40,8 @@ func UpdateMasterImages(isUpdateRequested bool, testSuiteName string, testCaseNa
 LoadMasterImage is a method which allows you to load a master regression file for a test.
 
 Example:
-    expectedValue := LoadMasterImage("TestSuite", "TestCase")
+
+	expectedValue := LoadMasterImage("TestSuite", "TestCase")
 */
 func LoadMasterImage(testSuiteName string, testCaseName string) string {
 	expectedValueBytes, _ := os.ReadFile(constants.MasterImagesPath + testSuiteName + "/" + testCaseName + ".base64")
@@ -50,12 +52,13 @@ func LoadMasterImage(testSuiteName string, testCaseName string) string {
 CommonTestSetup is a method which initializes a standard testing environment with multiple layers and a
 default TUI style. In addition, the following should be noted:
 
-- Registers RestoreTerminalSettings as a cleanup on test, so the terminal session this call starts is always torn
-  down when the calling test finishes, even on a failure or panic. Without this, the background goroutines
-  InitializeTerminal starts keep running into later tests and racing their own terminal state.
+  - Registers RestoreTerminalSettings as a cleanup on test, so the terminal session this call starts is always torn
+    down when the calling test finishes, even on a failure or panic. Without this, the background goroutines
+    InitializeTerminal starts keep running into later tests and racing their own terminal state.
 
 Example:
-    layer1, layer2, layer3, styleEntry := CommonTestSetup(test)
+
+	layer1, layer2, layer3, styleEntry := CommonTestSetup(test)
 */
 func CommonTestSetup(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *LayerInstanceType, types.TuiStyleEntryType) {
 	test.Helper()
@@ -81,12 +84,13 @@ func CommonTestSetup(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *
 CommonTestSetupImages is a method which initializes a standard testing environment for image-related tests. In
 addition, the following should be noted:
 
-- Registers RestoreTerminalSettings as a cleanup on test, so the terminal session this call starts is always torn
-  down when the calling test finishes, even on a failure or panic. Without this, the background goroutines
-  InitializeTerminal starts keep running into later tests and racing their own terminal state.
+  - Registers RestoreTerminalSettings as a cleanup on test, so the terminal session this call starts is always torn
+    down when the calling test finishes, even on a failure or panic. Without this, the background goroutines
+    InitializeTerminal starts keep running into later tests and racing their own terminal state.
 
 Example:
-    layer1, layer2, layer3, styleEntry := CommonTestSetupImages(test)
+
+	layer1, layer2, layer3, styleEntry := CommonTestSetupImages(test)
 */
 func CommonTestSetupImages(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *LayerInstanceType, types.TuiStyleEntryType) {
 	test.Helper()
@@ -108,12 +112,13 @@ func CommonTestSetupImages(test testing.TB) (*LayerInstanceType, *LayerInstanceT
 CommonTestSetupHighResolutionImages is a method which initializes a standard testing environment for high resolution
 image tests. In addition, the following should be noted:
 
-- Registers RestoreTerminalSettings as a cleanup on test, so the terminal session this call starts is always torn
-  down when the calling test finishes, even on a failure or panic. Without this, the background goroutines
-  InitializeTerminal starts keep running into later tests and racing their own terminal state.
+  - Registers RestoreTerminalSettings as a cleanup on test, so the terminal session this call starts is always torn
+    down when the calling test finishes, even on a failure or panic. Without this, the background goroutines
+    InitializeTerminal starts keep running into later tests and racing their own terminal state.
 
 Example:
-    layer1, layer2, layer3, styleEntry := CommonTestSetupHighResolutionImages(test)
+
+	layer1, layer2, layer3, styleEntry := CommonTestSetupHighResolutionImages(test)
 */
 func CommonTestSetupHighResolutionImages(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *LayerInstanceType, types.TuiStyleEntryType) {
 	test.Helper()

@@ -128,7 +128,8 @@ of connector it is. In addition, the following should be noted:
 - If the rune specified could not be found in your TUI style entry, then -1 will be returned instead.
 
 Example:
-    index := getConnectorIndexByCharacter('│', styleEntry)
+
+	index := getConnectorIndexByCharacter('│', styleEntry)
 */
 func getConnectorIndexByCharacter(sourceCharacter rune, styleEntry types.TuiStyleEntryType) int {
 	connectorIndex := -1
@@ -176,7 +177,8 @@ existing connections are present. In addition, the following should be noted:
 - If the connector described could not be determined, then -1 will be returned instead.
 
 Example:
-    index := getConnectorIndexByConnections(true, true, false, false)
+
+	index := getConnectorIndexByConnections(true, true, false, false)
 */
 func getConnectorIndexByConnections(isConnectedTop bool, isConnectedBottom bool, isConnectedLeft bool, isConnectedRight bool) int {
 	connectorIndex := -1
@@ -204,7 +206,7 @@ func getConnectorIndexByConnections(isConnectedTop bool, isConnectedBottom bool,
 		connectorIndex = lowerRightConnector
 	}
 	return connectorIndex
-	}
+}
 
 /*
 getConnectorCharacterByIndex is a method which obtains a connector character based on the connector index
@@ -213,7 +215,8 @@ and the TUI style provided. In addition, the following should be noted:
 - If the connector described could not be determined, then a NullRune will be returned instead.
 
 Example:
-    char := getConnectorCharacterByIndex(horizontalConnector, styleEntry)
+
+	char := getConnectorCharacterByIndex(horizontalConnector, styleEntry)
 */
 func getConnectorCharacterByIndex(connectorIndex int, styleEntry types.TuiStyleEntryType) rune {
 	characterToReturn := constants.NullRune
@@ -261,7 +264,8 @@ combined with a vertical line, then a cross connector will be returned. In addit
 - If the two runes could not be combined together, then the source rune will be returned instead.
 
 Example:
-    combinedChar := getConnectorCharacter('─', '│', styleEntry)
+
+	combinedChar := getConnectorCharacter('─', '│', styleEntry)
 */
 func getConnectorCharacter(sourceCharacter rune, targetCharacter rune, styleEntry types.TuiStyleEntryType) rune {
 	connectorCharacter := sourceCharacter
@@ -296,7 +300,8 @@ should be noted:
 - If the line to be drawn falls outside the area of the text layer specified, then only the visible portion will be drawn.
 
 Example:
-    drawVerticalLine(layer, style, attr, 10, 5, 10, true)
+
+	drawVerticalLine(layer, style, attr, 10, 5, 10, true)
 */
 func drawVerticalLine(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, height int, isConnectorsDrawn bool) {
 	localAttributeEntry := types.NewAttributeEntry(&attributeEntry)
@@ -331,7 +336,8 @@ following should be noted:
 - If the line to be drawn falls outside the area of the text layer specified, then only the visible portion will be drawn.
 
 Example:
-    drawHorizontalLine(layer, style, attr, 10, 5, 20, true)
+
+	drawHorizontalLine(layer, style, attr, 10, 5, 20, true)
 */
 func drawHorizontalLine(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, isConnectorsDrawn bool) {
 	localAttributeEntry := types.NewAttributeEntry(&attributeEntry)
@@ -370,7 +376,8 @@ are flat shaded and do not have a raised or sunken look to them. In addition, th
 - The isInteractive option allows you to specify if the window should interact with the layer being drawn on.
 
 Example:
-    drawBorder(layer, style, attr, 5, 5, 40, 15, true)
+
+	drawBorder(layer, style, attr, 5, 5, 40, 15, true)
 */
 func drawBorder(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int, isInteractive bool) {
 	localAttributeEntry := types.NewAttributeEntry(&attributeEntry)
@@ -381,11 +388,12 @@ func drawBorder(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntry
 drawFrameLabel is a method which draws a label for a frame. The label will be automatically enclosed by characters to
 blend in with a border of a frame. In addition, the following should be noted:
 
-- If the frame label to be drawn falls outside the range of the specified layer, then only the visible portion will be
-  drawn.
+  - If the frame label to be drawn falls outside the range of the specified layer, then only the visible portion will be
+    drawn.
 
 Example:
-    drawFrameLabel(layer, style, "System Status", 10, 5)
+
+	drawFrameLabel(layer, style, "System Status", 10, 5)
 */
 func drawFrameLabel(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, label string, xLocation int, yLocation int) {
 	attributeEntry := types.NewAttributeEntry()
@@ -409,7 +417,8 @@ are flat shaded and do not have a raised or sunken look to them. In addition, th
 - The isInteractive option allows you to specify if the window should interact with the layer being drawn on.
 
 Example:
-    drawFrame(layer, style, attr, constants.FrameStyleRaised, 5, 5, 40, 15, true)
+
+	drawFrame(layer, style, attr, constants.FrameStyleRaised, 5, 5, 40, 15, true)
 */
 func drawFrame(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, frameStyle int, xLocation int, yLocation int, width int, height int, isInteractive bool) {
 	localAttributeEntry := types.NewAttributeEntry(&attributeEntry)
@@ -513,7 +522,8 @@ entire area the window surrounds gets filled with a solid background color. In a
 - The isInteractive option allows you to specify if the window should interact with the layer being drawn on.
 
 Example:
-    drawWindow(layer, style, attr, 10, 5, 50, 20, true)
+
+	drawWindow(layer, style, attr, 10, 5, 50, 20, true)
 */
 func drawWindow(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int, isInteractive bool) {
 	localAttributeEntry := types.NewAttributeEntry(&attributeEntry)
@@ -540,13 +550,14 @@ which darken whatever text layers are underneath it by a specified degree. In ad
 
 - The alpha value can range from 0.0 (no shadow) to 1.0 (totally black).
 
-- If the shadow is drawn over a non-null (non-empty) character, it applies an in-layer shadow effect (i.e., darkens the
-  existing character).
+  - If the shadow is drawn over a non-null (non-empty) character, it applies an in-layer shadow effect (i.e., darkens the
+    existing character).
 
 - If the shadow is drawn over an empty area, it keeps the current behavior (drawing the solid shadow color).
 
 Example:
-    drawShadow(layer, attr, 12, 6, 50, 20, 0.5)
+
+	drawShadow(layer, attr, 12, 6, 50, 20, 0.5)
 */
 func drawShadow(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int, alphaValue float32) {
 	localAttributeEntry := types.NewAttributeEntry(&attributeEntry)
@@ -628,7 +639,8 @@ noted:
 - If the area to fill falls outside the range of the specified layer, then only the visible portion will be filled.
 
 Example:
-    fillArea(layer, attr, "*", 0, 0, 80, 24, 0)
+
+	fillArea(layer, attr, "*", 0, 0, 80, 24, 0)
 */
 func fillArea(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, fillCharacters string, xLocation int, yLocation int, width int, height int, startingControlLocation int) {
 	currentFillCharacterIndex := 0
@@ -685,7 +697,8 @@ fillLayer is a method which fills an entire layer with characters of your choice
 layer with repeating text, simply provide the string you wish to repeat.
 
 Example:
-    fillLayer(layer, attr, " ")
+
+	fillLayer(layer, attr, " ")
 */
 func fillLayer(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, fillCharacters string) {
 	fillArea(layerEntry, attributeEntry, fillCharacters, 0, 0, layerEntry.Width, layerEntry.Height, constants.NullCellControlLocation)
@@ -699,7 +712,8 @@ noted:
 - The alpha value can range from 0.0 (totally dark) to 1.0 (no difference).
 
 Example:
-    darkEntry := GetDarkenedCharacterEntry(entry, 0.5)
+
+	darkEntry := GetDarkenedCharacterEntry(entry, 0.5)
 */
 func GetDarkenedCharacterEntry(characterEntry *types.CharacterEntryType, alphaValue float32) types.CharacterEntryType {
 	var newCharacterEntry = types.NewCharacterEntry(characterEntry)
@@ -716,11 +730,12 @@ the following should be noted:
 
 - The percent change can range from 0.0 (totally dark) to 1.0 (no difference).
 
-- If you pass in a percent change of less than 0.0 or greater than 1.0, a panic will be generated to fail as fast as
-  possible.
+  - If you pass in a percent change of less than 0.0 or greater than 1.0, a panic will be generated to fail as fast as
+    possible.
 
 Example:
-    darkColor := GetDarkenedColor(constants.ColorWhite, 0.5)
+
+	darkColor := GetDarkenedColor(constants.ColorWhite, 0.5)
 */
 func GetDarkenedColor(color constants.ColorType, percentChange float32) constants.ColorType {
 	var redColorIndex int32

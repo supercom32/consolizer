@@ -14,10 +14,11 @@ TestRadioButtonDefaultState is a test which verifies that a radio button control
 default (unselected) state.
 
 Example:
-    Expected Inputs:
-        A radio button added to a layer with isSelected set to false.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the unselected character.
+
+	Expected Inputs:
+	    A radio button added to a layer with isSelected set to false.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the unselected character.
 */
 func TestRadioButtonDefaultState(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -40,10 +41,11 @@ TestRadioButtonSelectedState is a test which verifies that a radio button contro
 selected state.
 
 Example:
-    Expected Inputs:
-        A radio button added to a layer with isSelected set to true.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the selected character.
+
+	Expected Inputs:
+	    A radio button added to a layer with isSelected set to true.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the selected character.
 */
 func TestRadioButtonSelectedState(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -66,10 +68,11 @@ TestRadioButtonGroup is a test which verifies that only one radio button within 
 a time.
 
 Example:
-    Expected Inputs:
-        Three radio buttons added to the same group ID.
-    Expected Outputs:
-        Only the first radio button is reported as selected, and the others are false.
+
+	Expected Inputs:
+	    Three radio buttons added to the same group ID.
+	Expected Outputs:
+	    Only the first radio button is reported as selected, and the others are false.
 */
 func TestRadioButtonGroup(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -107,10 +110,11 @@ func TestRadioButtonGroup(test *testing.T) {
 TestRadioButtonMultipleGroups is a test which verifies that radio buttons in different groups operate independently.
 
 Example:
-    Expected Inputs:
-        Two groups of radio buttons, each with two buttons.
-    Expected Outputs:
-        One button in each group can be selected simultaneously without affecting the other group.
+
+	Expected Inputs:
+	    Two groups of radio buttons, each with two buttons.
+	Expected Outputs:
+	    One button in each group can be selected simultaneously without affecting the other group.
 */
 func TestRadioButtonMultipleGroups(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -154,10 +158,11 @@ TestRadioButtonChangeSelection is a test which verifies that selecting a new rad
 selection state of all buttons in that group.
 
 Example:
-    Expected Inputs:
-        A group of two buttons where the selection is programmatically changed from the first to the second.
-    Expected Outputs:
-        The first button becomes unselected and the second button becomes selected.
+
+	Expected Inputs:
+	    A group of two buttons where the selection is programmatically changed from the first to the second.
+	Expected Outputs:
+	    The first button becomes unselected and the second button becomes selected.
 */
 func TestRadioButtonChangeSelection(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -203,10 +208,11 @@ TestRadioButtonGetSelected is a test which verifies that the GetSelected method 
 the selected radio button in a group.
 
 Example:
-    Expected Inputs:
-        A group of two radio buttons with the first one selected.
-    Expected Outputs:
-        GetSelected returns the alias of the first radio button.
+
+	Expected Inputs:
+	    A group of two radio buttons with the first one selected.
+	Expected Outputs:
+	    GetSelected returns the alias of the first radio button.
 */
 func TestRadioButtonGetSelected(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -239,10 +245,11 @@ TestRadioButtonDelete is a test which verifies that a radio button control can b
 parent layer.
 
 Example:
-    Expected Inputs:
-        A layer containing a single radio button that is subsequently deleted.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) for an empty layer.
+
+	Expected Inputs:
+	    A layer containing a single radio button that is subsequently deleted.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) for an empty layer.
 */
 func TestRadioButtonDelete(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -270,10 +277,11 @@ TestRadioButtonDeleteAll is a test which verifies that all radio button controls
 removed at once.
 
 Example:
-    Expected Inputs:
-        A layer containing multiple radio buttons from different groups, followed by a DeleteAll call.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) for an empty layer after all controls are removed.
+
+	Expected Inputs:
+	    A layer containing multiple radio buttons from different groups, followed by a DeleteAll call.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) for an empty layer after all controls are removed.
 */
 func TestRadioButtonDeleteAll(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -303,10 +311,11 @@ TestRadioButtonFocus is a test which verifies that a radio button control correc
 renders its focused state accordingly.
 
 Example:
-    Expected Inputs:
-        A focused radio button control added to a layer.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the radio button in its focused visual state.
+
+	Expected Inputs:
+	    A focused radio button control added to a layer.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the radio button in its focused visual state.
 */
 func TestRadioButtonFocus(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -333,10 +342,11 @@ TestRadioButtonLongLabel is a test which verifies that a radio button with a lon
 even if it extends beyond standard screen boundaries.
 
 Example:
-    Expected Inputs:
-        A radio button with a very long label string.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) and no panics occur during rendering.
+
+	Expected Inputs:
+	    A radio button with a very long label string.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) and no panics occur during rendering.
 */
 func TestRadioButtonLongLabel(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)

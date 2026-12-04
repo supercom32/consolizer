@@ -16,7 +16,8 @@ In addition, the following should be noted:
     the application's own goroutine can all read or write it concurrently.
 
 Example:
-    var history buttonHistoryType
+
+	var history buttonHistoryType
 */
 type buttonHistoryType struct {
 	mutex       sync.Mutex
@@ -32,7 +33,8 @@ the following should be noted:
     the reverse direction elsewhere and would risk a deadlock.
 
 Example:
-    buttonHistory.set("layer1", "myButton")
+
+	buttonHistory.set("layer1", "myButton")
 */
 func (shared *buttonHistoryType) set(layerAlias string, buttonAlias string) {
 	shared.mutex.Lock()
@@ -45,7 +47,8 @@ func (shared *buttonHistoryType) set(layerAlias string, buttonAlias string) {
 clear is a method which erases the currently recorded button press, if any.
 
 Example:
-    buttonHistory.clear()
+
+	buttonHistory.clear()
 */
 func (shared *buttonHistoryType) clear() {
 	shared.set("", "")
@@ -55,7 +58,8 @@ func (shared *buttonHistoryType) clear() {
 get is a method which returns the currently recorded button press without clearing it.
 
 Example:
-    layerAlias, buttonAlias := buttonHistory.get()
+
+	layerAlias, buttonAlias := buttonHistory.get()
 */
 func (shared *buttonHistoryType) get() (string, string) {
 	shared.mutex.Lock()
@@ -68,7 +72,8 @@ getAndClear is a method which returns the currently recorded button press and cl
 that no other goroutine can observe or overwrite the value in between the read and the clear.
 
 Example:
-    layerAlias, buttonAlias := buttonHistory.getAndClear()
+
+	layerAlias, buttonAlias := buttonHistory.getAndClear()
 */
 func (shared *buttonHistoryType) getAndClear() (string, string) {
 	shared.mutex.Lock()
@@ -84,7 +89,8 @@ func (shared *buttonHistoryType) getAndClear() (string, string) {
 buttonHistory is a variable which stores the last recorded button press information.
 
 Example:
-    buttonHistory.set("layer1", "myButton")
+
+	buttonHistory.set("layer1", "myButton")
 */
 var buttonHistory buttonHistoryType
 
@@ -97,7 +103,8 @@ var buttonPressOrigin *types.ButtonEntryType
 ButtonInstanceType is a structure which represents an instance of a button control.
 
 Example:
-    var buttonInstance ButtonInstanceType
+
+	var buttonInstance ButtonInstanceType
 */
 type ButtonInstanceType struct {
 	BaseControlInstanceType
@@ -107,7 +114,8 @@ type ButtonInstanceType struct {
 buttonType is a structure which provides the global namespace for button management operations.
 
 Example:
-    var button buttonType
+
+	var button buttonType
 */
 type buttonType struct{}
 
@@ -122,7 +130,8 @@ var buttonRegistry = memory.NewControlMemoryManager[types.ButtonEntryType]()
 Delete is a method which removes a button instance from its memory manager.
 
 Example:
-    button.Delete()
+
+	button.Delete()
 */
 func (shared *ButtonInstanceType) Delete() *ButtonInstanceType {
 	defer lockUIState()()
@@ -137,7 +146,8 @@ and to clear this state, you must call the GetPressed method. In addition, the f
 - If buttonHistory matches the current button, the state is cleared and true is returned.
 
 Example:
-    isPressed := button.IsPressed()
+
+	isPressed := button.IsPressed()
 */
 func (shared *ButtonInstanceType) IsPressed() bool {
 	defer lockUIState()()
@@ -161,7 +171,8 @@ empty values for the layer and button alias are returned instead. In addition, t
 - If any button is successfully returned, the pressed state is automatically cleared.
 
 Example:
-    layerAlias, buttonAlias := button.GetPressed()
+
+	layerAlias, buttonAlias := button.GetPressed()
 */
 func (shared *ButtonInstanceType) GetPressed() (string, string) {
 	defer lockUIState()()
@@ -176,7 +187,8 @@ func (shared *ButtonInstanceType) GetPressed() (string, string) {
 IsStatePressed is a method which checks the current internal pressed state of the button.
 
 Example:
-    isStatePressed := button.IsStatePressed()
+
+	isStatePressed := button.IsStatePressed()
 */
 func (shared *ButtonInstanceType) IsStatePressed() bool {
 	defer lockUIState()()
@@ -205,21 +217,22 @@ which will allow you to read or manipulate the properties for it. The Style of t
 style entry passed in. If you wish to remove a button from a text layer, simply call 'DeleteButton'. In addition, the
 following should be noted:
 
-- Buttons are not drawn physically to the text layer provided. Instead they are rendered to the terminal at the same
-  time when the text layer is rendered. This allows you to create buttons without actually overwriting the text layer
-  data under it.
+  - Buttons are not drawn physically to the text layer provided. Instead they are rendered to the terminal at the same
+    time when the text layer is rendered. This allows you to create buttons without actually overwriting the text layer
+    data under it.
 
-- If the button to be drawn falls outside the range of the provided layer, then only the visible portion of the button
-  will be drawn.
+  - If the button to be drawn falls outside the range of the provided layer, then only the visible portion of the button
+    will be drawn.
 
-- If the width of your button is less than the length of your button label, then the width will automatically
-  default to the width of your button label.
+  - If the width of your button is less than the length of your button label, then the width will automatically
+    default to the width of your button label.
 
-- If the height of your button is less than 3 characters high, then the height will automatically default to the
-  minimum of 3 characters.
+  - If the height of your button is less than 3 characters high, then the height will automatically default to the
+    minimum of 3 characters.
 
 Example:
-    buttonInstance := Button.Add("layer1", "btn1", "Submit", style, 10, 5, 20, 3, true)
+
+	buttonInstance := Button.Add("layer1", "btn1", "Submit", style, 10, 5, 20, 3, true)
 */
 func (shared *buttonType) Add(layerAlias string, buttonAlias string, buttonLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isEnabled bool) ButtonInstanceType {
 	defer lockUIState()()
@@ -270,7 +283,8 @@ Delete is a method which removes a button from a text layer. In addition, the fo
 - If you attempt to delete a button which does not exist, then the request will simply be ignored.
 
 Example:
-    Button.Delete("layer1", "btn1")
+
+	Button.Delete("layer1", "btn1")
 */
 func (shared *buttonType) Delete(layerAlias string, buttonAlias string) {
 	defer lockUIState()()
@@ -282,7 +296,8 @@ func (shared *buttonType) Delete(layerAlias string, buttonAlias string) {
 DeleteAll is a method which deletes all buttons on a given text layer.
 
 Example:
-    Button.DeleteAll("layer1")
+
+	Button.DeleteAll("layer1")
 */
 func (shared *buttonType) DeleteAll(layerAlias string) {
 	defer lockUIState()()
@@ -293,7 +308,8 @@ func (shared *buttonType) DeleteAll(layerAlias string) {
 drawOnLayer is a method which draws all buttons on a given text layer.
 
 Example:
-    Button.drawOnLayer(myLayer)
+
+	Button.drawOnLayer(myLayer)
 */
 func (shared *buttonType) drawOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -394,7 +410,8 @@ updateStates is a method which updates the state of all buttons. This needs to b
 occurs so that changes in button state are reflected to the user as quickly as possible.
 
 Example:
-    isUpdateNeeded := Button.updateStates(true)
+
+	isUpdateNeeded := Button.updateStates(true)
 */
 func (shared *buttonType) updateStates(isMouseTriggered bool) bool {
 	if isMouseTriggered {
@@ -447,7 +464,8 @@ the following should be noted:
     immediately before each entry is touched.
 
 Example:
-    isUpdateRequired := Button.clearAllPressedButtons()
+
+	isUpdateRequired := Button.clearAllPressedButtons()
 */
 func (shared *buttonType) clearAllPressedButtons() bool {
 	isUpdateRequired := false

@@ -39,7 +39,8 @@ MarshalJSON is a method which serializes an attribute entry to JSON. In addition
 - Used for saving and loading attribute configurations.
 
 Example:
-    jsonData, err := attributeEntry.MarshalJSON()
+
+	jsonData, err := attributeEntry.MarshalJSON()
 */
 func (shared AttributeEntryType) MarshalJSON() ([]byte, error) {
 	j, err := json.Marshal(struct {
@@ -98,7 +99,8 @@ following should be noted:
 - Panics if JSON marshaling fails.
 
 Example:
-    jsonString := attributeEntry.GetEntryAsJsonDump()
+
+	jsonString := attributeEntry.GetEntryAsJsonDump()
 */
 func (shared AttributeEntryType) GetEntryAsJsonDump() string {
 	j, err := json.Marshal(shared)
@@ -118,7 +120,8 @@ NewAttributeEntry is a constructor which creates a new attribute entry. In addit
 - Sets up all visual and control-specific attributes.
 
 Example:
-    attributeEntry := NewAttributeEntry(&existingAttributeEntry)
+
+	attributeEntry := NewAttributeEntry(&existingAttributeEntry)
 */
 func NewAttributeEntry(existingAttributeEntry ...*AttributeEntryType) AttributeEntryType {
 	var attributeEntry AttributeEntryType

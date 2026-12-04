@@ -16,10 +16,11 @@ const TEXTBOX_TEST_SUITE_NAME = "textbox"
 TestTextboxMultiline is a test which verifies that a multiline textbox correctly renders several lines of text.
 
 Example:
-    Expected Inputs:
-        A multiline textbox where multiple lines of text are programmatically inserted.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing multiple lines of rendered text.
+
+	Expected Inputs:
+	    A multiline textbox where multiple lines of text are programmatically inserted.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing multiple lines of rendered text.
 */
 func TestTextboxMultiline(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -49,10 +50,11 @@ TestTextboxLongLine is a test which verifies that a textbox correctly handles an
 exceeds its visible width.
 
 Example:
-    Expected Inputs:
-        A textbox containing a line of text longer than 20 characters.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing horizontally scrolled or truncated text.
+
+	Expected Inputs:
+	    A textbox containing a line of text longer than 20 characters.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing horizontally scrolled or truncated text.
 */
 func TestTextboxLongLine(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -82,10 +84,11 @@ TestTextboxTallLine is a test which verifies that a textbox correctly handles an
 contains more lines than its visible height.
 
 Example:
-    Expected Inputs:
-        A textbox containing more than 4 lines of text.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing vertically scrolled text.
+
+	Expected Inputs:
+	    A textbox containing more than 4 lines of text.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing vertically scrolled text.
 */
 func TestTextboxTallLine(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -118,10 +121,11 @@ TestTextboxLongAndTall is a test which verifies that a textbox correctly handles
 its width and its height.
 
 Example:
-    Expected Inputs:
-        A textbox with long lines and many rows of text.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing both horizontal and vertical scrolling.
+
+	Expected Inputs:
+	    A textbox with long lines and many rows of text.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing both horizontal and vertical scrolling.
 */
 func TestTextboxLongAndTall(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -153,10 +157,11 @@ func TestTextboxLongAndTall(test *testing.T) {
 TestTextboxLineBreak is a test which verifies that a textbox correctly handles explicit line break commands.
 
 Example:
-    Expected Inputs:
-        A focused textbox where an "enter" keystroke is simulated.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing a new line inserted at the cursor.
+
+	Expected Inputs:
+	    A focused textbox where an "enter" keystroke is simulated.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing a new line inserted at the cursor.
 */
 func TestTextboxLineBreak(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -191,10 +196,11 @@ TestTextboxDeleting is a test which verifies that deleting characters in a textb
 data and rendering.
 
 Example:
-    Expected Inputs:
-        A textbox where multiple "delete" commands are executed at specific cursor positions.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) with characters removed as expected.
+
+	Expected Inputs:
+	    A textbox where multiple "delete" commands are executed at specific cursor positions.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) with characters removed as expected.
 */
 func TestTextboxDeleting(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -224,10 +230,11 @@ TestTextboxHome is a test which verifies that the "home" key correctly moves the
 line in the textbox.
 
 Example:
-    Expected Inputs:
-        A focused textbox where the "home" command is simulated after moving to the end of a line.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the cursor at column 0.
+
+	Expected Inputs:
+	    A focused textbox where the "home" command is simulated after moving to the end of a line.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the cursor at column 0.
 */
 func TestTextboxHome(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -259,14 +266,15 @@ horizontal viewport scroll, line split, end key) so the wide-rune reconciliation
 plain-text editing.
 
 Example:
-    Expected Inputs:
-        A width 10, height 3 textbox into which "abcdefghijkl" is typed, then "home", "enter", "end".
-    Expected Outputs:
-        After "abcdefghijkl": single line [a..l space], CursorXLocation 12, CursorYLocation 0,
-        ViewportXLocation 3, ViewportYLocation 0.
-        After "home": CursorXLocation 0, ViewportXLocation 0.
-        After "enter": two lines, CursorYLocation 1, CursorXLocation 0.
-        After "end": CursorXLocation 12, ViewportXLocation 3, and the rendered screen matches the master image.
+
+	Expected Inputs:
+	    A width 10, height 3 textbox into which "abcdefghijkl" is typed, then "home", "enter", "end".
+	Expected Outputs:
+	    After "abcdefghijkl": single line [a..l space], CursorXLocation 12, CursorYLocation 0,
+	    ViewportXLocation 3, ViewportYLocation 0.
+	    After "home": CursorXLocation 0, ViewportXLocation 0.
+	    After "enter": two lines, CursorYLocation 1, CursorXLocation 0.
+	    After "end": CursorXLocation 12, ViewportXLocation 3, and the rendered screen matches the master image.
 */
 func TestTextboxAsciiCharacterization(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -310,13 +318,14 @@ TestTextboxCjkInsertDeleteBackspace is a test which verifies that inserting, bac
 wide CJK runes in a multiline textbox operates one rune at a time and never leaves a half rune behind.
 
 Example:
-    Expected Inputs:
-        A width 12 textbox: type "中文", "enter", "字符", then "backspace", then "home" "delete".
-    Expected Outputs:
-        After typing: TextData [[中 文 space] [字 符 space]].
-        After "backspace": the trailing 符 on line 2 is removed, leaving [字 space] with CursorXLocation 1,
-        CursorYLocation 1.
-        After "home" then "delete": the leading 字 on line 2 is removed, leaving [中 文 space] and [space].
+
+	Expected Inputs:
+	    A width 12 textbox: type "中文", "enter", "字符", then "backspace", then "home" "delete".
+	Expected Outputs:
+	    After typing: TextData [[中 文 space] [字 符 space]].
+	    After "backspace": the trailing 符 on line 2 is removed, leaving [字 space] with CursorXLocation 1,
+	    CursorYLocation 1.
+	    After "home" then "delete": the leading 字 on line 2 is removed, leaving [中 文 space] and [space].
 */
 func TestTextboxCjkInsertDeleteBackspace(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -397,12 +406,13 @@ TestTextboxCjkWordWrap is a test which verifies that with word wrap on every pro
 and no wrapped line ends on a half rune.
 
 Example:
-    Expected Inputs:
-        A width 10 textbox with word wrap enabled whose single line is "中文 中文中文 中文中文中文" (spaces between
-        groups), which is 22 printed columns.
-    Expected Outputs:
-        wrapTextToWidth returns more than one line, each of printed width at most 10, and concatenating every
-        wrapped line's non-space runes preserves the original non-space runes in order.
+
+	Expected Inputs:
+	    A width 10 textbox with word wrap enabled whose single line is "中文 中文中文 中文中文中文" (spaces between
+	    groups), which is 22 printed columns.
+	Expected Outputs:
+	    wrapTextToWidth returns more than one line, each of printed width at most 10, and concatenating every
+	    wrapped line's non-space runes preserves the original non-space runes in order.
 */
 func TestTextboxCjkWordWrap(test *testing.T) {
 	_, _, _, _ = CommonTestSetup(test)
@@ -434,13 +444,14 @@ TestTextboxCjkClickCoordinates is a test which verifies that a mouse click on th
 resolves to that rune's index and that a click past the end of a line clamps to the last rune index.
 
 Example:
-    Expected Inputs:
-        A width 10 textbox at layer position (2,2) whose single line is the rune slice for "中文字 "; a click at
-        screen column 3 (the trailing half of the leading 中) and a click at screen column 10 (past the text).
-    Expected Outputs:
-        Screen cells for 中 (columns 2 and 3) both report CellControlId 0; cells for 文 (columns 4 and 5) both
-        report CellControlId 1. The column 3 click sets CursorXLocation 0, CursorYLocation 0. The column 10
-        click clamps CursorXLocation to 3 (len(line) minus one).
+
+	Expected Inputs:
+	    A width 10 textbox at layer position (2,2) whose single line is the rune slice for "中文字 "; a click at
+	    screen column 3 (the trailing half of the leading 中) and a click at screen column 10 (past the text).
+	Expected Outputs:
+	    Screen cells for 中 (columns 2 and 3) both report CellControlId 0; cells for 文 (columns 4 and 5) both
+	    report CellControlId 1. The column 3 click sets CursorXLocation 0, CursorYLocation 0. The column 10
+	    click clamps CursorXLocation to 3 (len(line) minus one).
 */
 func TestTextboxCjkClickCoordinates(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -475,10 +486,11 @@ TestTextboxCjkVerticalScrollUnaffected is a test which verifies that wide runes 
 vertical scrollbar ceiling, which depends only on the number of lines.
 
 Example:
-    Expected Inputs:
-        A width 6, height 4 textbox with eight lines, each the rune slice for "中文中".
-    Expected Outputs:
-        The vertical scrollbar MaxScrollValue equals len(TextData) minus Height, which is 4.
+
+	Expected Inputs:
+	    A width 6, height 4 textbox with eight lines, each the rune slice for "中文中".
+	Expected Outputs:
+	    The vertical scrollbar MaxScrollValue equals len(TextData) minus Height, which is 4.
 */
 func TestTextboxCjkVerticalScrollUnaffected(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -501,12 +513,13 @@ TestTextboxCjkCursorRendering is a test which pins the policy that a cursor sitt
 that rune's columns with the cursor colours.
 
 Example:
-    Expected Inputs:
-        A width 10 focused textbox whose single line is the rune slice for "中文字 " with CursorXLocation 1
-        (on the second ideograph).
-    Expected Outputs:
-        The rendered lead cell (column 4) and its placeholder cell (column 5) both carry the style's textbox
-        cursor foreground and background colours.
+
+	Expected Inputs:
+	    A width 10 focused textbox whose single line is the rune slice for "中文字 " with CursorXLocation 1
+	    (on the second ideograph).
+	Expected Outputs:
+	    The rendered lead cell (column 4) and its placeholder cell (column 5) both carry the style's textbox
+	    cursor foreground and background colours.
 */
 func TestTextboxCjkCursorRendering(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)

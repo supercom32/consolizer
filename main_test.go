@@ -14,11 +14,12 @@ import (
 TestMainStub is a test which runs manual tests for various TUI elements.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        None
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    None
 */
 func TestMainStub(test *testing.T) {
 	// testRadioButtons()
@@ -38,7 +39,8 @@ func TestMainStub(test *testing.T) {
 testProgressBar is a method which manually tests the progress bar control.
 
 Example:
-    testProgressBar()
+
+	testProgressBar()
 */
 func testProgressBar() {
 	commonResource.isDebugEnabled = false
@@ -104,7 +106,8 @@ func testProgressBar() {
 testRadioButtons is a method which manually tests the radio button control.
 
 Example:
-    testRadioButtons()
+
+	testRadioButtons()
 */
 func testRadioButtons() {
 	commonResource.isDebugEnabled = false
@@ -150,7 +153,8 @@ func testRadioButtons() {
 testTextboxes is a method which manually tests the textbox control.
 
 Example:
-    testTextboxes()
+
+	testTextboxes()
 */
 func testTextboxes() {
 	commonResource.isDebugEnabled = false
@@ -201,7 +205,8 @@ func testTextboxes() {
 testCheckboxes is a method which manually tests the checkbox control.
 
 Example:
-    testCheckboxes()
+
+	testCheckboxes()
 */
 func testCheckboxes() {
 	commonResource.isDebugEnabled = false
@@ -235,7 +240,8 @@ func testCheckboxes() {
 testDropdown is a method which manually tests the dropdown and selector controls.
 
 Example:
-    testDropdown()
+
+	testDropdown()
 */
 func testDropdown() {
 	commonResource.isDebugEnabled = false
@@ -295,7 +301,8 @@ func testDropdown() {
 testScrollBars is a method which manually tests the scroll bar control.
 
 Example:
-    testScrollBars()
+
+	testScrollBars()
 */
 func testScrollBars() {
 	commonResource.isDebugEnabled = false
@@ -344,7 +351,8 @@ func testScrollBars() {
 testSelector is a method which manually tests the selector control.
 
 Example:
-    testSelector()
+
+	testSelector()
 */
 func testSelector() {
 	commonResource.isDebugEnabled = false
@@ -390,7 +398,8 @@ func testSelector() {
 testTextField is a method which manually tests the text field control.
 
 Example:
-    testTextField()
+
+	testTextField()
 */
 func testTextField() {
 	commonResource.isDebugEnabled = false
@@ -429,7 +438,8 @@ func testTextField() {
 testWindowMovement is a method which manually tests window movement and Z-order.
 
 Example:
-    testWindowMovement()
+
+	testWindowMovement()
 */
 func testWindowMovement() {
 	commonResource.isDebugEnabled = false
@@ -461,7 +471,8 @@ func testWindowMovement() {
 testButtonPressAction is a method which manually tests button press actions and mouse status.
 
 Example:
-    testButtonPressAction()
+
+	testButtonPressAction()
 */
 func testButtonPressAction() {
 	commonResource.isDebugEnabled = false

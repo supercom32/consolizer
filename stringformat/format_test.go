@@ -13,9 +13,10 @@ TestGetRunesThatFitInColumnCountFromStart is a test which verifies that GetRunes
 budget of 0 through 5 without ever splitting the wide rune, along with the exact column count that prefix occupies.
 
 Example:
-    Expected Inputs / Outputs for []rune("A中B") (widths 1, 2, 1):
-        0 -> ("",    0) | 1 -> ("A",   1) | 2 -> ("A",    1) |
-        3 -> ("A中", 3) | 4 -> ("A中B", 4) | 5 -> ("A中B", 4)
+
+	Expected Inputs / Outputs for []rune("A中B") (widths 1, 2, 1):
+	    0 -> ("",    0) | 1 -> ("A",   1) | 2 -> ("A",    1) |
+	    3 -> ("A中", 3) | 4 -> ("A中B", 4) | 5 -> ("A中B", 4)
 */
 func TestGetRunesThatFitInColumnCountFromStart(test *testing.T) {
 	arrayOfRunes := []rune("A中B")
@@ -44,9 +45,10 @@ fits a column budget of 0 through 5 without ever splitting the wide rune, along 
 suffix occupies. It is the width mirror of TestGetRunesThatFitInColumnCountFromStart.
 
 Example:
-    Expected Inputs / Outputs for []rune("A中B") (widths 1, 2, 1):
-        0 -> ("",    0) | 1 -> ("B",   1) | 2 -> ("B",    1) |
-        3 -> ("中B", 3) | 4 -> ("A中B", 4) | 5 -> ("A中B", 4)
+
+	Expected Inputs / Outputs for []rune("A中B") (widths 1, 2, 1):
+	    0 -> ("",    0) | 1 -> ("B",   1) | 2 -> ("B",    1) |
+	    3 -> ("中B", 3) | 4 -> ("A中B", 4) | 5 -> ("A中B", 4)
 */
 func TestGetRunesThatFitInColumnCountFromEnd(test *testing.T) {
 	arrayOfRunes := []rune("A中B")
@@ -76,8 +78,9 @@ count matches the returned slice's printed width, that the count never exceeds t
 suffix widths for the same budget are consistent with one another.
 
 Example:
-    For a random []rune drawn from "abcXYZ中文字あ" and a random budget 0..20, both helpers return a slice whose
-    printed width equals the reported used count and is at most the budget.
+
+	For a random []rune drawn from "abcXYZ中文字あ" and a random budget 0..20, both helpers return a slice whose
+	printed width equals the reported used count and is at most the budget.
 */
 func TestGetRunesThatFitInColumnCountNeverSplitsWideRuneFuzz(test *testing.T) {
 	pool := []rune("abcXYZ中文字あ")
@@ -111,8 +114,9 @@ column where that rune begins, counting two columns for the wide rune, and that 
 printed width.
 
 Example:
-    Expected Inputs / Outputs for []rune("a中b"):
-        0 -> 0 | 1 -> 1 | 2 -> 3 | 3 -> 4
+
+	Expected Inputs / Outputs for []rune("a中b"):
+	    0 -> 0 | 1 -> 1 | 2 -> 3 | 3 -> 4
 */
 func TestGetColumnIndexBasedOnRuneIndex(test *testing.T) {
 	arrayOfRunes := []rune("a中b")
@@ -127,9 +131,10 @@ covering it, that a column on the trailing half of the wide rune resolves to tha
 at or past the printed width resolves to the array length.
 
 Example:
-    Expected Inputs / Outputs for []rune("a中b") (printed width 4):
-        0 -> 0 | 1 -> 1 | 2 -> 1 | 3 -> 2 | 4 -> 3 | 5 -> 3
-    Also GetRuneIndexBasedOnColumnIndex([]rune("中"), 1) -> 0
+
+	Expected Inputs / Outputs for []rune("a中b") (printed width 4):
+	    0 -> 0 | 1 -> 1 | 2 -> 1 | 3 -> 2 | 4 -> 3 | 5 -> 3
+	Also GetRuneIndexBasedOnColumnIndex([]rune("中"), 1) -> 0
 */
 func TestGetRuneIndexBasedOnColumnIndex(test *testing.T) {
 	arrayOfRunes := []rune("a中b")
@@ -145,8 +150,9 @@ GetRuneIndexBasedOnColumnIndex(runes, GetColumnIndexBasedOnRuneIndex(runes, i)) 
 length.
 
 Example:
-    For []rune("a中b") and i in 0..3, GetColumnIndexBasedOnRuneIndex gives 0,1,3,4 and GetRuneIndexBasedOnColumnIndex maps each back to
-    0,1,2,3.
+
+	For []rune("a中b") and i in 0..3, GetColumnIndexBasedOnRuneIndex gives 0,1,3,4 and GetRuneIndexBasedOnColumnIndex maps each back to
+	0,1,2,3.
 */
 func TestRuneIndexColumnRoundTrip(test *testing.T) {
 	pool := []rune("abcXYZ中文字あ")
@@ -169,10 +175,11 @@ GetMaxCharactersThatFitInStringSize and GetMaxCharactersThatFitInStringSizeRever
 column accounting cannot silently regress ASCII behaviour.
 
 Example:
-    GetMaxCharactersThatFitInStringSize("hello world", 5)      -> "hello"
-    GetMaxCharactersThatFitInStringSize("{{red}}test{{/}}", 2) -> "{{red}}te"
-    GetMaxCharactersThatFitInStringSizeReverse("hello world", 5) -> 5
-    GetMaxCharactersThatFitInStringSizeReverse("{{red}}test{{/}}", 2) -> 2
+
+	GetMaxCharactersThatFitInStringSize("hello world", 5)      -> "hello"
+	GetMaxCharactersThatFitInStringSize("{{red}}test{{/}}", 2) -> "{{red}}te"
+	GetMaxCharactersThatFitInStringSizeReverse("hello world", 5) -> 5
+	GetMaxCharactersThatFitInStringSizeReverse("{{red}}test{{/}}", 2) -> 2
 */
 func TestFitFunctionsAsciiCharacterization(test *testing.T) {
 	forwardCases := []struct {
@@ -222,9 +229,10 @@ GetFormattedString for left, right, centre and no-padding alignment as literals,
 across Phase 2's move to column-based padding.
 
 Example:
-    GetFormattedString("Hi", 5, AlignmentCenter)  -> " Hi  "
-    GetFormattedString("test", 5, AlignmentLeft)  -> "test "
-    GetFormattedString("test", 10, AlignmentCenter) -> "   test   "
+
+	GetFormattedString("Hi", 5, AlignmentCenter)  -> " Hi  "
+	GetFormattedString("test", 5, AlignmentLeft)  -> "test "
+	GetFormattedString("test", 10, AlignmentCenter) -> "   test   "
 */
 func TestFormattedRuneArrayAsciiCharacterization(test *testing.T) {
 	tableOfCases := []struct {
@@ -257,11 +265,12 @@ CJK content: left and right alignment place the whole pad on one side, centre sp
 on the right, and content wider than the target is truncated on a rune boundary rather than through a wide rune.
 
 Example:
-    GetFormattedString("中文", 10, AlignmentLeft)   -> "中文" + 6 spaces        (printed width 10)
-    GetFormattedString("中文", 10, AlignmentRight)  -> 6 spaces + "中文"        (printed width 10)
-    GetFormattedString("中文", 10, AlignmentCenter) -> 3 spaces + "中文" + 3 spaces (printed width 10)
-    GetFormattedString("中文", 11, AlignmentCenter) -> 3 spaces + "中文" + 4 spaces (odd column on the right)
-    GetFormattedString("中文字", 4, AlignmentLeft)  -> "中文"                    (rune-boundary truncation)
+
+	GetFormattedString("中文", 10, AlignmentLeft)   -> "中文" + 6 spaces        (printed width 10)
+	GetFormattedString("中文", 10, AlignmentRight)  -> 6 spaces + "中文"        (printed width 10)
+	GetFormattedString("中文", 10, AlignmentCenter) -> 3 spaces + "中文" + 3 spaces (printed width 10)
+	GetFormattedString("中文", 11, AlignmentCenter) -> 3 spaces + "中文" + 4 spaces (odd column on the right)
+	GetFormattedString("中文字", 4, AlignmentLeft)  -> "中文"                    (rune-boundary truncation)
 */
 func TestGetFormattedRuneArrayCjk(test *testing.T) {
 	assert.Equal(test, "中文      ", GetFormattedString("中文", 10, constants.AlignmentLeft), "Left CJK pad wrong.")
@@ -283,7 +292,8 @@ would keep, that the counted suffix never exceeds the budget in printed width, a
 trailing half of a wide rune.
 
 Example:
-    For "a中b" and budget 3, the fitting suffix is "中b" (3 columns) so the reverse count is 2.
+
+	For "a中b" and budget 3, the fitting suffix is "中b" (3 columns) so the reverse count is 2.
 */
 func TestFitReverseIsInverseOfFit(test *testing.T) {
 	pool := []rune("abcXYZ 中文字あ")

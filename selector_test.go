@@ -17,10 +17,11 @@ TestSelectorRandomSelection is a test which verifies that a selector control cor
 an arbitrary index.
 
 Example:
-    Expected Inputs:
-        A selector with 4 items, where the second item (index 1) is programmatically selected.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the selected item highlighted.
+
+	Expected Inputs:
+	    A selector with 4 items, where the second item (index 1) is programmatically selected.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the selected item highlighted.
 */
 func TestSelectorRandomSelection(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -49,10 +50,11 @@ TestSelectorLongList is a test which verifies that a selector control correctly 
 including the rendering of a scrollbar when necessary.
 
 Example:
-    Expected Inputs:
-        A selector with 8 items and a viewport height of 4.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing a subset of items and a scrollbar.
+
+	Expected Inputs:
+	    A selector with 8 items and a viewport height of 4.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing a subset of items and a scrollbar.
 */
 func TestSelectorLongList(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -85,10 +87,11 @@ TestGetAllItems is a test which verifies that the GetAllItems method correctly r
 from a selector control.
 
 Example:
-    Expected Inputs:
-        A selector containing 4 items with known aliases and values.
-    Expected Outputs:
-        The returned alias and value slices exactly match the expected input collections.
+
+	Expected Inputs:
+	    A selector containing 4 items with known aliases and values.
+	Expected Outputs:
+	    The returned alias and value slices exactly match the expected input collections.
 */
 func TestGetAllItems(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -127,10 +130,11 @@ TestSelectorLongListWithColors is a test which verifies that a selector control 
 contain markup tags for colorization.
 
 Example:
-    Expected Inputs:
-        A selector containing an item with "{{red}}Text{{/}}" markup.
-    Expected Outputs:
-        Screen content matches expected ANSI string (Base64 encoded) showing the item with correct color formatting.
+
+	Expected Inputs:
+	    A selector containing an item with "{{red}}Text{{/}}" markup.
+	Expected Outputs:
+	    Screen content matches expected ANSI string (Base64 encoded) showing the item with correct color formatting.
 */
 func TestSelectorLongListWithColors(test *testing.T) {
 	textStyleAlias := "red"
@@ -167,10 +171,11 @@ TestFocusSelectionInitialPosition is a test which verifies that a selector contr
 viewport position of 0.
 
 Example:
-    Expected Inputs:
-        A selector with 20 items and a viewport height of 4.
-    Expected Outputs:
-        The initial ViewportPosition is 0 and the screen content matches the default view.
+
+	Expected Inputs:
+	    A selector with 20 items and a viewport height of 4.
+	Expected Outputs:
+	    The initial ViewportPosition is 0 and the screen content matches the default view.
 */
 func TestFocusSelectionInitialPosition(test *testing.T) {
 	// Setup
@@ -212,10 +217,11 @@ TestFocusSelectionMiddleItem is a test which verifies that the FocusSelection me
 viewport position to center a selected item.
 
 Example:
-    Expected Inputs:
-        A selector with 20 items where FocusSelection is called for "Alias 10".
-    Expected Outputs:
-        The ViewportPosition is adjusted to 7 to center the 10th item (index 9) in a height-4 viewport.
+
+	Expected Inputs:
+	    A selector with 20 items where FocusSelection is called for "Alias 10".
+	Expected Outputs:
+	    The ViewportPosition is adjusted to 7 to center the 10th item (index 9) in a height-4 viewport.
 */
 func TestFocusSelectionMiddleItem(test *testing.T) {
 	// Setup
@@ -264,10 +270,11 @@ TestFocusSelectionEndItem is a test which verifies that FocusSelection correctly
 to the bottom of the list.
 
 Example:
-    Expected Inputs:
-        A selector with 20 items where FocusSelection is called for "Alias 18".
-    Expected Outputs:
-        The ViewportPosition is adjusted but correctly limited by the maximum possible value of 16.
+
+	Expected Inputs:
+	    A selector with 20 items where FocusSelection is called for "Alias 18".
+	Expected Outputs:
+	    The ViewportPosition is adjusted but correctly limited by the maximum possible value of 16.
 */
 func TestFocusSelectionEndItem(test *testing.T) {
 	// Setup
@@ -316,10 +323,11 @@ TestFocusSelectionBeginningItem is a test which verifies that FocusSelection cor
 position to 0 when an item near the start is focused.
 
 Example:
-    Expected Inputs:
-        A selector with 20 items where FocusSelection is called for "Alias 2".
-    Expected Outputs:
-        The ViewportPosition is set to 0 and not allowed to become negative.
+
+	Expected Inputs:
+	    A selector with 20 items where FocusSelection is called for "Alias 2".
+	Expected Outputs:
+	    The ViewportPosition is set to 0 and not allowed to become negative.
 */
 func TestFocusSelectionBeginningItem(test *testing.T) {
 	// Setup
@@ -366,10 +374,11 @@ TestFocusSelectionNonExistentItem is a test which verifies that FocusSelection d
 position when called with a non-existent item alias.
 
 Example:
-    Expected Inputs:
-        A selector with 20 items where FocusSelection is called for a missing alias.
-    Expected Outputs:
-        The ViewportPosition remains at its previous value.
+
+	Expected Inputs:
+	    A selector with 20 items where FocusSelection is called for a missing alias.
+	Expected Outputs:
+	    The ViewportPosition remains at its previous value.
 */
 func TestFocusSelectionNonExistentItem(test *testing.T) {
 	// Setup

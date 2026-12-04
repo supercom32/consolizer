@@ -32,7 +32,8 @@ NewFileMenuEntry is a constructor which creates a new file menu entry. In additi
 - Sets up arrays for selector aliases.
 
 Example:
-    NewFileMenuEntry()
+
+	NewFileMenuEntry()
 */
 func NewFileMenuEntry() FileMenuEntryType {
 	var fileMenuEntry FileMenuEntryType

@@ -6,9 +6,9 @@ import (
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
 	"github.com/supercom32/consolizer/types"
+	"math/rand"
 	"os"
 	"os/signal"
-	"math/rand"
 	"runtime"
 	"sync"
 	"syscall"
@@ -27,10 +27,10 @@ defaultValueType is a structure which holds common information about the current
 shared.
 */
 type defaultValueType struct {
-	screen                  tcell.Screen
-	terminalWidth           int
-	terminalHeight          int
-	isAutoSizeEnabled       bool
+	screen            tcell.Screen
+	terminalWidth     int
+	terminalHeight    int
+	isAutoSizeEnabled bool
 	// screenLayer is the last composited frame. It is only ever replaced, under displayUpdate, and its character
 	// memory is never modified in place once published. Readers rely on this: they copy screenLayer under a read
 	// lock and then read its cells without the lock, which is only safe because those cells can never change.
@@ -60,7 +60,8 @@ var commonResource defaultValueType
 GetVersion is a method which allows you to obtain the current version of the consolizer library.
 
 Example:
-    version := GetVersion()
+
+	version := GetVersion()
 */
 func GetVersion() string {
 	return "1"
@@ -71,23 +72,24 @@ InitializeTerminal is a method which allows you to initialize consolizer for the
 first before any operations take place. The parameters width and height represent the display size of the terminal
 instance you wish to create. In addition, the following should be noted:
 
-- If you pass in a negative value for either width or height, or a value of zero while the physical terminal size
-  cannot be detected, a panic will be generated to fail as fast as possible.
+  - If you pass in a negative value for either width or height, or a value of zero while the physical terminal size
+    cannot be detected, a panic will be generated to fail as fast as possible.
 
-- Passing zero for both width and height enables auto size mode, where the logical drawing area starts at the
-  detected physical terminal size and is re-synchronized to match it on every later resize.
+  - Passing zero for both width and height enables auto size mode, where the logical drawing area starts at the
+    detected physical terminal size and is re-synchronized to match it on every later resize.
 
-- Passing explicit nonzero values pins the logical drawing area to that fixed size for the life of the session, so
-  later physical terminal resizes are ignored for drawing, mouse hit testing, and layer bounds purposes.
+  - Passing explicit nonzero values pins the logical drawing area to that fixed size for the life of the session, so
+    later physical terminal resizes are ignored for drawing, mouse hit testing, and layer bounds purposes.
 
-- If a previous session is still running because RestoreTerminalSettings was never called, it is torn down first,
-  exactly as RestoreTerminalSettings would. Its background goroutines are stopped and waited for, and its screen is
-  released, before any shared state is replaced. Without this, those goroutines would keep running against the new
-  session and race its setup. When there is no previous session, or it was already restored, this step does
-  nothing.
+  - If a previous session is still running because RestoreTerminalSettings was never called, it is torn down first,
+    exactly as RestoreTerminalSettings would. Its background goroutines are stopped and waited for, and its screen is
+    released, before any shared state is replaced. Without this, those goroutines would keep running against the new
+    session and race its setup. When there is no previous session, or it was already restored, this step does
+    nothing.
 
 Example:
-    InitializeTerminal(80, 25)
+
+	InitializeTerminal(80, 25)
 */
 func InitializeTerminal(width int, height int) {
 	RestoreTerminalSettings()
@@ -149,7 +151,8 @@ func InitializeTerminal(width int, height int) {
 setupPeriodicEventUpdater is a method which is a background method that updates periodic events.
 
 Example:
-    go setupPeriodicEventUpdater()
+
+	go setupPeriodicEventUpdater()
 */
 func setupPeriodicEventUpdater() {
 	defer commonResource.eventGoroutines.Done()
@@ -169,7 +172,8 @@ setupEventUpdater is a method which is a background method that monitors all eve
 When an event is detected, it is recorded and monitoring continues.
 
 Example:
-    go setupEventUpdater()
+
+	go setupEventUpdater()
 */
 func setupEventUpdater() {
 	defer commonResource.eventGoroutines.Done()
@@ -189,7 +193,8 @@ gracefully. This means all terminal settings should be reset back to normal if a
 or if the process is killed.
 
 Example:
-    setupCloseHandler()
+
+	setupCloseHandler()
 */
 func setupCloseHandler() {
 	// signal.Notify does not block waiting to deliver: an unbuffered channel not ready to receive at the exact
@@ -211,15 +216,16 @@ since setupEventUpdater and setupPeriodicEventUpdater call into the screen (SetC
 and periodic tick, and Fini frees the screen's internal buffers without their knowledge, so a still-running redraw
 racing that teardown can crash inside tcell with an out-of-range index. In addition, the following should be noted:
 
-- This does real work in debug mode too, not just with a real screen: InitializeTerminal creates updateDisplayChannel
-  unconditionally and spawns both background goroutines unconditionally, so a debug-mode session left un-restored
-  would otherwise leak them into whatever runs next in the same process.
+  - This does real work in debug mode too, not just with a real screen: InitializeTerminal creates updateDisplayChannel
+    unconditionally and spawns both background goroutines unconditionally, so a debug-mode session left un-restored
+    would otherwise leak them into whatever runs next in the same process.
 
-- Safe to call more than once, for example once from RestoreTerminalSettings and once from the signal handler
-  installed by setupCloseHandler: later callers simply block until the first call's shutdown has completed.
+  - Safe to call more than once, for example once from RestoreTerminalSettings and once from the signal handler
+    installed by setupCloseHandler: later callers simply block until the first call's shutdown has completed.
 
 Example:
-    stopEventGoroutines()
+
+	stopEventGoroutines()
 */
 func stopEventGoroutines() {
 	commonResource.eventGoroutinesStopOnce.Do(func() {
@@ -265,14 +271,15 @@ RestoreTerminalSettings is a method which allows the user to gracefully return t
 This should be called once your application is finished using consolizer so that the users terminal environment is not
 left in a bad state. In addition, the following should be noted:
 
-- Safe to call more than once, and safe to call concurrently with itself, with the signal handler installed by
-  setupCloseHandler, or with any other goroutine still calling UpdateDisplay, RefreshDisplay, or DrawLayerToScreen: the
-  teardown below runs under displayUpdate, the same lock those methods take, and marks the session terminated before
-  releasing it, so only the first caller ever reaches Fini and every screen-touching call after it becomes a no-op
-  instead of racing tcell's teardown.
+  - Safe to call more than once, and safe to call concurrently with itself, with the signal handler installed by
+    setupCloseHandler, or with any other goroutine still calling UpdateDisplay, RefreshDisplay, or DrawLayerToScreen: the
+    teardown below runs under displayUpdate, the same lock those methods take, and marks the session terminated before
+    releasing it, so only the first caller ever reaches Fini and every screen-touching call after it becomes a no-op
+    instead of racing tcell's teardown.
 
 Example:
-    RestoreTerminalSettings()
+
+	RestoreTerminalSettings()
 */
 func RestoreTerminalSettings() {
 	stopEventGoroutines()
@@ -297,7 +304,8 @@ func RestoreTerminalSettings() {
 getOsType is a method which allows you to obtain the type of operating system currently running.
 
 Example:
-    osType := getOsType()
+
+	osType := getOsType()
 */
 func getOsType() int {
 	os := runtime.GOOS
@@ -317,7 +325,8 @@ func getOsType() int {
 GetTerminalSize is a method which allows you to obtain width and height of the current terminal characters.
 
 Example:
-    width, height := GetTerminalSize()
+
+	width, height := GetTerminalSize()
 */
 func GetTerminalSize() (int, int) {
 	return commonResource.screen.Size()
@@ -369,7 +378,8 @@ text attributes on the fly (color, bold, etc). In addition, the following should
 - This method expects you to pass in a textStyleEntry type obtained by calling consolizer.NewTextStyle.
 
 Example:
-    AddTextStyle("MyStyle", myStyleEntry)
+
+	AddTextStyle("MyStyle", myStyleEntry)
 */
 func AddTextStyle(textStyleAlias string, textStyleEntry types.TextCellStyleEntryType) {
 	textStyleRegistry.Add(textStyleAlias, &textStyleEntry)
@@ -382,7 +392,8 @@ following should be noted:
 - If you attempt to delete an entry that does not exist, then no operation will be performed.
 
 Example:
-    DeleteTextStyle("MyStyle")
+
+	DeleteTextStyle("MyStyle")
 */
 func DeleteTextStyle(textStyleAlias string) {
 	validateTextStyleExists(textStyleAlias)
@@ -395,7 +406,8 @@ text. By configuring attributes for your text style entry and adding your entry 
 can be used to switch between dialog printing styles automatically.
 
 Example:
-    myTextStyleEntry := consolizer.NewTextStyle()
+
+	myTextStyleEntry := consolizer.NewTextStyle()
 */
 func NewTextStyle() types.TextCellStyleEntryType {
 	return types.NewTextCellStyleEntry()
@@ -405,7 +417,8 @@ func NewTextStyle() types.TextCellStyleEntryType {
 NewImageStyle is a constructor which allows you to obtain a new image style entry.
 
 Example:
-    myImageStyle := NewImageStyle()
+
+	myImageStyle := NewImageStyle()
 */
 func NewImageStyle() types.ImageStyleEntryType {
 	return types.NewImageStyleEntry()
@@ -415,7 +428,8 @@ func NewImageStyle() types.ImageStyleEntryType {
 NewTransitionStyle is a constructor which allows you to obtain a new transition style entry.
 
 Example:
-    myTransitionStyle := NewTransitionStyle()
+
+	myTransitionStyle := NewTransitionStyle()
 */
 func NewTransitionStyle() types.TransitionStyleEntryType {
 	return types.NewTransitionStyleEntry()
@@ -426,7 +440,8 @@ NewTuiStyleEntry is a constructor which allows you to obtain a new style entry w
 controls and other TUI drawing operations should occur.
 
 Example:
-    myTuiStyleEntry := consolizer.NewTuiStyleEntry()
+
+	myTuiStyleEntry := consolizer.NewTuiStyleEntry()
 */
 func NewTuiStyleEntry() types.TuiStyleEntryType {
 	return types.NewTuiStyleEntry()
@@ -437,7 +452,8 @@ NewSelectionEntry is a constructor which allows you to obtain an entry used for 
 available for a given menu prompt.
 
 Example:
-    selectionEntry := consolizer.NewSelectionEntry()
+
+	selectionEntry := consolizer.NewSelectionEntry()
 */
 func NewSelectionEntry() types.SelectionEntryType {
 	return types.NewSelectionEntry()
@@ -451,7 +467,8 @@ addition, the following should be noted:
 - An asset list can contain multiple asset types.
 
 Example:
-    assetList := consolizer.NewAssetList()
+
+	assetList := consolizer.NewAssetList()
 */
 func NewAssetList() types.AssetListType {
 	return types.NewAssetList()
@@ -468,7 +485,8 @@ should be noted:
 - In the event that two layers have the same priority, they will be drawn in random order.
 
 Example:
-    setLayerZOrderInstance(myLayer, 10)
+
+	setLayerZOrderInstance(myLayer, 10)
 */
 func setLayerZOrderInstance(layerInstance *LayerInstanceType, zOrder int) {
 	layerEntry := layerRegistry.Get(layerInstance.layerAlias)
@@ -485,7 +503,8 @@ specified. In addition, the following should be noted:
 - If the percent change specified is outside of the RGB color range, then the color will simply bottom or max out.
 
 Example:
-    setLayerAlphaInstance(myLayer, 0.5)
+
+	setLayerAlphaInstance(myLayer, 0.5)
 */
 func setLayerAlphaInstance(layerInstance *LayerInstanceType, alphaValue float32) {
 	layerEntry := layerRegistry.Get(layerInstance.layerAlias)
@@ -501,7 +520,8 @@ noted:
 - If you specify a color index less than 0 or greater than 15 a panic will be generated to fail as fast as possible.
 
 Example:
-    color := GetColor(1)
+
+	color := GetColor(1)
 */
 func GetColor(colorIndex int) constants.ColorType {
 	validateColorIndex(colorIndex)
@@ -512,11 +532,12 @@ func GetColor(colorIndex int) constants.ColorType {
 GetRGBColor is a method which allows you to obtain a specific RGB color based on the red, green, and blue index values
 provided. In addition, the following should be noted:
 
-- If you specify a color channel index less than 0 or greater than 255 a panic will be generated to fail as fast as
-  possible.
+  - If you specify a color channel index less than 0 or greater than 255 a panic will be generated to fail as fast as
+    possible.
 
 Example:
-    color := GetRGBColor(255, 128, 0)
+
+	color := GetRGBColor(255, 128, 0)
 */
 func GetRGBColor(redColorIndex int32, greenColorIndex int32, blueColorIndex int32) constants.ColorType {
 	validateRGBColorIndex(redColorIndex, greenColorIndex, blueColorIndex)
@@ -528,7 +549,8 @@ colorLayerInstance is a method which allows you to set default colors on your sp
 index specified corresponds to the 16 color ANSI standard, where color 0 is Black and 15 is Bright White.
 
 Example:
-    colorLayerInstance(myLayer, 15, 0)
+
+	colorLayerInstance(myLayer, 15, 0)
 */
 func colorLayerInstance(layerInstance *LayerInstanceType, foregroundColorIndex int, backgroundColorIndex int) {
 	validateColorIndex(foregroundColorIndex)
@@ -543,7 +565,8 @@ colorLayerRGBInstance is a method which allows you to set default colors on your
 RGB values. This method allows you to specify colors using RGB color index values within the range of 0 to 255.
 
 Example:
-    colorLayerRGBInstance(myLayer, 255, 255, 255, 0, 0, 0)
+
+	colorLayerRGBInstance(myLayer, 255, 255, 255, 0, 0, 0)
 */
 func colorLayerRGBInstance(layerInstance *LayerInstanceType, foregroundRed int32, foregroundGreen int32, foregroundBlue int32, backgroundRed int32, backgroundGreen int32, backgroundBlue int32) {
 	foregroundColor := GetRGBColor(foregroundRed, foregroundGreen, foregroundBlue)
@@ -555,7 +578,8 @@ func colorLayerRGBInstance(layerInstance *LayerInstanceType, foregroundRed int32
 colorLayer24BitInstance is a method which allows you to color a specified layer using a 24-bit color expressed as an int32.
 
 Example:
-    colorLayer24BitInstance(myLayer, fgColor, bgColor)
+
+	colorLayer24BitInstance(myLayer, fgColor, bgColor)
 */
 func colorLayer24BitInstance(layerInstance *LayerInstanceType, foregroundColor constants.ColorType, backgroundColor constants.ColorType) {
 	layerEntry := layerRegistry.Get(layerInstance.layerAlias)
@@ -567,11 +591,12 @@ func colorLayer24BitInstance(layerInstance *LayerInstanceType, foregroundColor c
 locateLayerInstance is a method which allows you to set the default cursor location on your specified text layer for printing
 with. In addition, the following should be noted:
 
-- If you pass in a location value that falls outside the dimensions of the specified text layer, a panic will be
-  generated.
+  - If you pass in a location value that falls outside the dimensions of the specified text layer, a panic will be
+    generated.
 
 Example:
-    locateLayerInstance(myLayer, 10, 5)
+
+	locateLayerInstance(myLayer, 10, 5)
 */
 func locateLayerInstance(layerInstance *LayerInstanceType, xLocation int, yLocation int) {
 	validateLayer(layerInstance.layerAlias)
@@ -587,11 +612,12 @@ noted:
 
 - When text is written to the text layer, the cursor position is also updated to reflect its new location.
 
-- If the string to print ends up being too long to fit at its current location, then only the visible portion of your
-  text will be printed.
+  - If the string to print ends up being too long to fit at its current location, then only the visible portion of your
+    text will be printed.
 
 Example:
-    printLayerInstance(myLayer, "Hello World")
+
+	printLayerInstance(myLayer, "Hello World")
 */
 func printLayerInstance(layerInstance *LayerInstanceType, textToPrint string) {
 	layerEntry := layerRegistry.Get(layerInstance.layerAlias)
@@ -610,11 +636,12 @@ printLayer is a method which allows you to write text to a text layer directly. 
 want to write text to a text layer directly, without affecting user settings. In addition, the following should be
 noted:
 
-- If the location to print falls outside the range of the text layer, then only the visible portion of your text will
-  be rendered.
+  - If the location to print falls outside the range of the text layer, then only the visible portion of your text will
+    be rendered.
 
 Example:
-    printLayer(layerEntry, attr, 0, 0, runes)
+
+	printLayer(layerEntry, attr, 0, 0, runes)
 */
 func printLayer(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, textToPrint []rune) int {
 	layerWidth := layerEntry.Width
@@ -646,7 +673,8 @@ func printLayer(layerEntry *types.LayerEntryType, attributeEntry types.Attribute
 clearLayer is a method which allows you to empty the specified text layer of all its contents.
 
 Example:
-    clearLayer(layerEntry)
+
+	clearLayer(layerEntry)
 */
 func clearLayer(layerEntry *types.LayerEntryType) {
 	types.InitializeCharacterMemory(layerEntry)
@@ -752,7 +780,8 @@ following should be noted:
 - The new row created at the bottom of the text layer will be filled with spaces.
 
 Example:
-    scrollCharacterMemory(layerEntry)
+
+	scrollCharacterMemory(layerEntry)
 */
 func scrollCharacterMemory(layerEntry *types.LayerEntryType) [][]types.CharacterEntryType {
 	layerWidth := layerEntry.Width
@@ -777,7 +806,8 @@ In addition, the following should be noted:
 - If the location specified is outside the valid range, 0 is returned.
 
 Example:
-    char := getRuneOnLayer(layerEntry, 10, 5)
+
+	char := getRuneOnLayer(layerEntry, 10, 5)
 */
 func getRuneOnLayer(layerEntry *types.LayerEntryType, xLocation int, yLocation int) rune {
 	// validateLayerLocationByLayerEntry(layerEntry, xLocation, yLocation)
@@ -818,7 +848,8 @@ func GetCellIdUnderMouseLocation() int {
 getCellIdByLayerAlias is a method which allows you to obtain a cell ID from a given text layer by layer alias.
 
 Example:
-    cellId := getCellIdByLayerAlias("MyLayer", 10, 5)
+
+	cellId := getCellIdByLayerAlias("MyLayer", 10, 5)
 */
 func getCellIdByLayerAlias(layerAlias string, mouseXLocation int, mouseYLocation int) int {
 	validateLayer(layerAlias)
@@ -833,7 +864,8 @@ addition, the following should be noted:
 - If the location specified is outside the valid range of the text layer, then a value of -1 is returned.
 
 Example:
-    cellId := getCellIdByLayerEntry(layerEntry, 10, 5)
+
+	cellId := getCellIdByLayerEntry(layerEntry, 10, 5)
 */
 func getCellIdByLayerEntry(layerEntry *types.LayerEntryType, xLocation int, yLocation int) int {
 	returnValue := -1
@@ -953,11 +985,12 @@ func blankDeadZoneCells(baseLayerEntry *types.LayerEntryType) {
 /*
 RefreshDisplay is a method which allows you to sync the terminal screen. In addition, the following should be noted:
 
-- Once RestoreTerminalSettings has torn the screen down, this becomes a silent no-op instead of touching the freed
-  screen, so it remains safe to call from a goroutine that outlives shutdown.
+  - Once RestoreTerminalSettings has torn the screen down, this becomes a silent no-op instead of touching the freed
+    screen, so it remains safe to call from a goroutine that outlives shutdown.
 
 Example:
-    RefreshDisplay()
+
+	RefreshDisplay()
 */
 func RefreshDisplay() {
 	commonResource.displayUpdate.Lock()
@@ -976,12 +1009,13 @@ the following should be noted:
 
 - Any text layer which is marked as not visible will be ignored.
 
-- The isFinalComposite flag should only be set when rendering to the final display, since it permits sub-cell block
-  element transparency resolution which consumes transparency flags. Recursive calls for child layers always render
-  intermediate results and therefore never mark themselves as final.
+  - The isFinalComposite flag should only be set when rendering to the final display, since it permits sub-cell block
+    element transparency resolution which consumes transparency flags. Recursive calls for child layers always render
+    intermediate results and therefore never mark themselves as final.
 
 Example:
-    renderLayers(&rootLayer, aliases, true)
+
+	renderLayers(&rootLayer, aliases, true)
 */
 func renderLayers(rootLayerEntry *types.LayerEntryType, sortedLayerAliasSlice LayerAliasZOrderPairList, isFinalComposite bool) types.LayerEntryType {
 	baseLayerEntry := types.NewLayerEntry("", "", 0, 0, rootLayerEntry)
@@ -1018,7 +1052,8 @@ drawing matters, as complex controls are drawn first above basic controls. In ad
 - Tooltip hotspot zones must be drawn before FileMenu to prevent them from capturing clicks intended for file menu.
 
 Example:
-    renderControls(layerEntry)
+
+	renderControls(layerEntry)
 */
 func renderControls(currentLayerEntry types.LayerEntryType) {
 	Button.drawOnLayer(currentLayerEntry)
@@ -1045,7 +1080,8 @@ following should be noted:
 - This is useful when you do not have actual layer data and only know the alias.
 
 Example:
-    overlayLayersByLayerAlias("SrcLayer", &targetLayer)
+
+	overlayLayersByLayerAlias("SrcLayer", &targetLayer)
 */
 func overlayLayersByLayerAlias(sourceLayerAlias string, targetLayerEntry *types.LayerEntryType) {
 	validateLayer(sourceLayerAlias)
@@ -1060,7 +1096,8 @@ memory. In addition, the following should be noted:
 - If the source character memory to be drawn is outside the target, then only the visible portion will be rendered.
 
 Example:
-    copyCharacterMemory(srcMem, targetMem, 0, 0, 10, 10)
+
+	copyCharacterMemory(srcMem, targetMem, 0, 0, 10, 10)
 */
 func copyCharacterMemory(sourceCharacterMemory [][]types.CharacterEntryType, targetCharacterMemory [][]types.CharacterEntryType, xLocation, yLocation, width, height int) {
 	sourceHeight := len(sourceCharacterMemory)
@@ -1096,7 +1133,8 @@ global alpha with the cell-specific or default attribute alpha. It ensures that 
 hierarchically so that a semi-transparent layer correctly attenuates the opacity of its individual character cells.
 
 Example:
-    alpha := getEffectiveAlpha(0.5, 1.0, 0.8)
+
+	alpha := getEffectiveAlpha(0.5, 1.0, 0.8)
 */
 func getEffectiveAlpha(layerAlpha float32, defaultAlpha float32, cellAlpha float32) float32 {
 	effectiveAlpha := layerAlpha
@@ -1117,7 +1155,8 @@ the character is visible. In addition, the following should be noted:
 - The stochastic strategy relies on the global random number generator which can affect reproducibility if not seeded.
 
 Example:
-    show := shouldShowSource(0.5, constants.TransparencyStrategyStochastic, 10, 5)
+
+	show := shouldShowSource(0.5, constants.TransparencyStrategyStochastic, 10, 5)
 */
 func shouldShowSource(effectiveAlpha float32, strategy constants.TransparencyStrategy, x, y int) bool {
 	if effectiveAlpha >= 1 {
@@ -1149,16 +1188,17 @@ single rendered character entry. It calculates color transitions for foregrounds
 types like shadows and tooltips, and processes transparency flags to ensure layers are combined with visual accuracy.
 In addition, the following should be noted:
 
-- When isFinalComposite is set and a partially transparent block element cell is composited at full opacity, the
-  transparent portion is resolved with sub-cell accuracy so the true visual content of the underlying cell shows
-  through, rather than substituting the underlying cell's background color for the whole region. This resolution
-  consumes the cell's transparency flags because the revealed content is baked into the resulting glyph and colors.
+  - When isFinalComposite is set and a partially transparent block element cell is composited at full opacity, the
+    transparent portion is resolved with sub-cell accuracy so the true visual content of the underlying cell shows
+    through, rather than substituting the underlying cell's background color for the whole region. This resolution
+    consumes the cell's transparency flags because the revealed content is baked into the resulting glyph and colors.
 
-- Intermediate composites never resolve sub-cell transparency, since re-encoding a glyph while keeping its
-  transparency flags would break the correspondence between each flag and the pixel region it marks.
+  - Intermediate composites never resolve sub-cell transparency, since re-encoding a glyph while keeping its
+    transparency flags would break the correspondence between each flag and the pixel region it marks.
 
 Example:
-    result := compositeCell(&source, &target, 0.5, 0.5, 1.0, 1.0, false, false)
+
+	result := compositeCell(&source, &target, 0.5, 0.5, 1.0, 1.0, false, false)
 */
 func compositeCell(sourceEntry *types.CharacterEntryType, targetEntry *types.CharacterEntryType, effectiveAlpha float32, backgroundEffectiveAlpha float32, isOpaque bool, isBinaryAlpha bool, strategy constants.TransparencyStrategy, isFinalComposite bool) types.CharacterEntryType {
 	sourceAttributeEntry := sourceEntry.AttributeEntry
@@ -1280,12 +1320,13 @@ following should be noted:
 
 - If a transparent rune has a foreground or background alpha value set, then it will be drawn as a shadow.
 
-- The isFinalComposite flag marks whether the target layer represents the final assembled display. Only final
-  composites are allowed to resolve block element transparency with sub-cell accuracy, since intermediate composites
-  must keep transparency flags and glyphs intact for later compositing passes.
+  - The isFinalComposite flag marks whether the target layer represents the final assembled display. Only final
+    composites are allowed to resolve block element transparency with sub-cell accuracy, since intermediate composites
+    must keep transparency flags and glyphs intact for later compositing passes.
 
 Example:
-    overlayLayers(&srcLayer, &targetLayer, false, false)
+
+	overlayLayers(&srcLayer, &targetLayer, false, false)
 */
 func overlayLayers(sourceLayerEntry *types.LayerEntryType, targetLayerEntry *types.LayerEntryType, isOpaque bool, isFinalComposite bool) {
 	// 1. Simplified Clipping Logic (Integer Math)
@@ -1469,11 +1510,12 @@ following should be noted:
 
 - If debug is enabled, this method does nothing since the terminal is virtual.
 
-- Once RestoreTerminalSettings has torn the screen down, this becomes a silent no-op instead of touching the freed
-  screen, so it remains safe to call directly from a goroutine that outlives shutdown.
+  - Once RestoreTerminalSettings has torn the screen down, this becomes a silent no-op instead of touching the freed
+    screen, so it remains safe to call directly from a goroutine that outlives shutdown.
 
 Example:
-    DrawLayerToScreen(layerEntry, false)
+
+	DrawLayerToScreen(layerEntry, false)
 */
 func DrawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired bool) {
 	// The layer may be one of the package's own, which other goroutines change under the UI lock.
@@ -1578,7 +1620,8 @@ func drawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired
 GetOs is a method which allows you to obtain the name of the operating system currently running.
 
 Example:
-    osName := GetOs()
+
+	osName := GetOs()
 */
 func GetOs() string {
 	switch runtime.GOOS {

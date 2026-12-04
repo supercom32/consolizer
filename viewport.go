@@ -42,7 +42,8 @@ func getViewport(layerAlias string, viewportAlias string) *types.ViewportEntryTy
 IsViewportExists is a method which allows you to check if a viewport exists in the specified layer.
 
 Example:
-    exists := IsViewportExists("main", "myVP")
+
+	exists := IsViewportExists("main", "myVP")
 */
 func IsViewportExists(layerAlias string, viewportAlias string) bool {
 	return viewportRegistry.IsExists(layerAlias, viewportAlias)
@@ -237,7 +238,8 @@ func (shared *ViewportInstanceType) SetMaxHistoryLines(maxLines int) *ViewportIn
 EnableHistory is a method which allows you to enable or disable history tracking for the viewport.
 
 Example:
-    vp.EnableHistory(true)
+
+	vp.EnableHistory(true)
 */
 func (shared *ViewportInstanceType) EnableHistory(enabled bool) *ViewportInstanceType {
 	defer lockUIState()()
@@ -260,7 +262,8 @@ func (shared *ViewportInstanceType) EnableHistory(enabled bool) *ViewportInstanc
 Clear is a method which allows you to clear all text from the viewport.
 
 Example:
-    vp.Clear()
+
+	vp.Clear()
 */
 func (shared *ViewportInstanceType) Clear() *ViewportInstanceType {
 	defer lockUIState()()
@@ -285,7 +288,8 @@ func (shared *ViewportInstanceType) Clear() *ViewportInstanceType {
 SetTransparent is a method which allows you to set whether the viewport background is transparent.
 
 Example:
-    vp.SetTransparent(true)
+
+	vp.SetTransparent(true)
 */
 func (shared *ViewportInstanceType) SetTransparent(isTransparent bool) *ViewportInstanceType {
 	defer lockUIState()()
@@ -658,7 +662,8 @@ updateScrollbarBasedOnViewportViewport is a method which allows you to update sc
 viewport scroll position.
 
 Example:
-    viewport.updateScrollbarBasedOnViewportViewport("main", "myVP")
+
+	viewport.updateScrollbarBasedOnViewportViewport("main", "myVP")
 */
 func (shared *viewportType) updateScrollbarBasedOnViewportViewport(layerAlias string, viewportAlias string) {
 	viewportEntry := getViewport(layerAlias, viewportAlias)
@@ -722,7 +727,8 @@ setViewportMaxScrollBarValues is a method which allows you to calculate and set 
 viewport's scrollbars.
 
 Example:
-    viewport.setViewportMaxScrollBarValues("main", "myVP")
+
+	viewport.setViewportMaxScrollBarValues("main", "myVP")
 */
 func (shared *viewportType) setViewportMaxScrollBarValues(layerAlias string, viewportAlias string) {
 	viewportEntry := getViewport(layerAlias, viewportAlias)
@@ -834,7 +840,8 @@ func (shared *viewportType) setViewportMaxScrollBarValues(layerAlias string, vie
 Add is a method which allows you to add a new viewport to the specified layer.
 
 Example:
-    vp := viewport.Add("main", "myVP", style, 0, 0, 40, 10, true, true, 100)
+
+	vp := viewport.Add("main", "myVP", style, 0, 0, 40, 10, true, true, 100)
 */
 func (shared *viewportType) Add(layerAlias string, viewportAlias string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isLinesWrapped bool, isBorderDrawn bool, maxHistoryLines int) ViewportInstanceType {
 	var viewportInstance ViewportInstanceType
@@ -920,7 +927,8 @@ func (shared *viewportType) Add(layerAlias string, viewportAlias string, styleEn
 Delete is a method which allows you to remove a viewport from the specified layer.
 
 Example:
-    viewport.Delete("main", "myVP")
+
+	viewport.Delete("main", "myVP")
 */
 func (shared *viewportType) Delete(layerAlias string, viewportAlias string) {
 	viewportEntry := getViewport(layerAlias, viewportAlias)
@@ -952,7 +960,8 @@ func (shared *viewportType) Delete(layerAlias string, viewportAlias string) {
 DeleteAll is a method which allows you to remove all viewports from the specified layer.
 
 Example:
-    viewport.DeleteAll("main")
+
+	viewport.DeleteAll("main")
 */
 func (shared *viewportType) DeleteAll(layerAlias string) {
 	// Get all entries for the layer
@@ -968,7 +977,8 @@ func (shared *viewportType) DeleteAll(layerAlias string) {
 drawOnLayer is a method which allows you to draw all viewports on the specified layer.
 
 Example:
-    viewport.drawOnLayer(layer)
+
+	viewport.drawOnLayer(layer)
 */
 func (shared *viewportType) drawOnLayer(layerEntry types.LayerEntryType) {
 	// Get all entries for the layer
@@ -983,7 +993,8 @@ func (shared *viewportType) drawOnLayer(layerEntry types.LayerEntryType) {
 draw is a method which allows you to draw a single viewport on the specified layer.
 
 Example:
-    viewport.drawViewport(layer, "myVP")
+
+	viewport.drawViewport(layer, "myVP")
 */
 func (shared *viewportType) draw(layerEntry *types.LayerEntryType, viewportAlias string) {
 	viewportEntry := getViewport(layerEntry.LayerAlias, viewportAlias)
@@ -1012,7 +1023,8 @@ func (shared *viewportType) draw(layerEntry *types.LayerEntryType, viewportAlias
 drawBorder is a method which allows you to draw a border around the viewport.
 
 Example:
-    viewport.drawBorder(layer, style, attr, 0, 0, 40, 10, false)
+
+	viewport.drawBorder(layer, style, attr, 0, 0, 40, 10, false)
 */
 func (shared *viewportType) drawBorder(layerEntry *types.LayerEntryType, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int, isDoubleLine bool) {
 	// This draws exactly what LayerInstanceType.DrawBorder would, without taking the UI lock already held for drawing.
@@ -1131,7 +1143,8 @@ func (shared *viewportType) drawLine(layerEntry *types.LayerEntryType, line []ru
 updateScrollbars is a method which allows you to update and draw scrollbars for the viewport.
 
 Example:
-    viewport.updateScrollbars(layer, "myVP", style, attr, 0, 0, 40, 10)
+
+	viewport.updateScrollbars(layer, "myVP", style, attr, 0, 0, 40, 10)
 */
 func (shared *viewportType) updateScrollbars(layerEntry *types.LayerEntryType, viewportAlias string, styleEntry types.TuiStyleEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, height int) {
 	viewportEntry := getViewport(layerEntry.LayerAlias, viewportAlias)
@@ -1214,7 +1227,8 @@ func (shared *viewportType) updateScrollbars(layerEntry *types.LayerEntryType, v
 updateViewport is a method which allows you to update the viewport scroll position based on current scrollbar values.
 
 Example:
-    viewport.updateViewport(entry, "main", "myVP")
+
+	viewport.updateViewport(entry, "main", "myVP")
 */
 func (shared *viewportType) updateViewport(viewportEntry *types.ViewportEntryType, layerAlias string, viewportAlias string) {
 	// This method is called when scrollbars are moved
@@ -1238,7 +1252,8 @@ func (shared *viewportType) updateViewport(viewportEntry *types.ViewportEntryTyp
 updateMouseEvent is a method which allows you to handle mouse events for viewports, including wheel scrolling.
 
 Example:
-    updateRequired := viewport.updateMouseEvent()
+
+	updateRequired := viewport.updateMouseEvent()
 */
 func (shared *viewportType) updateMouseEvent() bool {
 	// Handle mouse wheel events for scrolling
@@ -1300,7 +1315,8 @@ func (shared *viewportType) updateMouseEvent() bool {
 checkScrollbarEvents is a method which allows you to check for scrollbar events and update all viewports accordingly.
 
 Example:
-    updateRequired := viewport.checkScrollbarEvents()
+
+	updateRequired := viewport.checkScrollbarEvents()
 */
 func (shared *viewportType) checkScrollbarEvents() bool {
 	isScreenUpdateRequired := false

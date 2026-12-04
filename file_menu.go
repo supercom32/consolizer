@@ -37,7 +37,8 @@ noted:
 - After deletion, the file menu instance should not be used anymore.
 
 Example:
-    fileMenu.Delete()
+
+	fileMenu.Delete()
 */
 func (shared *FileMenuInstanceType) Delete() *FileMenuInstanceType {
 	defer lockUIState()()
@@ -63,7 +64,8 @@ Add is a method which allows you to add a new file menu to a layer. In addition,
 - The file menu reuses existing selectors for dropdown functionality.
 
 Example:
-    FileMenu.Add("main", "fileMenu", style, headings, selections, 0, 0, true)
+
+	FileMenu.Add("main", "fileMenu", style, headings, selections, 0, 0, true)
 */
 func (shared *fileMenuType) Add(layerAlias string, menuAlias string, styleEntry types.TuiStyleEntryType,
 	menuHeadings []string, menuSelections []types.SelectionEntryType, xLocation int, yLocation int,
@@ -261,7 +263,8 @@ noted:
 - After deletion, the file menu should not be used anymore.
 
 Example:
-    FileMenu.Delete("main", "fileMenu")
+
+	FileMenu.Delete("main", "fileMenu")
 */
 func (shared *fileMenuType) Delete(layerAlias string, menuAlias string) {
 	defer lockUIState()()
@@ -301,7 +304,8 @@ be noted:
 - After deletion, the file menus should not be used anymore.
 
 Example:
-    FileMenu.DeleteAll("main")
+
+	FileMenu.DeleteAll("main")
 */
 func (shared *fileMenuType) DeleteAll(layerAlias string) {
 	defer lockUIState()()
@@ -320,7 +324,8 @@ be noted:
 - It iterates through all file menus and draws them on the specified layer.
 
 Example:
-    FileMenu.drawOnLayer(layer)
+
+	FileMenu.drawOnLayer(layer)
 */
 func (shared *fileMenuType) drawOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -338,7 +343,8 @@ draw is a method which allows you to draw a file menu on a layer. In addition, t
 - It draws the menu bar and manages the visibility of associated selectors.
 
 Example:
-    FileMenu.draw(layer, entry)
+
+	FileMenu.draw(layer, entry)
 */
 func (shared *fileMenuType) draw(layerEntry *types.LayerEntryType, fileMenuEntry *types.FileMenuEntryType) {
 	if !fileMenuEntry.IsEnabled {
@@ -401,11 +407,12 @@ addition, the following should be noted:
 
 - It handles keyboard navigation for file menus.
 
-- Esc closes every open file menu and is consumed. When no file menu is open, Esc is left unconsumed so the
-  application can treat it as a Back or Cancel action.
+  - Esc closes every open file menu and is consumed. When no file menu is open, Esc is left unconsumed so the
+    application can treat it as a Back or Cancel action.
 
 Example:
-    updateRequired, consumed := FileMenu.updateKeyboardEvent(keystroke)
+
+	updateRequired, consumed := FileMenu.updateKeyboardEvent(keystroke)
 */
 func (shared *fileMenuType) updateKeyboardEvent(keystroke []rune) (bool, bool) {
 	// tcell reports the Escape key as "Esc", which is lowercased to "esc" before reaching the controls.
@@ -424,7 +431,8 @@ addition, the following should be noted:
 - It handles mouse clicks on menu headings and delegates to selectors for menu items.
 
 Example:
-    updateRequired := FileMenu.updateStateMouse()
+
+	updateRequired := FileMenu.updateStateMouse()
 */
 func (shared *fileMenuType) updateStateMouse() bool {
 	isUpdateRequired := false
@@ -485,7 +493,8 @@ be noted:
 - Returns true if any menu was closed, false otherwise.
 
 Example:
-    FileMenu.closeAllOpenMenus()
+
+	FileMenu.closeAllOpenMenus()
 */
 func (shared *fileMenuType) closeAllOpenMenus() bool {
 	menuClosed := false
@@ -551,9 +560,10 @@ be noted:
 - If the file menu instance does not exist, it will return false.
 
 Example:
-    if fileMenu.IsOpen() {
-        fmt.Println("Menu is open")
-    }
+
+	if fileMenu.IsOpen() {
+	    fmt.Println("Menu is open")
+	}
 */
 func (shared *FileMenuInstanceType) IsOpen() bool {
 	defer lockUIState()()

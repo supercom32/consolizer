@@ -10,10 +10,11 @@ TestGetImageEntry is a test which verifies the correct creation and cloning of i
 entries are initially identical but remain independent of future modifications to the original.
 
 Example:
-    Expected Inputs:
-        An initial image entry with a populated layer entry, followed by its clone.
-    Expected Outputs:
-        The clone is initially identical to the original, but subsequent modifications to the original do not affect the clone.
+
+	Expected Inputs:
+	    An initial image entry with a populated layer entry, followed by its clone.
+	Expected Outputs:
+	    The clone is initially identical to the original, but subsequent modifications to the original do not affect the clone.
 */
 func TestGetImageEntry(test *testing.T) {
 	firstImageEntry := NewImageEntry()

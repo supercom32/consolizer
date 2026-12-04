@@ -10,10 +10,11 @@ TestAttributeTypeCreation is a test which verifies the correct creation, cloning
 attribute entries.
 
 Example:
-    Expected Inputs:
-        An initial attribute entry with specific colors and styles, followed by its clone.
-    Expected Outputs:
-        The clone is initially identical to the original, but subsequent modifications to the original do not affect the clone.
+
+	Expected Inputs:
+	    An initial attribute entry with specific colors and styles, followed by its clone.
+	Expected Outputs:
+	    The clone is initially identical to the original, but subsequent modifications to the original do not affect the clone.
 */
 func TestAttributeTypeCreation(test *testing.T) {
 	firstAttributeEntry := NewAttributeEntry()

@@ -28,7 +28,8 @@ Delete is a method which allows you to delete the scroll bar instance. In additi
 - All memory associated with the scroll bar will be freed and it will no longer be rendered.
 
 Example:
-    scrollbar = scrollbar.Delete()
+
+	scrollbar = scrollbar.Delete()
 */
 func (shared *ScrollbarInstanceType) Delete() *ScrollbarInstanceType {
 	defer lockUIState()()
@@ -114,7 +115,8 @@ should be noted:
 - If the scroll bar instance does not exist, then the request is ignored.
 
 Example:
-    scrollbar.setScrollValue(10)
+
+	scrollbar.setScrollValue(10)
 */
 func (shared *ScrollbarInstanceType) setScrollValue(value int) {
 	// TODO: AddLayer scroll value validation.
@@ -131,7 +133,8 @@ following should be noted:
 - If the scroll bar instance no longer exists, then a result of 0 is always returned.
 
 Example:
-    value := scrollbar.getScrollValue()
+
+	value := scrollbar.getScrollValue()
 */
 func (shared *ScrollbarInstanceType) getScrollValue() int {
 	if scrollbarEntry, isFound := scrollbarRegistry.Lookup(shared.layerAlias, shared.controlAlias); isFound {
@@ -147,7 +150,8 @@ addition, the following should be noted:
 - The scroll bar value is automatically updated to match the location of the scroll bar handle position.
 
 Example:
-    scrollbar.setHandlePosition(5)
+
+	scrollbar.setHandlePosition(5)
 */
 func (shared *ScrollbarInstanceType) setHandlePosition(positionIndex int) {
 	if scrollbarEntry, isFound := scrollbarRegistry.Lookup(shared.layerAlias, shared.controlAlias); isFound {
@@ -162,14 +166,15 @@ returned which will allow you to read or manipulate the properties for it. The s
 determined by the style entry passed in. If you wish to remove a scroll bar from a text layer, simply call
 DeleteScrollbar. In addition, the following should be noted:
 
-- Scroll bars are not drawn physically to the text layer provided. Instead, they are rendered to the terminal at the
-  same time when the text layer is rendered.
+  - Scroll bars are not drawn physically to the text layer provided. Instead, they are rendered to the terminal at the
+    same time when the text layer is rendered.
 
-- If the scroll bar to be drawn falls outside the range of the provided layer, then only the visible portion of the
-  scroll bar will be drawn.
+  - If the scroll bar to be drawn falls outside the range of the provided layer, then only the visible portion of the
+    scroll bar will be drawn.
 
 Example:
-    scrollbarInstance := scrollbar.Add("Layer1", "Scroll1", style, 0, 0, 10, 100, 0, 1, false)
+
+	scrollbarInstance := scrollbar.Add("Layer1", "Scroll1", style, 0, 0, 10, 100, 0, 1, false)
 */
 func (shared *scrollbarType) Add(layerAlias string, scrollbarAlias string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, length int, maxScrollValue int, scrollValue int, scrollIncrement int, isHorizontal bool) ScrollbarInstanceType {
 	scrollbarEntry := types.NewScrollbarEntry()
@@ -204,7 +209,8 @@ noted:
 - If you attempt to delete a scroll bar which does not exist, then the request will simply be ignored.
 
 Example:
-    scrollbar.Delete("Layer1", "Scroll1")
+
+	scrollbar.Delete("Layer1", "Scroll1")
 */
 func (shared *scrollbarType) Delete(layerAlias string, scrollbarAlias string) {
 	scrollbarRegistry.Remove(layerAlias, scrollbarAlias)
@@ -218,7 +224,8 @@ should be noted:
 - All memory associated with the scroll bars on the layer will be freed.
 
 Example:
-    scrollbar.DeleteAll("Layer1")
+
+	scrollbar.DeleteAll("Layer1")
 */
 func (shared *scrollbarType) DeleteAll(layerAlias string) {
 	removeAllControlsAndClearCells(scrollbarRegistry, layerAlias, constants.CellTypeScrollbar, func(entry *types.ScrollbarEntryType) string { return entry.Alias })
@@ -228,11 +235,12 @@ func (shared *scrollbarType) DeleteAll(layerAlias string) {
 drawOnLayer is a method which allows you to draw all scroll bars on a given text layer. In addition, the following should
 be noted:
 
-- We sort the scroll bars since internally generated scroll bars will have the prefix "zzz" so that it appears last on
-  the display.
+  - We sort the scroll bars since internally generated scroll bars will have the prefix "zzz" so that it appears last on
+    the display.
 
 Example:
-    scrollbar.drawOnLayer(layerEntry)
+
+	scrollbar.drawOnLayer(layerEntry)
 */
 func (shared *scrollbarType) drawOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -256,7 +264,8 @@ addition, the following should be noted:
 - If the scroll bar does not exist or is not visible, it will not be drawn.
 
 Example:
-    scrollbar.drawOnLayerByAlias(&layerEntry, "Scroll1")
+
+	scrollbar.drawOnLayerByAlias(&layerEntry, "Scroll1")
 */
 func (shared *scrollbarType) drawOnLayerByAlias(layerEntry *types.LayerEntryType, scrollbarAlias string) {
 	layerAlias := layerEntry.LayerAlias
@@ -271,14 +280,15 @@ func (shared *scrollbarType) drawOnLayerByAlias(layerEntry *types.LayerEntryType
 draw is a method which allows you to draw a scroll bar on a given text layer. The style of the scroll bar will be
 determined by the style entry passed in. In addition, the following should be noted:
 
-- Scroll bars are not drawn physically to the text layer provided. Instead, they are rendered to the terminal at the
-  same time when the text layer is rendered.
+  - Scroll bars are not drawn physically to the text layer provided. Instead, they are rendered to the terminal at the
+    same time when the text layer is rendered.
 
-- If the scroll bar to be drawn falls outside the range of the provided layer, then only the visible portion of the
-  scroll bar will be drawn.
+  - If the scroll bar to be drawn falls outside the range of the provided layer, then only the visible portion of the
+    scroll bar will be drawn.
 
 Example:
-    scrollbar.draw(&layerEntry, "Scroll1", style, 0, 0, 10, 5, false)
+
+	scrollbar.draw(&layerEntry, "Scroll1", style, 0, 0, 10, 5, false)
 */
 func (shared *scrollbarType) draw(layerEntry *types.LayerEntryType, scrollbarAlias string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, length int, handlePosition int, isHorizontal bool) {
 	attributeEntry := types.NewAttributeEntry()
@@ -490,7 +500,8 @@ keystroke event. In addition, the following should be noted:
 - Only the currently focused scroll bar will process the event.
 
 Example:
-    updateRequired, consumed := scrollbar.updateKeyboardEvent(rune("down"))
+
+	updateRequired, consumed := scrollbar.updateKeyboardEvent(rune("down"))
 */
 func (shared *scrollbarType) updateKeyboardEvent(keystroke []rune) (bool, bool) {
 	focusedControl := getFocusedControl()
@@ -510,7 +521,8 @@ event state. In addition, the following should be noted:
 - Handles clicking and dragging of the scroll bar handle and arrows.
 
 Example:
-    updateRequired := scrollbar.updateMouseEvent()
+
+	updateRequired := scrollbar.updateMouseEvent()
 */
 func (shared *scrollbarType) updateMouseEvent() bool {
 	isScreenUpdateRequired := false

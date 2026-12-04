@@ -57,10 +57,11 @@ TestGetScrambledPassword is a test which verifies that passwords can be correctl
 result.
 
 Example:
-    Expected Inputs:
-        Password string "SamplePassword" and scramble key "SampleScrambleKey".
-    Expected Outputs:
-        The resulting base64 string matches "awVdQ1tUYVAVR0VXEwE=".
+
+	Expected Inputs:
+	    Password string "SamplePassword" and scramble key "SampleScrambleKey".
+	Expected Outputs:
+	    The resulting base64 string matches "awVdQ1tUYVAVR0VXEwE=".
 */
 func TestGetScrambledPassword(test *testing.T) {
 	obtainedResult := GetScrambledPassword("SamplePassword", "SampleScrambleKey")
@@ -73,10 +74,11 @@ TestGetUnscrambledPassword is a test which verifies that scrambled passwords can
 original key.
 
 Example:
-    Expected Inputs:
-        Scrambled base64 string "awVdQ1tUYVAVR0VXEwE=" and original scramble key.
-    Expected Outputs:
-        The decrypted string matches the original "SamplePassword".
+
+	Expected Inputs:
+	    Scrambled base64 string "awVdQ1tUYVAVR0VXEwE=" and original scramble key.
+	Expected Outputs:
+	    The decrypted string matches the original "SamplePassword".
 */
 func TestGetUnscrambledPassword(test *testing.T) {
 	obtainedResult := getUnscrambledPassword("awVdQ1tUYVAVR0VXEwE=", "SampleScrambleKey")
@@ -90,13 +92,14 @@ including error handling for bad passwords, missing files, and unreadable archiv
 the next because mounting is now additive rather than replacing.
 
 Example:
-    Expected Inputs:
-        The archives valid.zip and valid.rar, the scrambled password "TAFDRw==", and the scramble key
-        "SampleScrambleKey" which together decode to the password "test".
-    Expected Outputs:
-        Valid mounts with a correct key read "myFolder-1/myFolder-2/sample3.png" without error. A bad key produces a
-        read error for ZIP and a mount error for RAR. A missing path produces a read error. invalid.zip produces a
-        mount error.
+
+	Expected Inputs:
+	    The archives valid.zip and valid.rar, the scrambled password "TAFDRw==", and the scramble key
+	    "SampleScrambleKey" which together decode to the password "test".
+	Expected Outputs:
+	    Valid mounts with a correct key read "myFolder-1/myFolder-2/sample3.png" without error. A bad key produces a
+	    read error for ZIP and a mount error for RAR. A missing path produces a read error. invalid.zip produces a
+	    mount error.
 */
 func TestMountVirtualFileSystem(test *testing.T) {
 	defer UnmountVirtualFileSystem()
@@ -151,12 +154,13 @@ contents are unioned, that a later mount shadows an earlier one for a shared pat
 makes the shadowed file visible again.
 
 Example:
-    Expected Inputs:
-        Archive A with {"shared/file.txt": "AAA", "only_a.txt": "a"} and archive B with
-        {"shared/file.txt": "BBB", "only_b.txt": "b"}, mounted in that order.
-    Expected Outputs:
-        "shared/file.txt" reads "BBB" while both are mounted and "only_a.txt" still reads "a". After unmounting B,
-        "shared/file.txt" reads "AAA" and "only_b.txt" errors. After unmounting A every read errors.
+
+	Expected Inputs:
+	    Archive A with {"shared/file.txt": "AAA", "only_a.txt": "a"} and archive B with
+	    {"shared/file.txt": "BBB", "only_b.txt": "b"}, mounted in that order.
+	Expected Outputs:
+	    "shared/file.txt" reads "BBB" while both are mounted and "only_a.txt" still reads "a". After unmounting B,
+	    "shared/file.txt" reads "AAA" and "only_b.txt" errors. After unmounting A every read errors.
 */
 func TestVirtualFileSystemUnionAndClobber(test *testing.T) {
 	defer UnmountVirtualFileSystem()
@@ -201,11 +205,12 @@ TestUnmountVirtualFileSystemArchive is a test which verifies that a single archi
 system while other mounts stay intact, and that unmounting an archive that was never mounted returns an error.
 
 Example:
-    Expected Inputs:
-        Archive A with {"only_a.txt": "a"} and archive B with {"only_b.txt": "b"}, both mounted.
-    Expected Outputs:
-        After unmounting A, "only_b.txt" still reads "b" and "only_a.txt" errors. Unmounting the path "missing.zip"
-        returns an error.
+
+	Expected Inputs:
+	    Archive A with {"only_a.txt": "a"} and archive B with {"only_b.txt": "b"}, both mounted.
+	Expected Outputs:
+	    After unmounting A, "only_b.txt" still reads "b" and "only_a.txt" errors. Unmounting the path "missing.zip"
+	    returns an error.
 */
 func TestUnmountVirtualFileSystemArchive(test *testing.T) {
 	defer UnmountVirtualFileSystem()
@@ -234,13 +239,14 @@ TestVirtualFileSystemMixedFormatUnion is a test which verifies that a ZIP archiv
 the same time and that a single archive can be removed from the union by path regardless of its format.
 
 Example:
-    Expected Inputs:
-        valid.zip and valid.rar mounted together with the password "test" derived from the scrambled password
-        "TAFDRw==" and the scramble key "SampleScrambleKey". Both archives contain
-        "myFolder-1/myFolder-2/sample3.png".
-    Expected Outputs:
-        The shared path reads without error while both are mounted and after the RAR is unmounted by path. After the
-        ZIP is also unmounted the read errors.
+
+	Expected Inputs:
+	    valid.zip and valid.rar mounted together with the password "test" derived from the scrambled password
+	    "TAFDRw==" and the scramble key "SampleScrambleKey". Both archives contain
+	    "myFolder-1/myFolder-2/sample3.png".
+	Expected Outputs:
+	    The shared path reads without error while both are mounted and after the RAR is unmounted by path. After the
+	    ZIP is also unmounted the read errors.
 */
 func TestVirtualFileSystemMixedFormatUnion(test *testing.T) {
 	defer UnmountVirtualFileSystem()
@@ -268,10 +274,11 @@ TestGetFileDataFromLocalFileSystem is a test which verifies that file data can b
 local host file system.
 
 Example:
-    Expected Inputs:
-        Path to an existing RAR file on the local disk.
-    Expected Outputs:
-        File bytes are successfully retrieved without error.
+
+	Expected Inputs:
+	    Path to an existing RAR file on the local disk.
+	Expected Outputs:
+	    File bytes are successfully retrieved without error.
 */
 func TestGetFileDataFromLocalFileSystem(test *testing.T) {
 	_, err := getFileDataFromLocalFileSystem(BASE_DIRECTORY + "valid.rar")
@@ -283,10 +290,11 @@ TestGetTextFromFileSystem is a test which verifies that text content can be succ
 file system.
 
 Example:
-    Expected Inputs:
-        Path to an existing text file "text_file.txt".
-    Expected Outputs:
-        The string content of the file is correctly returned.
+
+	Expected Inputs:
+	    Path to an existing text file "text_file.txt".
+	Expected Outputs:
+	    The string content of the file is correctly returned.
 */
 func TestGetTextFromFileSystem(test *testing.T) {
 	_, err := getTextFromFileSystem(BASE_DIRECTORY + "text_file.txt")
@@ -299,11 +307,12 @@ type from both the local file system and a mounted archive, using the same union
 virtual file system accessor.
 
 Example:
-    Expected Inputs:
-        The local text file "text_file.txt", and a ZIP archive mounted with the entry "data/save.dat" containing the
-        bytes "SAVE-DATA-V1".
-    Expected Outputs:
-        Both reads succeed and the archive read returns exactly "SAVE-DATA-V1".
+
+	Expected Inputs:
+	    The local text file "text_file.txt", and a ZIP archive mounted with the entry "data/save.dat" containing the
+	    bytes "SAVE-DATA-V1".
+	Expected Outputs:
+	    Both reads succeed and the archive read returns exactly "SAVE-DATA-V1".
 */
 func TestGetFileData(test *testing.T) {
 	defer UnmountVirtualFileSystem()
@@ -329,11 +338,12 @@ TestGetTextFileData is a test which verifies that the public GetTextFileData met
 arbitrary file from both the local file system and a mounted archive.
 
 Example:
-    Expected Inputs:
-        The local text file "text_file.txt", and a ZIP archive mounted with the entry "config/settings.ini"
-        containing "key=value".
-    Expected Outputs:
-        Both reads succeed and the archive read returns exactly "key=value".
+
+	Expected Inputs:
+	    The local text file "text_file.txt", and a ZIP archive mounted with the entry "config/settings.ini"
+	    containing "key=value".
+	Expected Outputs:
+	    Both reads succeed and the archive read returns exactly "key=value".
 */
 func TestGetTextFileData(test *testing.T) {
 	defer UnmountVirtualFileSystem()
@@ -357,12 +367,13 @@ arbitrary file's contents from both the local file system and a mounted archive,
 for closing it.
 
 Example:
-    Expected Inputs:
-        The local text file "text_file.txt", and a ZIP archive mounted with the entry "audio/click.raw" containing
-        the bytes "RAW-AUDIO-BYTES".
-    Expected Outputs:
-        Both readers open without error, and reading the archive entry to completion yields exactly
-        "RAW-AUDIO-BYTES".
+
+	Expected Inputs:
+	    The local text file "text_file.txt", and a ZIP archive mounted with the entry "audio/click.raw" containing
+	    the bytes "RAW-AUDIO-BYTES".
+	Expected Outputs:
+	    Both readers open without error, and reading the archive entry to completion yields exactly
+	    "RAW-AUDIO-BYTES".
 */
 func TestGetFileReader(test *testing.T) {
 	defer UnmountVirtualFileSystem()

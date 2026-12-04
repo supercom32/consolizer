@@ -12,15 +12,16 @@ set the label cells take the filled background colour where the fill has reached
 colour beyond it, across both halves of a wide rune, rather than a single fixed label background.
 
 Example:
-    Expected Inputs:
-        A width 20, value 10 of 20 horizontal progress bar (fill boundary at column 10) at layer position
-        (2,2), label "确定进度AB" (ten printed columns, centred so it starts at screen column 7), drawn with
-        isBackgroundTransparent true. Filled background is a green, unfilled a grey, fixed text background a blue.
-    Expected Outputs:
-        The lead and placeholder cells of the leading wide rune (screen columns 7 and 8, inside the fill) both
-        carry the green filled background and are not flagged transparent; the trailing "A" and "B" cells
-        (screen columns 15 and 16, past the fill) carry the grey unfilled background. None carry the blue fixed
-        text background.
+
+	Expected Inputs:
+	    A width 20, value 10 of 20 horizontal progress bar (fill boundary at column 10) at layer position
+	    (2,2), label "确定进度AB" (ten printed columns, centred so it starts at screen column 7), drawn with
+	    isBackgroundTransparent true. Filled background is a green, unfilled a grey, fixed text background a blue.
+	Expected Outputs:
+	    The lead and placeholder cells of the leading wide rune (screen columns 7 and 8, inside the fill) both
+	    carry the green filled background and are not flagged transparent; the trailing "A" and "B" cells
+	    (screen columns 15 and 16, past the fill) carry the grey unfilled background. None carry the blue fixed
+	    text background.
 */
 func TestProgressBarTransparentLabelBackgroundFollowsFill(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -54,12 +55,13 @@ TestProgressBarOpaqueLabelBackgroundUnchanged is a test which guards that with i
 every label cell still carries the single fixed text background colour, so the previous behaviour is untouched.
 
 Example:
-    Expected Inputs:
-        The same width 20, value 10 of 20 progress bar and "确定进度AB" label as the transparent case, but drawn
-        with isBackgroundTransparent false.
-    Expected Outputs:
-        Both a label cell inside the fill (screen column 7) and one past it (screen column 15) carry the blue
-        fixed text background colour, not the filled or unfilled bar colours.
+
+	Expected Inputs:
+	    The same width 20, value 10 of 20 progress bar and "确定进度AB" label as the transparent case, but drawn
+	    with isBackgroundTransparent false.
+	Expected Outputs:
+	    Both a label cell inside the fill (screen column 7) and one past it (screen column 15) carry the blue
+	    fixed text background colour, not the filled or unfilled bar colours.
 */
 func TestProgressBarOpaqueLabelBackgroundUnchanged(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)

@@ -32,7 +32,8 @@ type AssetListType struct {
 NewAssetList is a constructor which creates a new asset list.
 
 Example:
-    assetList := NewAssetList()
+
+	assetList := NewAssetList()
 */
 func NewAssetList() AssetListType {
 	var assetList AssetListType
@@ -43,7 +44,8 @@ func NewAssetList() AssetListType {
 AddImage is a method which adds an image file to the asset list.
 
 Example:
-    assetList.AddImage("image.png")
+
+	assetList.AddImage("image.png")
 */
 func (shared *AssetListType) AddImage(fileName string) {
 	var newImageListEntryType ImageListEntryType
@@ -56,7 +58,8 @@ func (shared *AssetListType) AddImage(fileName string) {
 AddPreloadedImage is a method which adds a pre-configured image to the asset list.
 
 Example:
-    assetList.AddPreloadedImage("image.png", style, 80, 24, 0.0)
+
+	assetList.AddPreloadedImage("image.png", style, 80, 24, 0.0)
 */
 func (shared *AssetListType) AddPreloadedImage(fileName string, imageStyle ImageStyleEntryType, widthInCharacters int, heightInCharacters int, blurSigma float64) {
 	var preloadedImageListEntryType PreloadedImageListEntryType
@@ -73,7 +76,8 @@ func (shared *AssetListType) AddPreloadedImage(fileName string, imageStyle Image
 Clear is a method which removes all images and preloaded images from the asset list.
 
 Example:
-    assetList.Clear()
+
+	assetList.Clear()
 */
 func (shared *AssetListType) Clear() {
 	shared.ImageList = nil

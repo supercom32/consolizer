@@ -186,7 +186,8 @@ Delete is a method which removes a dropdown from a text layer. In addition, the 
 - All memory associated with the dropdown will be freed.
 
 Example:
-    dropdown.Delete()
+
+	dropdown.Delete()
 */
 func (shared *DropdownInstanceType) Delete() *DropdownInstanceType {
 	defer lockUIState()()
@@ -203,7 +204,8 @@ following should be noted:
 - If the dropdown does not exist, returns an empty string.
 
 Example:
-    val := dropdown.GetValue()
+
+	val := dropdown.GetValue()
 */
 func (shared *DropdownInstanceType) GetValue() string {
 	defer lockUIState()()
@@ -313,7 +315,8 @@ func (shared *DropdownInstanceType) Close() {
 GetSelectedItemIndex is a method which retrieves the index of the currently selected item in the dropdown.
 
 Example:
-    index := dropdown.GetSelectedItemIndex()
+
+	index := dropdown.GetSelectedItemIndex()
 */
 func (shared *DropdownInstanceType) GetSelectedItemIndex() int {
 	defer lockUIState()()
@@ -549,7 +552,8 @@ noted:
 - All memory associated with the dropdown will be freed.
 
 Example:
-    Dropdown.Delete("layer1", "myDropdown")
+
+	Dropdown.Delete("layer1", "myDropdown")
 */
 func (shared *dropdownType) Delete(layerAlias string, dropdownAlias string) {
 	defer lockUIState()()
@@ -566,7 +570,8 @@ should be noted:
 - All memory associated with the dropdowns will be freed.
 
 Example:
-    Dropdown.DeleteAll("layer1")
+
+	Dropdown.DeleteAll("layer1")
 */
 func (shared *dropdownType) DeleteAll(layerAlias string) {
 	defer lockUIState()()
@@ -584,7 +589,8 @@ following should be noted:
 - The dropdown tray (selector) is only drawn when the dropdown is open.
 
 Example:
-    Dropdown.drawOnLayer(layer)
+
+	Dropdown.drawOnLayer(layer)
 */
 func (shared *dropdownType) drawOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -882,7 +888,8 @@ following should be noted:
 - Useful for preventing null pointer exceptions when accessing dropdown properties.
 
 Example:
-    exists := Dropdown.IsExists("layer1", "myDropdown")
+
+	exists := Dropdown.IsExists("layer1", "myDropdown")
 */
 func (shared *dropdownType) IsExists(layerAlias string, dropdownAlias string) bool {
 	defer lockUIState()()

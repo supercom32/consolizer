@@ -35,7 +35,8 @@ func GetTextStyle(textStyleAlias string) types.TextCellStyleEntryType {
 GetTextStyleAsAttributeEntry is a method which retrieves a text style entry and converts it to an attribute entry.
 
 Example:
-    attribute := GetTextStyleAsAttributeEntry("myStyle")
+
+	attribute := GetTextStyleAsAttributeEntry("myStyle")
 */
 func GetTextStyleAsAttributeEntry(textStyleAlias string) types.AttributeEntryType {
 	// Use the generic memory manager to retrieve the text style entry
@@ -60,7 +61,8 @@ func GetTextStyleAsAttributeEntry(textStyleAlias string) types.AttributeEntryTyp
 IsTextStyleExists is a method which checks if a text style exists in memory.
 
 Example:
-    exists := IsTextStyleExists("myStyle")
+
+	exists := IsTextStyleExists("myStyle")
 */
 func IsTextStyleExists(textStyleAlias string) bool {
 	// Use the generic memory manager to check if the text style exists

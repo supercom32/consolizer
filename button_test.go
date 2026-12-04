@@ -14,11 +14,12 @@ const BUTTON_TEST_SUITE_NAME = "button"
 TestButtonDefaultState is a test which verifies that a button is rendered correctly in its default state.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button is rendered at (2,2) with label "Test" and width 10.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button is rendered at (2,2) with label "Test" and width 10.
 */
 func TestButtonDefaultState(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -40,11 +41,12 @@ func TestButtonDefaultState(test *testing.T) {
 TestButtonDisabledState is a test which verifies that a button is rendered correctly when it is in a disabled state.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button is rendered with a disabled label color.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button is rendered with a disabled label color.
 */
 func TestButtonDisabledState(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -66,11 +68,12 @@ func TestButtonDisabledState(test *testing.T) {
 TestButtonPressedState is a test which verifies that a button is rendered correctly when it is in a pressed state.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button is rendered with a sunken frame style.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button is rendered with a sunken frame style.
 */
 func TestButtonPressedState(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -97,11 +100,12 @@ func TestButtonPressedState(test *testing.T) {
 TestButtonSelectedState is a test which verifies that a button is rendered correctly when it is in a selected state.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button label is underlined.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button label is underlined.
 */
 func TestButtonSelectedState(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -128,11 +132,12 @@ func TestButtonSelectedState(test *testing.T) {
 TestButtonCustomDimensions is a test which verifies that a button is rendered correctly with custom width and height.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button is rendered with width 15 and height 5.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button is rendered with width 15 and height 5.
 */
 func TestButtonCustomDimensions(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -154,11 +159,12 @@ func TestButtonCustomDimensions(test *testing.T) {
 TestButtonLongLabel is a test which verifies that a button is rendered correctly when it has a label longer than its width.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button width expands to fit the long label.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button width expands to fit the long label.
 */
 func TestButtonLongLabel(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -180,11 +186,12 @@ func TestButtonLongLabel(test *testing.T) {
 TestButtonDelete is a test which verifies that a button is successfully removed when its Delete method is called.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button is absent from the rendered output after deletion.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button is absent from the rendered output after deletion.
 */
 func TestButtonDelete(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -211,11 +218,12 @@ func TestButtonDelete(test *testing.T) {
 TestButtonDeleteAll is a test which verifies that all buttons are successfully removed from a layer.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        All buttons are absent from the rendered output after calling DeleteAllButtons.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    All buttons are absent from the rendered output after calling DeleteAllButtons.
 */
 func TestButtonDeleteAll(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -243,11 +251,12 @@ func TestButtonDeleteAll(test *testing.T) {
 TestButtonFocus is a test which verifies that a button correctly handles focus state.
 
 Example:
-    Expected Inputs:
-        None
 
-    Expected Outputs:
-        Button focus state is reflected in the system.
+	Expected Inputs:
+	    None
+
+	Expected Outputs:
+	    Button focus state is reflected in the system.
 */
 func TestButtonFocus(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -273,11 +282,12 @@ func TestButtonFocus(test *testing.T) {
 TestButtonFlatStyle is a test which verifies that a flat button renders its frame without the two-tone bevel.
 
 Example:
-    Expected Inputs:
-        styleEntry.Button.StyleMode set to constants.ButtonStyleFlat; a button "Test" at (2,2) width 10.
 
-    Expected Outputs:
-        Screen content matches the committed master image; the frame is a single uniform colour.
+	Expected Inputs:
+	    styleEntry.Button.StyleMode set to constants.ButtonStyleFlat; a button "Test" at (2,2) width 10.
+
+	Expected Outputs:
+	    Screen content matches the committed master image; the frame is a single uniform colour.
 */
 func TestButtonFlatStyle(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -299,12 +309,13 @@ TestButtonFlatFrameHasNoBevel is a test which verifies that a flat button's oppo
 foreground colour, so there is no raised or sunken bevel, and that the colour is the button foreground.
 
 Example:
-    Expected Inputs:
-        A flat button at (2,2) width 10 height 3 with a distinct grey Button.ForegroundColor.
 
-    Expected Outputs:
-        The top-left corner cell (2,2) and the bottom-right corner cell (11,4) both carry that grey foreground
-        colour.
+	Expected Inputs:
+	    A flat button at (2,2) width 10 height 3 with a distinct grey Button.ForegroundColor.
+
+	Expected Outputs:
+	    The top-left corner cell (2,2) and the bottom-right corner cell (11,4) both carry that grey foreground
+	    colour.
 */
 func TestButtonFlatFrameHasNoBevel(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -326,12 +337,13 @@ TestButtonFlatPressedUsesPressedColors is a test which verifies that a pressed f
 flip, shows the press through Button.PressedBackgroundColor on its cells.
 
 Example:
-    Expected Inputs:
-        A flat button at (2,2) width 10 with Button.PressedBackgroundColor a distinct green; its entry
-        IsPressed is set to true before drawing.
 
-    Expected Outputs:
-        A fill cell inside the button (3,3) carries the green pressed background colour.
+	Expected Inputs:
+	    A flat button at (2,2) width 10 with Button.PressedBackgroundColor a distinct green; its entry
+	    IsPressed is set to true before drawing.
+
+	Expected Outputs:
+	    A fill cell inside the button (3,3) carries the green pressed background colour.
 */
 func TestButtonFlatPressedUsesPressedColors(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -352,11 +364,12 @@ TestButtonBorderlessStyle is a test which verifies that a borderless button rend
 all.
 
 Example:
-    Expected Inputs:
-        styleEntry.Button.StyleMode set to constants.ButtonStyleBorderless; a button "Test" at (2,2) width 10.
 
-    Expected Outputs:
-        Screen content matches the committed master image.
+	Expected Inputs:
+	    styleEntry.Button.StyleMode set to constants.ButtonStyleBorderless; a button "Test" at (2,2) width 10.
+
+	Expected Outputs:
+	    Screen content matches the committed master image.
 */
 func TestButtonBorderlessStyle(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -378,12 +391,13 @@ TestButtonBorderlessHasNoFrame is a test which verifies that a borderless button
 anywhere in its rectangle and still centres its label.
 
 Example:
-    Expected Inputs:
-        A borderless button "Test" at (2,2) width 10 height 3.
 
-    Expected Outputs:
-        No cell in rows 2..4, columns 2..11 holds a box-drawing rune; the centred label "Test" starts at
-        column 5 of row 3.
+	Expected Inputs:
+	    A borderless button "Test" at (2,2) width 10 height 3.
+
+	Expected Outputs:
+	    No cell in rows 2..4, columns 2..11 holds a box-drawing rune; the centred label "Test" starts at
+	    column 5 of row 3.
 */
 func TestButtonBorderlessHasNoFrame(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -407,12 +421,13 @@ TestButtonBorderlessPressedUsesPressedColors is a test which verifies that a pre
 press through Button.PressedBackgroundColor.
 
 Example:
-    Expected Inputs:
-        A borderless button "Test" at (2,2) width 10 with a distinct green Button.PressedBackgroundColor; its
-        entry IsPressed is set to true before drawing.
 
-    Expected Outputs:
-        A fill cell inside the button (3,3) carries the green pressed background colour.
+	Expected Inputs:
+	    A borderless button "Test" at (2,2) width 10 with a distinct green Button.PressedBackgroundColor; its
+	    entry IsPressed is set to true before drawing.
+
+	Expected Outputs:
+	    A fill cell inside the button (3,3) carries the green pressed background colour.
 */
 func TestButtonBorderlessPressedUsesPressedColors(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)
@@ -433,11 +448,12 @@ TestButtonBorderlessAllowsSingleRow is a test which verifies that a borderless b
 three-row minimum that the framed styles need.
 
 Example:
-    Expected Inputs:
-        A borderless button "Test" at (2,2) with a requested height of 1.
 
-    Expected Outputs:
-        Row 2 in the button's column range carries the button cell type; row 3 does not.
+	Expected Inputs:
+	    A borderless button "Test" at (2,2) with a requested height of 1.
+
+	Expected Outputs:
+	    Row 2 in the button's column range carries the button cell type; row 3 does not.
 */
 func TestButtonBorderlessAllowsSingleRow(test *testing.T) {
 	layer1, _, _, styleEntry := CommonTestSetup(test)

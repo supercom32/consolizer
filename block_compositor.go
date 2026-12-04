@@ -59,14 +59,15 @@ compositing. It extends the base bitmask table from the constants package with t
 renderers can emit, builds a reverse map for exact mask-to-glyph matching, and prepares the ordered candidate list used
 by best-fit searches. In addition, the following should be noted:
 
-- The candidate list is built in a fixed order so that tie-breaking during best-fit searches is deterministic across
-  runs, since Go map iteration order is randomized.
+  - The candidate list is built in a fixed order so that tie-breaking during best-fit searches is deterministic across
+    runs, since Go map iteration order is randomized.
 
-- Complementary glyphs such as the upper half block are derived by inverting the bitmasks of their existing
-  counterparts, which guarantees the table stays consistent with constants.CharBlockBitmasks.
+  - Complementary glyphs such as the upper half block are derived by inverting the bitmasks of their existing
+    counterparts, which guarantees the table stays consistent with constants.CharBlockBitmasks.
 
 Example:
-    initializeBlockElementTables()
+
+	initializeBlockElementTables()
 */
 func initializeBlockElementTables() {
 	blockElementMasks = make(map[rune]uint64, len(constants.CharBlockBitmasks)+12)
@@ -157,7 +158,8 @@ table without duplicating any literal bit patterns.
 :param complementCharacter: The already registered glyph whose inverted mask defines the new entry.
 
 Example:
-    addComplementBlockElementMask(constants.CharBlockUpperHalf, constants.CharBlockLowerHalf)
+
+	addComplementBlockElementMask(constants.CharBlockUpperHalf, constants.CharBlockLowerHalf)
 */
 func addComplementBlockElementMask(character rune, complementCharacter rune) {
 	blockElementMasks[character] = ^blockElementMasks[complementCharacter]
@@ -179,7 +181,8 @@ be noted:
 :param color: The color shared by every pixel in the region.
 
 Example:
-    appendBlockPixelRegion(&pixelRegions, &regionCount, 0x0F0F0F0F0F0F0F0F, foregroundColor)
+
+	appendBlockPixelRegion(&pixelRegions, &regionCount, 0x0F0F0F0F0F0F0F0F, foregroundColor)
 */
 func appendBlockPixelRegion(pixelRegions *[4]blockPixelRegionType, regionCount *int, mask uint64, color constants.ColorType) {
 	for regionIndex := 0; regionIndex < *regionCount; regionIndex++ {
@@ -200,22 +203,23 @@ it decomposes both cells into per-pixel color regions using their block element 
 visual content beneath the transparent portion of the source, and re-encodes the combined result as the best matching
 block element glyph with new foreground and background colors. In addition, the following should be noted:
 
-- The method only applies when the source character is a known block element and at least one of its transparency
-  flags actually exposes pixels, otherwise it reports failure so callers can fall back to attribute-level compositing.
+  - The method only applies when the source character is a known block element and at least one of its transparency
+    flags actually exposes pixels, otherwise it reports failure so callers can fall back to attribute-level compositing.
 
-- Target cells whose characters are not block elements are treated as a uniform surface of their background color,
-  which matches the previous attribute-level behavior for text beneath images.
+  - Target cells whose characters are not block elements are treated as a uniform surface of their background color,
+    which matches the previous attribute-level behavior for text beneath images.
 
-- When the combined regions collapse to two colors whose layout exactly matches a known glyph, the result is resolved
-  through a single map lookup with no search being performed. The source glyph is preferred whenever it already
-  represents the resulting partition, which keeps output glyphs stable across composites.
+  - When the combined regions collapse to two colors whose layout exactly matches a known glyph, the result is resolved
+    through a single map lookup with no search being performed. The source glyph is preferred whenever it already
+    represents the resulting partition, which keeps output glyphs stable across composites.
 
 :param sourceEntry: The source character cell being drawn, expected to contain a block element glyph.
 :param targetEntry: The already composited target cell underneath the source cell.
 :return: The resulting glyph, its foreground color, its background color, and whether compositing was performed.
 
 Example:
-    character, foregroundColor, backgroundColor, isComposited := compositeBlockElementCells(&sourceCell, &targetCell)
+
+	character, foregroundColor, backgroundColor, isComposited := compositeBlockElementCells(&sourceCell, &targetCell)
 */
 func compositeBlockElementCells(sourceEntry *types.CharacterEntryType, targetEntry *types.CharacterEntryType) (rune, constants.ColorType, constants.ColorType, bool) {
 	sourceAttributes := sourceEntry.AttributeEntry
@@ -285,8 +289,8 @@ derives the optimal foreground and background colors as the pixel-weighted avera
 of the glyph, then scores the candidate by the total per-pixel color error and keeps the best one. In addition, the
 following should be noted:
 
-- All pixel counting is performed with bitwise mask intersections and population counts rather than per-pixel loops,
-  which keeps the cost of a full search in the sub-microsecond range.
+  - All pixel counting is performed with bitwise mask intersections and population counts rather than per-pixel loops,
+    which keeps the cost of a full search in the sub-microsecond range.
 
 - Ties are broken in favor of the earliest candidate in the fixed candidate order, keeping results deterministic.
 
@@ -294,7 +298,8 @@ following should be noted:
 :return: The best matching glyph along with its derived foreground and background colors.
 
 Example:
-    character, foregroundColor, backgroundColor := findBestBlockElementForPixelRegions(pixelRegions)
+
+	character, foregroundColor, backgroundColor := findBestBlockElementForPixelRegions(pixelRegions)
 */
 func findBestBlockElementForPixelRegions(pixelRegions []blockPixelRegionType) (rune, constants.ColorType, constants.ColorType) {
 	bestError := int64(math.MaxInt64)
@@ -379,7 +384,8 @@ same style of metric used by the block element renderer during image loading.
 :return: The sum of the absolute differences between each pair of color components.
 
 Example:
-    distance := colorComponentDistance(255, 0, 0, 0, 0, 255)
+
+	distance := colorComponentDistance(255, 0, 0, 0, 0, 255)
 */
 func colorComponentDistance(firstRed, firstGreen, firstBlue, secondRed, secondGreen, secondBlue int64) int64 {
 	distance := firstRed - secondRed

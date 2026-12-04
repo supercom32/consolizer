@@ -36,7 +36,8 @@ GetValue is a method which gets the current value of your text field. In additio
 - If the text field does not exist, an empty string will be returned.
 
 Example:
-    value := textField.GetValue()
+
+	value := textField.GetValue()
 */
 func (shared *TextFieldInstanceType) GetValue() string {
 	defer lockUIState()()
@@ -55,7 +56,8 @@ func (shared *TextFieldInstanceType) GetValue() string {
 SetLocation is a method which sets the current location of your text field.
 
 Example:
-    textField.SetLocation(10, 5)
+
+	textField.SetLocation(10, 5)
 */
 func (shared *TextFieldInstanceType) SetLocation(xLocation int, yLocation int) {
 	defer lockUIState()()
@@ -71,21 +73,22 @@ func (shared *TextFieldInstanceType) SetLocation(xLocation int, yLocation int) {
 Add is a method which adds a text field to a given layer. Once called, a text field instance is returned which will allow
 you to read or manipulate properties of your text field. In addition, the following should be noted:
 
-- If the location specified for the text field falls outside the range of the text layer, then only the
-  visible portion of your text field will be rendered.
+  - If the location specified for the text field falls outside the range of the text layer, then only the
+    visible portion of your text field will be rendered.
 
-- If the max length of your text field is less than or equal to 0, a panic will be generated to fail as fast
-  as possible.
+  - If the max length of your text field is less than or equal to 0, a panic will be generated to fail as fast
+    as possible.
 
 - Password protection will echo back '*' characters to the terminal instead of the actual characters entered.
 
 - Specifying a default value will simply pre-populate the text field with the value specified.
 
-- If the cursor position moves outside the visible display area of the field, then the entire text field will
-  shift to keep it in view.
+  - If the cursor position moves outside the visible display area of the field, then the entire text field will
+    shift to keep it in view.
 
 Example:
-    textFieldInstance := TextField.Add("Layer1", "Text1", style, 0, 0, 20, 100, false, "", true)
+
+	textFieldInstance := TextField.Add("Layer1", "Text1", style, 0, 0, 20, 100, false, "", true)
 */
 func (shared *textFieldType) Add(layerAlias string, textFieldAlias string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, maxLengthAllowed int, IsPasswordProtected bool, defaultValue string, isEnabled bool) TextFieldInstanceType {
 	defer lockUIState()()
@@ -147,7 +150,8 @@ Delete is a method which deletes a text field on a given layer. In addition, the
 - The text field will be removed from the tab index if it was added.
 
 Example:
-    TextField.Delete("Layer1", "Text1")
+
+	TextField.Delete("Layer1", "Text1")
 */
 func (shared *textFieldType) Delete(layerAlias string, textFieldAlias string) {
 	defer lockUIState()()
@@ -166,7 +170,8 @@ DeleteAll is a method which deletes all text fields on a given layer. In additio
 - The text fields will be removed from the tab index if they were added.
 
 Example:
-    TextField.DeleteAll("Layer1")
+
+	TextField.DeleteAll("Layer1")
 */
 func (shared *textFieldType) DeleteAll(layerAlias string) {
 	defer lockUIState()()
@@ -184,7 +189,8 @@ noted:
 - The cursor is drawn if the text field is currently focused.
 
 Example:
-    TextField.drawOnLayer(layerEntry)
+
+	TextField.drawOnLayer(layerEntry)
 */
 func (shared *textFieldType) drawOnLayer(layerEntry types.LayerEntryType) {
 	layerAlias := layerEntry.LayerAlias
@@ -299,13 +305,14 @@ following should be noted:
 
 - ViewportPosition is a rune index; it is only ever moved to a rune boundary so a wide rune is never half shown.
 
-- When the cursor sits left of the viewport the viewport snaps to the cursor; when it sits at or past the right
-  edge the viewport is pulled forward so the cursor and everything that fits behind it in Width columns is shown.
+  - When the cursor sits left of the viewport the viewport snaps to the cursor; when it sits at or past the right
+    edge the viewport is pulled forward so the cursor and everything that fits behind it in Width columns is shown.
 
 - ViewportPosition is clamped into the closed range zero through len(CurrentValue) minus one.
 
 Example:
-    TextField.updateViewport(textFieldEntry)
+
+	TextField.updateViewport(textFieldEntry)
 */
 func (shared *textFieldType) updateViewport(textFieldEntry *types.TextFieldEntryType) {
 	lastRuneIndex := len(textFieldEntry.CurrentValue) - 1
@@ -357,7 +364,8 @@ func (shared *textFieldType) normalizeIndexes(textFieldEntry *types.TextFieldEnt
 insertCharacterAtPosition is a method which inserts a character into a given text field. The location to insert is determined automatically by the current cursor position.
 
 Example:
-    TextField.insertCharacterAtPosition(textFieldEntry, 'a')
+
+	TextField.insertCharacterAtPosition(textFieldEntry, 'a')
 */
 func (shared *textFieldType) insertCharacterAtPosition(textFieldEntry *types.TextFieldEntryType, characterToInsert rune) {
 	textAfterCursor := stringformat.GetRuneArrayCopy(textFieldEntry.CurrentValue[textFieldEntry.CursorPosition:])
@@ -376,7 +384,8 @@ following should be noted:
 - The text field's current value is updated to reflect the deletion.
 
 Example:
-    TextField.deleteCharacterAtPosition(textFieldEntry)
+
+	TextField.deleteCharacterAtPosition(textFieldEntry)
 */
 func (shared *textFieldType) deleteCharacterAtPosition(textFieldEntry *types.TextFieldEntryType) {
 	if len(textFieldEntry.CurrentValue) != 1 {
@@ -397,7 +406,8 @@ following should be noted:
 - The text field's current value is updated to reflect the deletion.
 
 Example:
-    TextField.backspaceCharacterAtPosition(textFieldEntry)
+
+	TextField.backspaceCharacterAtPosition(textFieldEntry)
 */
 func (shared *textFieldType) backspaceCharacterAtPosition(textFieldEntry *types.TextFieldEntryType) {
 	if textFieldEntry.CursorPosition >= 0 {
@@ -415,7 +425,8 @@ updateCursor is a method which updates a text field cursor's location. In additi
 - Handles cases where the cursor position is invalid or out of range.
 
 Example:
-    TextField.updateCursor(textFieldEntry)
+
+	TextField.updateCursor(textFieldEntry)
 */
 func (shared *textFieldType) updateCursor(textFieldEntry *types.TextFieldEntryType) {
 	if textFieldEntry.CursorPosition == constants.NullCellControlId || textFieldEntry.CursorPosition >= len(textFieldEntry.CurrentValue) {
@@ -828,7 +839,8 @@ addition, the following should be noted:
 - Handles mouse clicks and drags for text selection and cursor positioning.
 
 Example:
-    updateRequired := TextField.updateMouseEvent()
+
+	updateRequired := TextField.updateMouseEvent()
 */
 func (shared *textFieldType) updateMouseEvent() bool {
 	isScreenUpdateRequired := false
@@ -878,7 +890,8 @@ following should be noted:
 - Useful for programmatically inserting text into a text field.
 
 Example:
-    TextField.updateKeyboardEventTextboxWithString("Hello")
+
+	TextField.updateKeyboardEventTextboxWithString("Hello")
 */
 func (shared *textFieldType) updateKeyboardEventTextboxWithString(keystroke string) {
 	for _, currentCharacter := range keystroke {
@@ -895,7 +908,8 @@ addition, the following should be noted:
 - Useful for programmatically executing commands in a text field.
 
 Example:
-    TextField.updateKeyboardEventTextboxWithCommands("ctrl+a", "delete")
+
+	TextField.updateKeyboardEventTextboxWithCommands("ctrl+a", "delete")
 */
 func (shared *textFieldType) updateKeyboardEventTextboxWithCommands(keystroke ...string) {
 	for _, currentCommand := range keystroke {
@@ -1098,7 +1112,8 @@ SetDefaultValue is a method which sets the default value of your text field. In 
 - The default value will be used when the text field is reset.
 
 Example:
-    textField.SetDefaultValue("Default")
+
+	textField.SetDefaultValue("Default")
 */
 func (shared *TextFieldInstanceType) SetDefaultValue(value string) *TextFieldInstanceType {
 	defer lockUIState()()
@@ -1113,7 +1128,8 @@ func (shared *TextFieldInstanceType) SetDefaultValue(value string) *TextFieldIns
 SetMaxLength is a method which sets the maximum number of characters allowed in the text field.
 
 Example:
-    textField.SetMaxLength(50)
+
+	textField.SetMaxLength(50)
 */
 func (shared *TextFieldInstanceType) SetMaxLength(length int) *TextFieldInstanceType {
 	defer lockUIState()()
@@ -1133,7 +1149,8 @@ following should be noted:
 - The actual value is still stored and can be retrieved using GetValue.
 
 Example:
-    textField.SetPasswordProtected(true)
+
+	textField.SetPasswordProtected(true)
 */
 func (shared *TextFieldInstanceType) SetPasswordProtected(isProtected bool) *TextFieldInstanceType {
 	defer lockUIState()()
@@ -1225,7 +1242,8 @@ for method chaining. In addition, the following should be noted:
 - The tooltip is automatically created when the text field is added.
 
 Example:
-    textField.GetTooltip()
+
+	textField.GetTooltip()
 */
 func (shared *TextFieldInstanceType) GetTooltip() *TextFieldInstanceType {
 	defer lockUIState()()
@@ -1237,7 +1255,8 @@ func (shared *TextFieldInstanceType) GetTooltip() *TextFieldInstanceType {
 SetTooltipText is a method which sets the text of the tooltip associated with the text field.
 
 Example:
-    textField.SetTooltipText("Helpful info")
+
+	textField.SetTooltipText("Helpful info")
 */
 func (shared *TextFieldInstanceType) SetTooltipText(text string) *TextFieldInstanceType {
 	defer lockUIState()()
@@ -1254,7 +1273,8 @@ func (shared *TextFieldInstanceType) SetTooltipText(text string) *TextFieldInsta
 EnableTooltip is a method which enables or disables the tooltip associated with the text field.
 
 Example:
-    textField.EnableTooltip(true)
+
+	textField.EnableTooltip(true)
 */
 func (shared *TextFieldInstanceType) EnableTooltip(enabled bool) *TextFieldInstanceType {
 	defer lockUIState()()

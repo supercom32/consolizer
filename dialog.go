@@ -212,7 +212,8 @@ found, then the {{someTagText is printed out as regular text. In addition, the f
 - Handles nested tags and unclosed tags appropriately.
 
 Example:
-    plainText := GetNonMarkupText("Hello {{red}}World{{/}}")
+
+	plainText := GetNonMarkupText("Hello {{red}}World{{/}}")
 */
 func GetNonMarkupText(textString string) string {
 	var result []rune

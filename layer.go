@@ -52,7 +52,8 @@ type LayerAliasZOrderPairList []layerAliasZOrderPair
 init is a method which initializes the layer management system by re-initializing the screen memory.
 
 Example:
-    init()
+
+	init()
 */
 func init() {
 	layer.ReInitializeScreenMemory()
@@ -62,7 +63,8 @@ func init() {
 clearLayerInstance is a method which allows you to clear the contents of a layer instance.
 
 Example:
-    clearLayerInstance(instance)
+
+	clearLayerInstance(instance)
 */
 func clearLayerInstance(layerInstance *LayerInstanceType) {
 	layerEntry := layerRegistry.Get(layerInstance.layerAlias)
@@ -75,7 +77,8 @@ clear is a method which allows you to empty the specified text layer of all its 
 - This is useful for internal methods that want to clear a text layer directly.
 
 Example:
-    layer.clear(layerEntry)
+
+	layer.clear(layerEntry)
 */
 func (shared *layerType) clear(layerEntry *types.LayerEntryType) {
 	types.InitializeCharacterMemory(layerEntry)
@@ -125,7 +128,8 @@ handleWordWrap is a method which allows you to manage word wrapping logic when a
 - Wraps to the next line if the word would exceed the word wrap width or layer width.
 
 Example:
-    newX, newY := layer.handleWordWrap(10, 5, 0, 5, 20, 80, 25)
+
+	newX, newY := layer.handleWordWrap(10, 5, 0, 5, 20, 80, 25)
 */
 func (shared *layerType) handleWordWrap(cursorX, cursorY, xLocation, wordWidth, wordWrapWidth, layerWidth, layerHeight int) (int, int) {
 	if wordWrapWidth <= 0 {
@@ -149,7 +153,8 @@ skipped. In addition, the following should be noted:
 - Only applies when word wrapping is enabled and the character is a space at the start of a line.
 
 Example:
-    skip := layer.shouldSkipLeadingSpace(20, ' ', 0, 0)
+
+	skip := layer.shouldSkipLeadingSpace(20, ' ', 0, 0)
 */
 func (shared *layerType) shouldSkipLeadingSpace(wordWrapWidth int, character rune, cursorX, xLocation int) bool {
 	return wordWrapWidth > 0 && character == ' ' && cursorX == xLocation
@@ -162,7 +167,8 @@ height bounds. In addition, the following should be noted:
 - A position is valid if it's greater than or equal to 0 and less than the layer height.
 
 Example:
-    isValid := layer.isWithinVerticalBounds(10, 25)
+
+	isValid := layer.isWithinVerticalBounds(10, 25)
 */
 func (shared *layerType) isWithinVerticalBounds(y, height int) bool {
 	return y >= 0 && y < height
@@ -175,7 +181,8 @@ width bounds. In addition, the following should be noted:
 - A position is valid if it's greater than or equal to 0 and less than the layer width.
 
 Example:
-    isValid := layer.isWithinHorizontalBounds(10, 80)
+
+	isValid := layer.isWithinHorizontalBounds(10, 80)
 */
 func (shared *layerType) isWithinHorizontalBounds(x, width int) bool {
 	return x >= 0 && x < width
@@ -191,14 +198,14 @@ following should be noted:
 
 - The grid is mutated in place; nothing is returned to the caller except the consumed column count.
 
-- A wide rune's placeholder cell is written with its own copy of the same attribute values as the lead cell, so
-  it shares the lead cell's CellControlId, colours and CellType and a hit test on either half resolves alike.
+  - A wide rune's placeholder cell is written with its own copy of the same attribute values as the lead cell, so
+    it shares the lead cell's CellControlId, colours and CellType and a hit test on either half resolves alike.
 
-- If the target cell is the trailing half of a wide rune sitting to its left, that rune's now-orphaned lead cell
-  is blanked to a space in the same call, so the write can never leave a corrupted half-wide rune behind.
+  - If the target cell is the trailing half of a wide rune sitting to its left, that rune's now-orphaned lead cell
+    is blanked to a space in the same call, so the write can never leave a corrupted half-wide rune behind.
 
-- When the resolved cell has a transparent background, its background colour is restored to whatever the cell held
-  before the write, matching the historical renderCharacter behaviour.
+  - When the resolved cell has a transparent background, its background colour is restored to whatever the cell held
+    before the write, matching the historical renderCharacter behaviour.
 
 :param characterMemory: The layer character grid to write into, indexed as characterMemory[y][x].
 :param xLocation: The column index of the lead cell.
@@ -210,7 +217,8 @@ following should be noted:
 :return: The number of columns consumed: 0, 1, or 2.
 
 Example:
-    columnsConsumed := putRune(layerEntry.CharacterMemory, 10, 5, '中', attributeEntry, layerEntry.Width, layerEntry.Height)
+
+	columnsConsumed := putRune(layerEntry.CharacterMemory, 10, 5, '中', attributeEntry, layerEntry.Width, layerEntry.Height)
 */
 func putRune(characterMemory [][]types.CharacterEntryType, xLocation int, yLocation int, character rune, attributeEntry types.AttributeEntryType, layerWidth int, layerHeight int) int {
 	if xLocation < 0 || xLocation >= layerWidth || yLocation < 0 || yLocation >= layerHeight {
@@ -255,7 +263,8 @@ following should be noted:
 - Preserves the original background color when transparency is enabled.
 
 Example:
-    layer.renderCharacter(memory, 10, 5, 'A', attr)
+
+	layer.renderCharacter(memory, 10, 5, 'A', attr)
 */
 func (shared *layerType) renderCharacter(characterMemory [][]types.CharacterEntryType, cursorX, cursorY int, character rune, attributeEntry types.AttributeEntryType) {
 	putRune(characterMemory, cursorX, cursorY, character, attributeEntry, len(characterMemory[0]), len(characterMemory))
@@ -273,7 +282,8 @@ wide runes no longer overwrites its own placeholder cells. In addition, the foll
 - When word wrapping is disabled, stops at the layer width.
 
 Example:
-    newX, newY := layer.advanceCursor(10, 5, 0, 80, 20, 2)
+
+	newX, newY := layer.advanceCursor(10, 5, 0, 80, 20, 2)
 */
 func (shared *layerType) advanceCursor(cursorX, cursorY, xLocation, layerWidth, wordWrapWidth, columnWidth int) (int, int) {
 	cursorX += columnWidth
@@ -294,7 +304,8 @@ print is a method which allows you to handle all types of printing with configur
 - It supports word wrapping and markup/styling based on the provided options.
 
 Example:
-    finalX := layer.print(layerEntry, attr, 0, 0, rune("Hello"), 20, true)
+
+	finalX := layer.print(layerEntry, attr, 0, 0, rune("Hello"), 20, true)
 */
 func (shared *layerType) print(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, textToPrint []rune, wordWrapWidth int, useMarkup bool) int {
 	layerWidth := layerEntry.Width
@@ -367,7 +378,8 @@ func (shared *layerType) print(layerEntry *types.LayerEntryType, attributeEntry 
 printWithWordWrap is a method which allows you to write text to a text layer with word wrapping enabled.
 
 Example:
-    finalX := layer.printWithWordWrap(layerEntry, attr, 0, 0, 20, rune("Hello"))
+
+	finalX := layer.printWithWordWrap(layerEntry, attr, 0, 0, 20, rune("Hello"))
 */
 func (shared *layerType) printWithWordWrap(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, width int, textToPrint []rune) int {
 	return shared.print(layerEntry, attributeEntry, xLocation, yLocation, textToPrint, width, false)
@@ -379,7 +391,8 @@ calculateWordWidth is a method which allows you to calculate the width of a word
 - The first position is always assumed to be ' ' and is skipped.
 
 Example:
-    width := calculateWordWidth(rune(" Hello"), 0, false)
+
+	width := calculateWordWidth(rune(" Hello"), 0, false)
 */
 func calculateWordWidth(textToPrint []rune, start int, useMarkup bool) int {
 	// Calculate the width of a word from the given position. The first position is
@@ -420,7 +433,8 @@ printLayer is a method which allows you to write text to a text layer. In additi
 - This is useful for internal methods that want to write text to a text layer directly, without affecting user settings.
 
 Example:
-    finalX := layer.printLayer(layerEntry, attr, 0, 0, rune("Hello"))
+
+	finalX := layer.printLayer(layerEntry, attr, 0, 0, rune("Hello"))
 */
 func (shared *layerType) printLayer(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, textToPrint []rune) int {
 	return shared.print(layerEntry, attributeEntry, xLocation, yLocation, textToPrint, 0, false)
@@ -432,7 +446,8 @@ printMarkup is a method which allows you to write text to the terminal screen wi
 - This is similar to printDialog but without the typewriter effect and printing delay.
 
 Example:
-    layer.printMarkup(layerEntry, attr, 0, 0, 20, "Hello {{red}}World")
+
+	layer.printMarkup(layerEntry, attr, 0, 0, 20, "Hello {{red}}World")
 */
 func (shared *layerType) printMarkup(layerEntry *types.LayerEntryType, attributeEntry types.AttributeEntryType, xLocation int, yLocation int, widthOfLineInCharacters int, stringToPrint string) {
 	arrayOfRunes := stringformat.GetRunesFromString(stringToPrint)
@@ -444,7 +459,8 @@ ReInitializeScreenMemory is a method which allows you to reset and reinitialize 
 all managed layers.
 
 Example:
-    layer.ReInitializeScreenMemory()
+
+	layer.ReInitializeScreenMemory()
 */
 func (shared *layerType) ReInitializeScreenMemory() {
 	layerRegistry = memory.NewMemoryManager[types.LayerEntryType]() // Initialize MemoryManager
@@ -454,7 +470,8 @@ func (shared *layerType) ReInitializeScreenMemory() {
 Add is a method which allows you to create and add a new text layer to the layer management system.
 
 Example:
-    layer.Add("main", 0, 0, 80, 25, 1, "")
+
+	layer.Add("main", 0, 0, 80, 25, 1, "")
 */
 func (shared *layerType) Add(layerAlias string, xLocation int, yLocation int, width int, height int, zOrderPriority int, parentAlias string) {
 	if width <= 0 {
@@ -490,7 +507,8 @@ GetNextAlias is a method which allows you to retrieve the alias of the first ava
 - Returns an empty string if no layers exist.
 
 Example:
-    nextAlias := layer.GetNextAlias()
+
+	nextAlias := layer.GetNextAlias()
 */
 func (shared *layerType) GetNextAlias() string {
 	for _, currentEntry := range layerRegistry.GetAllEntries() {
@@ -503,7 +521,8 @@ func (shared *layerType) GetNextAlias() string {
 Delete is a method which allows you to remove a layer and all its associated child layers and controls from the system.
 
 Example:
-    layer.Delete("myLayer")
+
+	layer.Delete("myLayer")
 */
 func (shared *layerType) Delete(layerAlias string) {
 	if !layerRegistry.IsExists(layerAlias) {
@@ -551,7 +570,8 @@ deleteAllChildrenOfParent is a method which allows you to recursively delete all
 parent layer.
 
 Example:
-    layer.deleteAllChildrenOfParent("parentLayer")
+
+	layer.deleteAllChildrenOfParent("parentLayer")
 */
 func (shared *layerType) deleteAllChildrenOfParent(parentAlias string) {
 	// Get all entries first to avoid modification during iteration
@@ -572,7 +592,8 @@ func (shared *layerType) deleteAllChildrenOfParent(parentAlias string) {
 IsAParent is a method which allows you to determine if a given layer acts as a parent to any other layers.
 
 Example:
-    isParent := layer.IsAParent("myLayer")
+
+	isParent := layer.IsAParent("myLayer")
 */
 func (shared *layerType) IsAParent(parentAlias string) bool {
 	isParent := false
@@ -591,7 +612,8 @@ z-order. In addition, the following should be noted:
 - Returns a list of layer-alias and z-order pairs, sorted by z-order.
 
 Example:
-    sortedLayers := layer.GetSortedLayerMemoryAliasSlice()
+
+	sortedLayers := layer.GetSortedLayerMemoryAliasSlice()
 */
 func (shared *layerType) GetSortedLayerMemoryAliasSlice() LayerAliasZOrderPairList {
 	// Both the slice's size and its contents must come from this single snapshot. layerRegistry's underlying map can be
@@ -617,7 +639,8 @@ SetHighestZOrderNumber is a method which allows you to set the highest z-order n
 siblings.
 
 Example:
-    layer.SetHighestZOrderNumber("topLayer", "parentLayer")
+
+	layer.SetHighestZOrderNumber("topLayer", "parentLayer")
 */
 func (shared *layerType) SetHighestZOrderNumber(layerAlias string, parentAlias string) {
 	if targetLayer, isFound := layerRegistry.Lookup(layerAlias); isFound {
@@ -638,7 +661,8 @@ getHighestZOrderNumber is a method which allows you to retrieve the highest z-or
 under a given parent.
 
 Example:
-    highest := layer.getHighestZOrderNumber("parentLayer")
+
+	highest := layer.getHighestZOrderNumber("parentLayer")
 */
 func (shared *layerType) getHighestZOrderNumber(parentAlias string) int {
 	highestZOrderNumber := 0
@@ -654,7 +678,8 @@ func (shared *layerType) getHighestZOrderNumber(parentAlias string) int {
 SetTopmostLayer is a method which allows you to set the specified layer to be the topmost layer among its siblings.
 
 Example:
-    layer.SetTopmostLayer("myLayer")
+
+	layer.SetTopmostLayer("myLayer")
 */
 func (shared *layerType) SetTopmostLayer(layerAlias string) {
 	targetLayer, isFound := layerRegistry.Lookup(layerAlias)
@@ -687,7 +712,8 @@ GetRootParentAlias is a method which allows you to recursively find the root par
 - It returns the alias of the root parent layer and the alias of its immediate child in the path.
 
 Example:
-    root, child := layer.GetRootParentAlias("grandchild", "")
+
+	root, child := layer.GetRootParentAlias("grandchild", "")
 */
 func (shared *layerType) GetRootParentAlias(layerAlias string, previousChildAlias string) (string, string) {
 	layerEntry := layerRegistry.Get(layerAlias)
@@ -705,16 +731,17 @@ func (shared *layerType) GetRootParentAlias(layerAlias string, previousChildAlia
 GetAbsoluteLocation is a method which allows you to recursively resolve the absolute screen X and Y coordinates of a
 layer. In addition, the following should be noted:
 
-- This is the single source of truth for absolute position resolution. It walks up the ParentAlias chain, summing
-  each ancestor's parent-local ScreenXLocation and ScreenYLocation, so the result reflects where the layer will
-  actually render on the terminal display regardless of nesting depth.
+  - This is the single source of truth for absolute position resolution. It walks up the ParentAlias chain, summing
+    each ancestor's parent-local ScreenXLocation and ScreenYLocation, so the result reflects where the layer will
+    actually render on the terminal display regardless of nesting depth.
 
 :param layerAlias: The alias of the layer to resolve the absolute location for.
 
 :return: The absolute X and Y coordinates of the layer on the terminal display.
 
 Example:
-    x, y := layer.GetAbsoluteLocation("grandchild")
+
+	x, y := layer.GetAbsoluteLocation("grandchild")
 */
 func (shared *layerType) GetAbsoluteLocation(layerAlias string) (int, int) {
 	layerEntry := layerRegistry.Get(layerAlias)
@@ -733,7 +760,8 @@ func (shared *layerType) GetAbsoluteLocation(layerAlias string) (int, int) {
 getUUID is a method which allows you to generate a unique version 4 UUID string.
 
 Example:
-    id := getUUID()
+
+	id := getUUID()
 */
 func getUUID() string {
 	id := uuid.New()
@@ -744,7 +772,8 @@ func getUUID() string {
 Clear is a method which allows you to empty the current text layer of all its contents.
 
 Example:
-    layerInstance.Clear()
+
+	layerInstance.Clear()
 */
 func (shared *LayerInstanceType) Clear() {
 	defer lockUIState()()
@@ -759,7 +788,8 @@ GetAlias is a method which allows you to retrieve the unique alias associated wi
 - Returns the string alias of the layer.
 
 Example:
-    alias := layerInstance.GetAlias()
+
+	alias := layerInstance.GetAlias()
 */
 func (shared *LayerInstanceType) GetAlias() string {
 	return shared.layerAlias
@@ -774,7 +804,8 @@ formats and drawing styles, allowing for flexible rendering of images as text-ba
 - When drawing images with transparencies, the transparent edges are only computed once against the layer. Moving the.
 
 Example:
-    err := layerInstance.DrawImage("photo.png", style, 0, 0, 40, 20, 0.5)
+
+	err := layerInstance.DrawImage("photo.png", style, 0, 0, 40, 20, 0.5)
 */
 func (shared *LayerInstanceType) DrawImage(fileName string, drawingStyle types.ImageStyleEntryType, xLocation int, yLocation int, widthInCharacters int, heightInCharacters int, blurSigma float64) error {
 	defer lockUIState()()
@@ -809,7 +840,8 @@ In addition, the following should be noted:
     dithering effects.
 
 Example:
-    err := layerInstance.DrawComposedImage(composedImage, style, 10, 5, 20, 10)
+
+	err := layerInstance.DrawComposedImage(composedImage, style, 10, 5, 20, 10)
 */
 func (shared *LayerInstanceType) DrawComposedImage(imageComposeEntry ImageComposerEntryType, drawingStyle types.ImageStyleEntryType, xLocation int, yLocation int, widthInCharacters int, heightInCharacters int) error {
 	defer lockUIState()()
@@ -829,7 +861,8 @@ func (shared *LayerInstanceType) DrawComposedImage(imageComposeEntry ImageCompos
 AddButton is a method which allows you to add a new button control to the current layer.
 
 Example:
-    btn := layerInstance.AddButton("Click Me", style, 10, 5, 12, 1, true)
+
+	btn := layerInstance.AddButton("Click Me", style, 10, 5, 12, 1, true)
 */
 func (shared *LayerInstanceType) AddButton(buttonLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isEnabled bool) ButtonInstanceType {
 	defer lockUIState()()
@@ -842,7 +875,8 @@ func (shared *LayerInstanceType) AddButton(buttonLabel string, styleEntry types.
 AddCheckbox is a method which allows you to add a new checkbox control to the current layer.
 
 Example:
-    cb := layerInstance.AddCheckbox("Option A", style, 10, 5, false, true)
+
+	cb := layerInstance.AddCheckbox("Option A", style, 10, 5, false, true)
 */
 func (shared *LayerInstanceType) AddCheckbox(checkboxLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, isSelected bool, isEnabled bool) CheckboxInstanceType {
 	defer lockUIState()()
@@ -855,7 +889,8 @@ func (shared *LayerInstanceType) AddCheckbox(checkboxLabel string, styleEntry ty
 AddDropdown is a method which allows you to add a new dropdown control to the current layer.
 
 Example:
-    dd := layerInstance.AddDropdown(style, selections, 10, 5, 5, 15, 0)
+
+	dd := layerInstance.AddDropdown(style, selections, 10, 5, 5, 15, 0)
 */
 func (shared *LayerInstanceType) AddDropdown(styleEntry types.TuiStyleEntryType, selectionEntry types.SelectionEntryType, xLocation int, yLocation int, selectorHeight int, itemWidth int, defaultItemSelected int) DropdownInstanceType {
 	defer lockUIState()()
@@ -868,7 +903,8 @@ func (shared *LayerInstanceType) AddDropdown(styleEntry types.TuiStyleEntryType,
 AddLabel is a method which allows you to add a new label control to the current layer.
 
 Example:
-    lbl := layerInstance.AddLabel("Username:", style, 5, 5, 10)
+
+	lbl := layerInstance.AddLabel("Username:", style, 5, 5, 10)
 */
 func (shared *LayerInstanceType) AddLabel(labelValue string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int) LabelInstanceType {
 	defer lockUIState()()
@@ -881,7 +917,8 @@ func (shared *LayerInstanceType) AddLabel(labelValue string, styleEntry types.Tu
 AddProgressBar is a method which allows you to add a new progress bar control to the current layer.
 
 Example:
-    pb := layerInstance.AddProgressBar("Loading", style, 10, 5, 20, 1, false, 50, 100, false)
+
+	pb := layerInstance.AddProgressBar("Loading", style, 10, 5, 20, 1, false, 50, 100, false)
 */
 func (shared *LayerInstanceType) AddProgressBar(progressBarLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isVertical bool, value int, maxValue int, isBackgroundTransparent bool) ProgressBarInstanceType {
 	defer lockUIState()()
@@ -894,7 +931,8 @@ func (shared *LayerInstanceType) AddProgressBar(progressBarLabel string, styleEn
 AddRadioButton is a method which allows you to add a new radio button control to the current layer.
 
 Example:
-    rb := layerInstance.AddRadioButton("Option 1", style, 10, 5, 1, false)
+
+	rb := layerInstance.AddRadioButton("Option 1", style, 10, 5, 1, false)
 */
 func (shared *LayerInstanceType) AddRadioButton(radioButtonLabel string, styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, groupId int, isSelected bool) RadioButtonInstanceType {
 	defer lockUIState()()
@@ -907,7 +945,8 @@ func (shared *LayerInstanceType) AddRadioButton(radioButtonLabel string, styleEn
 AddScrollbar is a method which allows you to add a new scrollbar control to the current layer.
 
 Example:
-    sb := layerInstance.AddScrollbar(style, 10, 5, 20, 100, 0, 1, false)
+
+	sb := layerInstance.AddScrollbar(style, 10, 5, 20, 100, 0, 1, false)
 */
 func (shared *LayerInstanceType) AddScrollbar(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, length int, maxScrollValue int, scrollValue int, scrollIncrement int, isHorizontal bool) ScrollbarInstanceType {
 	defer lockUIState()()
@@ -920,7 +959,8 @@ func (shared *LayerInstanceType) AddScrollbar(styleEntry types.TuiStyleEntryType
 AddSelector is a method which allows you to add a new selector control to the current layer.
 
 Example:
-    sel := layerInstance.AddSelector(style, selections, 10, 5, 10, 20, 1, 0, 0, false, true)
+
+	sel := layerInstance.AddSelector(style, selections, 10, 5, 10, 20, 1, 0, 0, false, true)
 */
 func (shared *LayerInstanceType) AddSelector(styleEntry types.TuiStyleEntryType, selectionEntry types.SelectionEntryType, xLocation int, yLocation int, selectorHeight int, itemWidth int, numberOfColumns int, viewportPosition int, selectedItem int, highlightOnClickOnly bool, isBorderDrawn bool) SelectorInstanceType {
 	defer lockUIState()()
@@ -933,7 +973,8 @@ func (shared *LayerInstanceType) AddSelector(styleEntry types.TuiStyleEntryType,
 AddTextField is a method which allows you to add a new text field control to the current layer.
 
 Example:
-    tf := layerInstance.AddTextField(style, 10, 5, 20, 50, false, "", true)
+
+	tf := layerInstance.AddTextField(style, 10, 5, 20, 50, false, "", true)
 */
 func (shared *LayerInstanceType) AddTextField(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, maxLengthAllowed int, isPasswordProtected bool, defaultValue string, isEnabled bool) TextFieldInstanceType {
 	defer lockUIState()()
@@ -946,7 +987,8 @@ func (shared *LayerInstanceType) AddTextField(styleEntry types.TuiStyleEntryType
 AddTextbox is a method which allows you to add a new multi-line textbox control to the current layer.
 
 Example:
-    tb := layerInstance.AddTextbox(style, 10, 5, 30, 10, true)
+
+	tb := layerInstance.AddTextbox(style, 10, 5, 30, 10, true)
 */
 func (shared *LayerInstanceType) AddTextbox(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isBorderDrawn bool) TextboxInstanceType {
 	defer lockUIState()()
@@ -959,7 +1001,8 @@ func (shared *LayerInstanceType) AddTextbox(styleEntry types.TuiStyleEntryType, 
 AddTooltip is a method which allows you to add a new tooltip control to the current layer.
 
 Example:
-    tt := layerInstance.AddTooltip("Help text", style, 10, 5, 5, 1, 10, 6, 20, 3, false, true, 500)
+
+	tt := layerInstance.AddTooltip("Help text", style, 10, 5, 5, 1, 10, 6, 20, 3, false, true, 500)
 */
 func (shared *LayerInstanceType) AddTooltip(tooltipValue string, styleEntry types.TuiStyleEntryType, hotspotXLocation int, hotspotYLocation int, hotspotWidth int, hotspotHeight int, tooltipXLocation int, tooltipYLocation int, tooltipWidth int, tooltipHeight int, isLocationAbsolute bool, isBorderDrawn bool, hoverTime int) TooltipInstanceType {
 	defer lockUIState()()
@@ -987,7 +1030,8 @@ control that can show text with markup codes for colorization. It supports scrol
   - Text can be added to the viewport using the Print method.
 
 Example:
-    vp := layerInstance.AddViewport(style, 0, 0, 40, 10, true, true, 100)
+
+	vp := layerInstance.AddViewport(style, 0, 0, 40, 10, true, true, 100)
 */
 func (shared *LayerInstanceType) AddViewport(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isLinesWrapped bool, isBorderDrawn bool, maxHistoryLines int) ViewportInstanceType {
 	defer lockUIState()()
@@ -1008,7 +1052,8 @@ AddFileMenu is a method which allows you to add a file menu to a layer. In addit
 - The file menu reuses existing selectors for dropdown functionality.
 
 Example:
-    fm := layerInstance.AddFileMenu(style, string{"File", "Edit"}, selections, 0, 0, true)
+
+	fm := layerInstance.AddFileMenu(style, string{"File", "Edit"}, selections, 0, 0, true)
 */
 func (shared *LayerInstanceType) AddFileMenu(styleEntry types.TuiStyleEntryType, menuHeadings []string, menuSelections []types.SelectionEntryType, xLocation int, yLocation int, isEnabled bool) FileMenuInstanceType {
 	defer lockUIState()()
@@ -1021,7 +1066,8 @@ func (shared *LayerInstanceType) AddFileMenu(styleEntry types.TuiStyleEntryType,
 DeleteAllButtons is a method which allows you to remove all buttons from the current layer.
 
 Example:
-    layerInstance.DeleteAllButtons()
+
+	layerInstance.DeleteAllButtons()
 */
 func (shared *LayerInstanceType) DeleteAllButtons() {
 	defer lockUIState()()
@@ -1032,7 +1078,8 @@ func (shared *LayerInstanceType) DeleteAllButtons() {
 DeleteAllCheckboxes is a method which allows you to remove all checkboxes from the current layer.
 
 Example:
-    layerInstance.DeleteAllCheckboxes()
+
+	layerInstance.DeleteAllCheckboxes()
 */
 func (shared *LayerInstanceType) DeleteAllCheckboxes() {
 	defer lockUIState()()
@@ -1043,7 +1090,8 @@ func (shared *LayerInstanceType) DeleteAllCheckboxes() {
 DeleteAllDropdowns is a method which allows you to remove all dropdowns from the current layer.
 
 Example:
-    layerInstance.DeleteAllDropdowns()
+
+	layerInstance.DeleteAllDropdowns()
 */
 func (shared *LayerInstanceType) DeleteAllDropdowns() {
 	defer lockUIState()()
@@ -1054,7 +1102,8 @@ func (shared *LayerInstanceType) DeleteAllDropdowns() {
 DeleteAllLabels is a method which allows you to remove all labels from the current layer.
 
 Example:
-    layerInstance.DeleteAllLabels()
+
+	layerInstance.DeleteAllLabels()
 */
 func (shared *LayerInstanceType) DeleteAllLabels() {
 	defer lockUIState()()
@@ -1065,7 +1114,8 @@ func (shared *LayerInstanceType) DeleteAllLabels() {
 DeleteAllProgressBars is a method which allows you to remove all progress bars from the current layer.
 
 Example:
-    layerInstance.DeleteAllProgressBars()
+
+	layerInstance.DeleteAllProgressBars()
 */
 func (shared *LayerInstanceType) DeleteAllProgressBars() {
 	defer lockUIState()()
@@ -1076,7 +1126,8 @@ func (shared *LayerInstanceType) DeleteAllProgressBars() {
 DeleteAllRadioButtons is a method which allows you to remove all radio buttons from the current layer.
 
 Example:
-    layerInstance.DeleteAllRadioButtons()
+
+	layerInstance.DeleteAllRadioButtons()
 */
 func (shared *LayerInstanceType) DeleteAllRadioButtons() {
 	defer lockUIState()()
@@ -1087,7 +1138,8 @@ func (shared *LayerInstanceType) DeleteAllRadioButtons() {
 DeleteAllScrollbars is a method which allows you to remove all scroll bars from the current layer.
 
 Example:
-    layerInstance.DeleteAllScrollbars()
+
+	layerInstance.DeleteAllScrollbars()
 */
 func (shared *LayerInstanceType) DeleteAllScrollbars() {
 	defer lockUIState()()
@@ -1098,7 +1150,8 @@ func (shared *LayerInstanceType) DeleteAllScrollbars() {
 DeleteAllSelectors is a method which allows you to remove all selectors from the current layer.
 
 Example:
-    layerInstance.DeleteAllSelectors()
+
+	layerInstance.DeleteAllSelectors()
 */
 func (shared *LayerInstanceType) DeleteAllSelectors() {
 	defer lockUIState()()
@@ -1109,7 +1162,8 @@ func (shared *LayerInstanceType) DeleteAllSelectors() {
 DeleteAllTextFields is a method which allows you to remove all text fields from the current layer.
 
 Example:
-    layerInstance.DeleteAllTextFields()
+
+	layerInstance.DeleteAllTextFields()
 */
 func (shared *LayerInstanceType) DeleteAllTextFields() {
 	defer lockUIState()()
@@ -1120,7 +1174,8 @@ func (shared *LayerInstanceType) DeleteAllTextFields() {
 DeleteAllTextboxes is a method which allows you to remove all textboxes from the current layer.
 
 Example:
-    layerInstance.DeleteAllTextboxes()
+
+	layerInstance.DeleteAllTextboxes()
 */
 func (shared *LayerInstanceType) DeleteAllTextboxes() {
 	defer lockUIState()()
@@ -1131,7 +1186,8 @@ func (shared *LayerInstanceType) DeleteAllTextboxes() {
 DeleteAllTooltips is a method which allows you to remove all tooltips from the current layer.
 
 Example:
-    layerInstance.DeleteAllTooltips()
+
+	layerInstance.DeleteAllTooltips()
 */
 func (shared *LayerInstanceType) DeleteAllTooltips() {
 	defer lockUIState()()
@@ -1142,7 +1198,8 @@ func (shared *LayerInstanceType) DeleteAllTooltips() {
 DeleteAllViewports is a method which allows you to remove all viewports from the current layer.
 
 Example:
-    layerInstance.DeleteAllViewports()
+
+	layerInstance.DeleteAllViewports()
 */
 func (shared *LayerInstanceType) DeleteAllViewports() {
 	defer lockUIState()()
@@ -1153,7 +1210,8 @@ func (shared *LayerInstanceType) DeleteAllViewports() {
 DeleteAllFileMenus is a method which allows you to remove all file menus from the current layer.
 
 Example:
-    layerInstance.DeleteAllFileMenus()
+
+	layerInstance.DeleteAllFileMenus()
 */
 func (shared *LayerInstanceType) DeleteAllFileMenus() {
 	defer lockUIState()()
@@ -1169,7 +1227,8 @@ Print is a method which allows you to write text to the current layer. In additi
     your text will be printed.
 
 Example:
-    layerInstance.Print("Hello World")
+
+	layerInstance.Print("Hello World")
 */
 func (shared *LayerInstanceType) Print(textToPrint string) {
 	defer lockUIState()()
@@ -1185,7 +1244,8 @@ Locate is a method which allows you to set the default cursor location on your t
   - Valid text layer locations start at position (0,0) for the upper left corner.
 
 Example:
-    layerInstance.Locate(10, 5)
+
+	layerInstance.Locate(10, 5)
 */
 func (shared *LayerInstanceType) Locate(xLocation int, yLocation int) {
 	defer lockUIState()()
@@ -1198,7 +1258,8 @@ Color is a method which allows you to set default colors on your text layer for 
 - The color index specified corresponds to the 16 color ANSI standard, where color 0 is Black and 15 is Bright White.
 
 Example:
-    layerInstance.Color(15, 0)
+
+	layerInstance.Color(15, 0)
 */
 func (shared *LayerInstanceType) Color(foregroundColorIndex int, backgroundColorIndex int) {
 	defer lockUIState()()
@@ -1211,7 +1272,8 @@ ColorRGB is a method which allows you to set default colors on your text layer f
 - This method allows you to specify colors using RGB color index values within the range of 0 to 255.
 
 Example:
-    layerInstance.ColorRGB(255, 255, 255, 0, 0, 0)
+
+	layerInstance.ColorRGB(255, 255, 255, 0, 0, 0)
 */
 func (shared *LayerInstanceType) ColorRGB(foregroundRedIndex int32, foregroundGreenIndex int32, foregroundBlueIndex int32, backgroundRedIndex int32, backgroundGreenIndex int32, backgroundBlueIndex int32) {
 	defer lockUIState()()
@@ -1222,7 +1284,8 @@ func (shared *LayerInstanceType) ColorRGB(foregroundRedIndex int32, foregroundGr
 Color24Bit is a method which allows you to color the current layer using a 24-bit color expressed as an int32.
 
 Example:
-    layerInstance.Color24Bit(fgColor, bgColor)
+
+	layerInstance.Color24Bit(fgColor, bgColor)
 */
 func (shared *LayerInstanceType) Color24Bit(foregroundColor constants.ColorType, backgroundColor constants.ColorType) {
 	defer lockUIState()()
@@ -1239,7 +1302,8 @@ specified. In addition, the following should be noted:
 - If the percent change specified is outside of the RGB color range, then the color will simply bottom or max out.
 
 Example:
-    layerInstance.SetAlpha(0.5)
+
+	layerInstance.SetAlpha(0.5)
 */
 func (shared *LayerInstanceType) SetAlpha(alphaValue float32) {
 	defer lockUIState()()
@@ -1250,7 +1314,8 @@ func (shared *LayerInstanceType) SetAlpha(alphaValue float32) {
 SetZOrder is a method which allows you to set the z-order priority for the current layer.
 
 Example:
-    layerInstance.SetZOrder(10)
+
+	layerInstance.SetZOrder(10)
 */
 func (shared *LayerInstanceType) SetZOrder(zOrder int) {
 	defer lockUIState()()
@@ -1267,7 +1332,8 @@ DrawVerticalLine is a method which allows you to draw a vertical line on a text 
     line will be drawn.
 
 Example:
-    layerInstance.DrawVerticalLine(style, 10, 5, 10, true)
+
+	layerInstance.DrawVerticalLine(style, 10, 5, 10, true)
 */
 func (shared *LayerInstanceType) DrawVerticalLine(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, height int, isConnectorsDrawn bool) {
 	defer lockUIState()()
@@ -1286,7 +1352,8 @@ DrawHorizontalLine is a method which allows you to draw a horizontal line on a t
     line will be drawn.
 
 Example:
-    layerInstance.DrawHorizontalLine(style, 10, 5, 20, true)
+
+	layerInstance.DrawHorizontalLine(style, 10, 5, 20, true)
 */
 func (shared *LayerInstanceType) DrawHorizontalLine(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, isConnectorsDrawn bool) {
 	defer lockUIState()()
@@ -1306,7 +1373,8 @@ DrawBorder is a method which allows you to draw a border on a given text layer. 
   - The 'isInteractive' option allows you to specify if the window should interact with the layer being drawn on.
 
 Example:
-    layerInstance.DrawBorder(style, 5, 5, 40, 10, true)
+
+	layerInstance.DrawBorder(style, 5, 5, 40, 10, true)
 */
 func (shared *LayerInstanceType) DrawBorder(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isInteractive bool) {
 	defer lockUIState()()
@@ -1324,7 +1392,8 @@ DrawFrameLabel is a method which allows you to draw a label for a frame. In addi
     the label will be drawn.
 
 Example:
-    layerInstance.DrawFrameLabel(style, "Settings", 7, 5)
+
+	layerInstance.DrawFrameLabel(style, "Settings", 7, 5)
 */
 func (shared *LayerInstanceType) DrawFrameLabel(styleEntry types.TuiStyleEntryType, label string, xLocation int, yLocation int) {
 	defer lockUIState()()
@@ -1343,7 +1412,8 @@ DrawFrame is a method which allows you to draw a frame on a given text layer. In
   - The 'isInteractive' option allows you to specify if the window should interact with the layer being drawn on.
 
 Example:
-    layerInstance.DrawFrame(style, true, 5, 5, 40, 10, true)
+
+	layerInstance.DrawFrame(style, true, 5, 5, 40, 10, true)
 */
 func (shared *LayerInstanceType) DrawFrame(styleEntry types.TuiStyleEntryType, isRaised bool, xLocation int, yLocation int, width int, height int, isInteractive bool) {
 	defer lockUIState()()
@@ -1368,7 +1438,8 @@ DrawWindow is a method which allows you to draw a window on a given text layer. 
   - The 'isInteractive' option allows you to specify if the window should interact with the layer being drawn on.
 
 Example:
-    layerInstance.DrawWindow(style, 5, 5, 40, 10, true)
+
+	layerInstance.DrawWindow(style, 5, 5, 40, 10, true)
 */
 func (shared *LayerInstanceType) DrawWindow(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, width int, height int, isInteractive bool) {
 	defer lockUIState()()
@@ -1385,7 +1456,8 @@ DrawShadow is a method which allows you to draw shadows on a given text layer. I
 - The alpha value can range from 0.0 (no shadow) to 1.0 (totally black).
 
 Example:
-    layerInstance.DrawShadow(7, 7, 40, 10, 0.5)
+
+	layerInstance.DrawShadow(7, 7, 40, 10, 0.5)
 */
 func (shared *LayerInstanceType) DrawShadow(xLocation int, yLocation int, width int, height int, alphaValue float32) {
 	defer lockUIState()()
@@ -1403,7 +1475,8 @@ FillArea is a method which allows you to fill an area of a given text layer with
     will be drawn.
 
 Example:
-    layerInstance.FillArea("*", 0, 0, 80, 25)
+
+	layerInstance.FillArea("*", 0, 0, 80, 25)
 */
 func (shared *LayerInstanceType) FillArea(fillCharacters string, xLocation int, yLocation int, width int, height int) {
 	defer lockUIState()()
@@ -1418,7 +1491,8 @@ FillLayer is a method which allows you to fill an entire layer with characters o
 - If you wish to fill the layer with repeating text, simply provide the string you wish to repeat.
 
 Example:
-    layerInstance.FillLayer(".")
+
+	layerInstance.FillLayer(".")
 */
 func (shared *LayerInstanceType) FillLayer(fillCharacters string) {
 	defer lockUIState()()
@@ -1433,7 +1507,8 @@ DrawBar is a method which allows you to draw a horizontal bar on a given text la
 - This is useful for drawing application headers or status bar footers.
 
 Example:
-    layerInstance.DrawBar(style, 0, 0, 80, "=")
+
+	layerInstance.DrawBar(style, 0, 0, 80, "=")
 */
 func (shared *LayerInstanceType) DrawBar(styleEntry types.TuiStyleEntryType, xLocation int, yLocation int, barLength int, fillCharacters string) {
 	defer lockUIState()()
@@ -1452,7 +1527,8 @@ MoveLayerByAbsoluteValue is a method which allows you to move a text layer by an
 - If you move your layer outside the visible terminal display, only the visible display area will be rendered.
 
 Example:
-    layerInstance.MoveLayerByAbsoluteValue(10, 5)
+
+	layerInstance.MoveLayerByAbsoluteValue(10, 5)
 */
 func (shared *LayerInstanceType) MoveLayerByAbsoluteValue(xLocation int, yLocation int) {
 	defer lockUIState()()
@@ -1471,7 +1547,8 @@ MoveLayerByRelativeValue is a method which allows you to move a text layer by a 
     the parent.
 
 Example:
-    layerInstance.MoveLayerByRelativeValue(-1, 2)
+
+	layerInstance.MoveLayerByRelativeValue(-1, 2)
 */
 func (shared *LayerInstanceType) MoveLayerByRelativeValue(xLocation int, yLocation int) {
 	defer lockUIState()()
@@ -1494,7 +1571,8 @@ Delete is a method which allows you to remove a text layer. In addition, the fol
   - If you attempt to delete a text layer that does not exist, then the operation will be ignored.
 
 Example:
-    layerInstance.Delete()
+
+	layerInstance.Delete()
 */
 func (shared *LayerInstanceType) Delete() {
 	defer lockUIState()()
@@ -1591,7 +1669,8 @@ IsExists is a method which allows you to check if the current layer instance sti
 system.
 
 Example:
-    exists := layerInstance.IsExists()
+
+	exists := layerInstance.IsExists()
 */
 func (shared *LayerInstanceType) IsExists() bool {
 	defer lockUIState()()
@@ -1609,7 +1688,8 @@ be noted:
     focus to the control that had it before the modal opened. Showing a modal layer again reopens it.
 
 Example:
-    layerInstance.SetIsVisible(false)
+
+	layerInstance.SetIsVisible(false)
 */
 func (shared *LayerInstanceType) SetIsVisible(isVisible bool) {
 	defer lockUIState()()
@@ -1623,7 +1703,8 @@ between zero and one. This value acts as a multiplier for all individual cell al
 phase to determine the final visual opacity of the layer's contents.
 
 Example:
-    instance.SetAlphaValue(0.5)
+
+	instance.SetAlphaValue(0.5)
 */
 func (shared *LayerInstanceType) SetAlphaValue(alphaValue float32) {
 	defer lockUIState()()
@@ -1636,7 +1717,8 @@ GetAlphaValue is a method which retrieves the current global transparency level 
 where 0.0 represents a fully transparent layer and 1.0 represents a fully opaque one.
 
 Example:
-    alpha := instance.GetAlphaValue()
+
+	alpha := instance.GetAlphaValue()
 */
 func (shared *LayerInstanceType) GetAlphaValue() float32 {
 	defer lockUIState()()
@@ -1648,7 +1730,8 @@ func (shared *LayerInstanceType) GetAlphaValue() float32 {
 SetTransitionStyle is a method which allows you to set the spatial transition effect for a layer.
 
 Example:
-    instance.SetTransitionStyle(style)
+
+	instance.SetTransitionStyle(style)
 */
 func (shared *LayerInstanceType) SetTransitionStyle(style types.TransitionStyleEntryType) {
 	defer lockUIState()()
@@ -1660,7 +1743,8 @@ func (shared *LayerInstanceType) SetTransitionStyle(style types.TransitionStyleE
 GetTransitionStyle is a method which obtains the current spatial transition effect for a layer.
 
 Example:
-    style := instance.GetTransitionStyle()
+
+	style := instance.GetTransitionStyle()
 */
 func (shared *LayerInstanceType) GetTransitionStyle() types.TransitionStyleEntryType {
 	defer lockUIState()()
@@ -1673,7 +1757,8 @@ SetTransitionProgress is a method which allows you to set the animation state of
 A value of 1.0 means the transition is complete (layer visible), and 0.0 means it hasn't started (layer hidden).
 
 Example:
-    instance.SetTransitionProgress(0.5)
+
+	instance.SetTransitionProgress(0.5)
 */
 func (shared *LayerInstanceType) SetTransitionProgress(progress float32) {
 	defer lockUIState()()
@@ -1685,7 +1770,8 @@ func (shared *LayerInstanceType) SetTransitionProgress(progress float32) {
 GetTransitionProgress is a method which obtains the current animation state of a spatial transition.
 
 Example:
-    progress := instance.GetTransitionProgress()
+
+	progress := instance.GetTransitionProgress()
 */
 func (shared *LayerInstanceType) GetTransitionProgress() float32 {
 	defer lockUIState()()
@@ -1699,7 +1785,8 @@ for the layer. It allows you to toggle between standard color blending and vario
 whether a cell's character should be rendered or if the layer beneath it should show through.
 
 Example:
-    instance.SetTransparencyStrategy(constants.TransparencyStrategyBayer8x8)
+
+	instance.SetTransparencyStrategy(constants.TransparencyStrategyBayer8x8)
 */
 func (shared *LayerInstanceType) SetTransparencyStrategy(strategy constants.TransparencyStrategy) {
 	defer lockUIState()()
@@ -1712,7 +1799,8 @@ GetTransparencyStrategy is a method which obtains the current rendering algorith
 It returns the transparency strategy constant currently assigned to the layer entry.
 
 Example:
-    strategy := instance.GetTransparencyStrategy()
+
+	strategy := instance.GetTransparencyStrategy()
 */
 func (shared *LayerInstanceType) GetTransparencyStrategy() constants.TransparencyStrategy {
 	defer lockUIState()()
@@ -1724,7 +1812,8 @@ func (shared *LayerInstanceType) GetTransparencyStrategy() constants.Transparenc
 SetTopmost is a method which allows you to set the current layer to be the topmost layer within its parent hierarchy.
 
 Example:
-    layerInstance.SetTopmost()
+
+	layerInstance.SetTopmost()
 */
 func (shared *LayerInstanceType) SetTopmost() {
 	defer lockUIState()()
@@ -1739,10 +1828,12 @@ immediate parent layer. In addition, the following should be noted:
 - This method is a deprecated alias for GetRelativeLocation, retained for backward compatibility.
 
 :return: The X and Y coordinates of the layer relative to its immediate parent, or relative to the terminal display
-    if the layer has no parent.
+
+	if the layer has no parent.
 
 Example:
-    x, y := layerInstance.GetLocation()
+
+	x, y := layerInstance.GetLocation()
 */
 func (shared *LayerInstanceType) GetLocation() (int, int) {
 	defer lockUIState()()
@@ -1754,10 +1845,12 @@ GetRelativeLocation is a method which allows you to retrieve the current X and Y
 its immediate parent layer.
 
 :return: The X and Y coordinates of the layer relative to its immediate parent, or relative to the terminal display
-    if the layer has no parent.
+
+	if the layer has no parent.
 
 Example:
-    x, y := layerInstance.GetRelativeLocation()
+
+	x, y := layerInstance.GetRelativeLocation()
 */
 func (shared *LayerInstanceType) GetRelativeLocation() (int, int) {
 	defer lockUIState()()
@@ -1782,13 +1875,14 @@ func (shared *LayerInstanceType) getRelativeLocation() (int, int) {
 GetAbsoluteLocation is a method which allows you to retrieve the absolute screen X and Y coordinates of the layer,
 resolved through the full chain of parent layers. In addition, the following should be noted:
 
-- Unlike GetRelativeLocation, this walks up every parent layer and sums each offset, so the result reflects where
-  the layer will actually render on the terminal display regardless of nesting depth.
+  - Unlike GetRelativeLocation, this walks up every parent layer and sums each offset, so the result reflects where
+    the layer will actually render on the terminal display regardless of nesting depth.
 
 :return: The absolute X and Y coordinates of the layer on the terminal display.
 
 Example:
-    x, y := layerInstance.GetAbsoluteLocation()
+
+	x, y := layerInstance.GetAbsoluteLocation()
 */
 func (shared *LayerInstanceType) GetAbsoluteLocation() (int, int) {
 	defer lockUIState()()
@@ -1800,7 +1894,8 @@ func (shared *LayerInstanceType) GetAbsoluteLocation() (int, int) {
 GetSize is a method which allows you to retrieve the current width and height of the layer in characters.
 
 Example:
-    w, h := layerInstance.GetSize()
+
+	w, h := layerInstance.GetSize()
 */
 func (shared *LayerInstanceType) GetSize() (int, int) {
 	defer lockUIState()()
@@ -1813,7 +1908,8 @@ func (shared *LayerInstanceType) GetSize() (int, int) {
 GetAlpha is a method which allows you to retrieve the current alpha transparency level of the layer.
 
 Example:
-    alpha := layerInstance.GetAlpha()
+
+	alpha := layerInstance.GetAlpha()
 */
 func (shared *LayerInstanceType) GetAlpha() float32 {
 	defer lockUIState()()
@@ -1945,7 +2041,8 @@ LoadLayer is a method which allows you to load a pre-rendered layer from disk an
 - The function returns a LayerInstanceType that can be used to manipulate the loaded layer.
 
 Example:
-    err := layerInstance.LoadLayer(0, 0, 1, "image.clayer")
+
+	err := layerInstance.LoadLayer(0, 0, 1, "image.clayer")
 */
 func (shared *LayerInstanceType) LoadLayer(xLocation int, yLocation int, zOrderPriority int, filePath string) error {
 	defer lockUIState()()
@@ -1972,7 +2069,8 @@ LoadPreRenderedLayerImage is a method which allows you to load a pre-rendered la
   - The loaded layer is added to the image system with the specified alias.
 
 Example:
-    err := layerInstance.LoadPreRenderedLayerImage("pre.clayer", "myImage")
+
+	err := layerInstance.LoadPreRenderedLayerImage("pre.clayer", "myImage")
 */
 func (shared *LayerInstanceType) LoadPreRenderedLayerImage(filePath string, imageAlias string) error {
 	defer lockUIState()()
@@ -1992,7 +2090,8 @@ SaveLayer is a method which allows you to save the current layer to disk. In add
 - If the file cannot be written, an error is returned.
 
 Example:
-    err := layerInstance.SaveLayer("saved.clayer")
+
+	err := layerInstance.SaveLayer("saved.clayer")
 */
 func (shared *LayerInstanceType) SaveLayer(filePath string) error {
 	defer lockUIState()()
@@ -2006,7 +2105,8 @@ ColorStyle is a method which allows you to apply a TUI style entry to the curren
 and background colors.
 
 Example:
-    layerInstance.ColorStyle(myStyle)
+
+	layerInstance.ColorStyle(myStyle)
 */
 func (shared *LayerInstanceType) ColorStyle(styleEntry types.TuiStyleEntryType) {
 	defer lockUIState()()
@@ -2020,7 +2120,8 @@ Resize is a method which allows you to change the width and height of a layer. I
     as possible.
 
 Example:
-    layerInstance.Resize(100, 50)
+
+	layerInstance.Resize(100, 50)
 */
 func (shared *LayerInstanceType) Resize(width int, height int) {
 	defer lockUIState()()
@@ -2073,7 +2174,8 @@ PrintDialog is a method which allows you to write text immediately to the termin
     your string. All text styles must be enclosed around the "{" and "}" characters.
 
 Example:
-    layerInstance.PrintDialog(0, 0, 30, 50, true, "Hello {red}World{}")
+
+	layerInstance.PrintDialog(0, 0, 30, 50, true, "Hello {red}World{}")
 */
 func (shared *LayerInstanceType) PrintDialog(xLocation int, yLocation int, widthOfLineInCharacters int, printDelayInMilliseconds int, isSkipable bool, stringToPrint string) {
 	formattedTextToPrint := fmt.Sprint(stringToPrint)
@@ -2111,7 +2213,8 @@ attribute tags. In addition, the following should be noted:
     your string. All text styles must be enclosed around the "{{" and "}}" characters.
 
 Example:
-    layerInstance.PrintMarkup(0, 0, 30, "This is {red}red{} text.")
+
+	layerInstance.PrintMarkup(0, 0, 30, "This is {red}red{} text.")
 */
 func (shared *LayerInstanceType) PrintMarkup(xLocation int, yLocation int, widthOfLineInCharacters int, stringToPrint string) {
 	defer lockUIState()()
@@ -2127,7 +2230,8 @@ func (shared *LayerInstanceType) PrintMarkup(xLocation int, yLocation int, width
 PrintFont is a method which allows you to render a string onto a layer using the specified font.
 
 Example:
-    layerInstance.PrintFont(myFont, 10, 5, "Big Text")
+
+	layerInstance.PrintFont(myFont, 10, 5, "Big Text")
 */
 func (shared *LayerInstanceType) PrintFont(fontInstance fontInstanceType, xLocation int, yLocation int, stringToPrint string) {
 	defer lockUIState()()
@@ -2154,7 +2258,8 @@ specified font. In addition, the following should be noted:
   - Specifying the width of your text line in characters allows you to control when text wrapping occurs.
 
 Example:
-    layerInstance.PrintFontDialog(myFont, 0, 0, 30, 50, true, "Animated font text")
+
+	layerInstance.PrintFontDialog(myFont, 0, 0, 30, 50, true, "Animated font text")
 */
 func (shared *LayerInstanceType) PrintFontDialog(fontInstance fontInstanceType, xLocation int, yLocation int, widthOfLineInCharacters int, printDelayInMilliseconds int, isSkipable bool, stringToPrint string) {
 	formattedTextToPrint := fmt.Sprint(stringToPrint)
@@ -2193,7 +2298,8 @@ AddLayer is a method which allows you to add a text layer to the current termina
   - When adding a new text layer, it will become the default working text layer automatically.
 
 Example:
-    layerInstance := AddLayer(0, 0, 80, 25, 1, nil)
+
+	layerInstance := AddLayer(0, 0, 80, 25, 1, nil)
 */
 func AddLayer(xLocation int, yLocation int, width int, height int, zOrderPriority int, parentLayerInstance *LayerInstanceType) *LayerInstanceType {
 	defer lockUIState()()
@@ -2220,7 +2326,8 @@ deleteLayer is a method which allows you to remove a text layer. In addition, th
   - If you attempt to delete a text layer that does not exist, then the operation will be ignored.
 
 Example:
-    deleteLayer("myLayer")
+
+	deleteLayer("myLayer")
 */
 func deleteLayer(layerAlias string) {
 	validateLayer(layerAlias)
@@ -2231,7 +2338,8 @@ func deleteLayer(layerAlias string) {
 moveLayerByAbsoluteValue is a method which allows you to move a layer to an absolute screen position.
 
 Example:
-    moveLayerByAbsoluteValue("myLayer", 10, 5)
+
+	moveLayerByAbsoluteValue("myLayer", 10, 5)
 */
 func moveLayerByAbsoluteValue(layerAlias string, xLocation int, yLocation int) {
 	validateLayer(layerAlias)
@@ -2244,7 +2352,8 @@ func moveLayerByAbsoluteValue(layerAlias string, xLocation int, yLocation int) {
 moveLayerByRelativeValue is a method which allows you to move a layer relative to its current screen position.
 
 Example:
-    moveLayerByRelativeValue("myLayer", 1, -1)
+
+	moveLayerByRelativeValue("myLayer", 1, -1)
 */
 func moveLayerByRelativeValue(layerAlias string, xLocation int, yLocation int) {
 	// A concurrent delete between the drag event firing and this call landing is a normal event on the mouse drag
@@ -2261,7 +2370,8 @@ func moveLayerByRelativeValue(layerAlias string, xLocation int, yLocation int) {
 DeleteAllLayers is a method which allows you to remove all layers from memory and reinitialize screen memory.
 
 Example:
-    DeleteAllLayers()
+
+	DeleteAllLayers()
 */
 func DeleteAllLayers() {
 	defer lockUIState()()
@@ -2278,7 +2388,8 @@ func DeleteAllLayers() {
 SetTopmostLayer is a method which allows you to set the specified layer to be the topmost layer among its siblings.
 
 Example:
-    SetTopmostLayer(layerInstance)
+
+	SetTopmostLayer(layerInstance)
 */
 func SetTopmostLayer(layerInstance *LayerInstanceType) {
 	defer lockUIState()()
@@ -2289,7 +2400,8 @@ func SetTopmostLayer(layerInstance *LayerInstanceType) {
 isLayerExists is a method which allows you to check if a layer with the given alias exists.
 
 Example:
-    exists := isLayerExists("myLayer")
+
+	exists := isLayerExists("myLayer")
 */
 func isLayerExists(layerAlias string) bool {
 	if layerRegistry.IsExists(layerAlias) {
@@ -2302,7 +2414,8 @@ func isLayerExists(layerAlias string) bool {
 setLayerIsVisible is a method which allows you to set the visibility state of a layer.
 
 Example:
-    setLayerIsVisible("myLayer", true)
+
+	setLayerIsVisible("myLayer", true)
 */
 func setLayerIsVisible(layerAlias string, isVisible bool) {
 	validateLayer(layerAlias)
@@ -2320,7 +2433,8 @@ rendering operations for that layer. In addition, the following should be noted:
 - This function triggers a full layer validation check before performing the update.
 
 Example:
-    setLayerAlphaValue("myLayer", 0.5)
+
+	setLayerAlphaValue("myLayer", 0.5)
 */
 func setLayerAlphaValue(layerAlias string, alphaValue float32) {
 	validateLayer(layerAlias)
@@ -2336,7 +2450,8 @@ be noted:
 - This function performs a layer validation check to ensure the entry exists before access.
 
 Example:
-    alpha := getLayerAlphaValue("myLayer")
+
+	alpha := getLayerAlphaValue("myLayer")
 */
 func getLayerAlphaValue(layerAlias string) float32 {
 	validateLayer(layerAlias)
@@ -2352,7 +2467,8 @@ between opaque and transparent states. In addition, the following should be note
 - This function performs a layer validation check to ensure the entry exists before access.
 
 Example:
-    setLayerTransparencyStrategy("myLayer", constants.TransparencyStrategyBayer)
+
+	setLayerTransparencyStrategy("myLayer", constants.TransparencyStrategyBayer)
 */
 func setLayerTransparencyStrategy(layerAlias string, strategy constants.TransparencyStrategy) {
 	validateLayer(layerAlias)
@@ -2368,7 +2484,8 @@ addition, the following should be noted:
 - This function performs a layer validation check to ensure the entry exists before access.
 
 Example:
-    strategy := getLayerTransparencyStrategy("myLayer")
+
+	strategy := getLayerTransparencyStrategy("myLayer")
 */
 func getLayerTransparencyStrategy(layerAlias string) constants.TransparencyStrategy {
 	validateLayer(layerAlias)
@@ -2380,7 +2497,8 @@ func getLayerTransparencyStrategy(layerAlias string) constants.TransparencyStrat
 setLayerTransitionStyle is a method which allows you to set the spatial transition effect for a layer in memory.
 
 Example:
-    setLayerTransitionStyle("myLayer", style)
+
+	setLayerTransitionStyle("myLayer", style)
 */
 func setLayerTransitionStyle(layerAlias string, style types.TransitionStyleEntryType) {
 	validateLayer(layerAlias)
@@ -2392,7 +2510,8 @@ func setLayerTransitionStyle(layerAlias string, style types.TransitionStyleEntry
 getLayerTransitionStyle is a method which obtains the current spatial transition effect for a layer from memory.
 
 Example:
-    style := getLayerTransitionStyle("myLayer")
+
+	style := getLayerTransitionStyle("myLayer")
 */
 func getLayerTransitionStyle(layerAlias string) types.TransitionStyleEntryType {
 	validateLayer(layerAlias)
@@ -2404,7 +2523,8 @@ func getLayerTransitionStyle(layerAlias string) types.TransitionStyleEntryType {
 setLayerTransitionProgress is a method which updates the progress value of a transition for a layer in memory.
 
 Example:
-    setLayerTransitionProgress("myLayer", 0.5)
+
+	setLayerTransitionProgress("myLayer", 0.5)
 */
 func setLayerTransitionProgress(layerAlias string, progress float32) {
 	validateLayer(layerAlias)
@@ -2416,7 +2536,8 @@ func setLayerTransitionProgress(layerAlias string, progress float32) {
 getLayerTransitionProgress is a method which retrieves the current progress value of a transition for a layer from memory.
 
 Example:
-    progress := getLayerTransitionProgress("myLayer")
+
+	progress := getLayerTransitionProgress("myLayer")
 */
 func getLayerTransitionProgress(layerAlias string) float32 {
 	validateLayer(layerAlias)
@@ -2428,7 +2549,8 @@ func getLayerTransitionProgress(layerAlias string) float32 {
 validateLayerSize is a method which allows you to check if the given width and height are valid for a layer.
 
 Example:
-    validateLayerSize("myLayer", 80, 25)
+
+	validateLayerSize("myLayer", 80, 25)
 */
 func validateLayerSize(layerAlias string, width int, height int) {
 	if width <= 0 {
