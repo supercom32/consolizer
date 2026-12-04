@@ -34,7 +34,7 @@ const (
 )
 
 /*
-showcaseType is a class which allows the showcase to keep its screen's layers and controls, and the values it last
+showcaseType is a class which allows you to keep the showcase's layers and controls, and the values it last
 reported, so it logs each change once.
 */
 type showcaseType struct {
@@ -126,7 +126,7 @@ func newShowcase(width int, height int) (*showcaseType, error) {
 }
 
 /*
-addTextStyles is a method which allows the showcase to register the text styles its markup uses. The title and hint
+addTextStyles is a method which allows you to register the text styles its markup uses. The title and hint
 styles are for the main layer's blue background; ok, warn, error, bold, under, italic, and blink are for text inside
 windows, whose background is black.
 
@@ -171,7 +171,7 @@ func addTextStyles() {
 }
 
 /*
-buildMenu is a method which allows the showcase to add its file menu and title line.
+buildMenu is a method which allows you to add the showcase's file menu and title line.
 
 Example:
 
@@ -192,7 +192,7 @@ func (shared *showcaseType) buildMenu() {
 }
 
 /*
-buildForm is a method which allows the showcase to add the window of form controls on the left: text fields,
+buildForm is a method which allows you to add the window of form controls on the left: text fields,
 checkboxes, radio buttons, a dropdown, buttons, a progress bar, a scrollbar, and styled text, with tooltips on the
 name field and the progress label. It returns an error when a control cannot be added to the tab order.
 
@@ -248,9 +248,9 @@ func (shared *showcaseType) buildForm() error {
 }
 
 /*
-buildFilesAndNotes is a method which allows the showcase to add, on the right, a selector of files, a block-character
-image with a tooltip, and a word-wrapped notes textbox. Choosing a file puts its description in the notes. It returns an error when
-the selector cannot be added to the tab order.
+buildFilesAndNotes is a method which allows you to add, on the right, a selector of files, a block-character
+image with a tooltip, and a word-wrapped notes textbox. Choosing a file puts its description in the notes. It returns
+an error when the selector cannot be added to the tab order.
 
 Example:
 
@@ -285,7 +285,7 @@ func (shared *showcaseType) buildFilesAndNotes() error {
 }
 
 /*
-buildLog is a method which allows the showcase to add the log viewport and the status line.
+buildLog is a method which allows you to add the log viewport and the status line.
 
 Example:
 
@@ -297,7 +297,7 @@ func (shared *showcaseType) buildLog() {
 }
 
 /*
-buildAboutWindow is a method which allows the showcase to add the About window: a hidden layer above the main one,
+buildAboutWindow is a method which allows you to add the About window: a hidden layer above the main one,
 drawn as an interactive window so it can be dragged by its top row, with a Close button.
 
 Example:
@@ -316,7 +316,7 @@ func (shared *showcaseType) buildAboutWindow() {
 }
 
 /*
-buildDialog is a method which allows the showcase to add the dialog: a hidden layer above everything with an OK
+buildDialog is a method which allows you to add the dialog: a hidden layer above everything with an OK
 button, whose text is typed out when it is shown.
 
 Example:
@@ -333,7 +333,7 @@ func (shared *showcaseType) buildDialog() {
 }
 
 /*
-showDialog is a method which allows the showcase to show the dialog and type its text out, using the name from the
+showDialog is a method which allows you to show the dialog and type its text out, using the name from the
 form. A key press or click finishes the typing at once.
 
 Example:
@@ -350,7 +350,7 @@ func (shared *showcaseType) showDialog() {
 }
 
 /*
-update is a method which allows the showcase to handle one tick: keys, the menu, buttons, the task's progress, and
+update is a method which allows you to handle one tick: keys, the menu, buttons, the task's progress, and
 changed control values. It returns false when the user asked to quit.
 
 Example:
@@ -380,7 +380,7 @@ func (shared *showcaseType) update() bool {
 }
 
 /*
-handleMenu is a method which allows the showcase to act on a file menu choice. It returns false when Quit was
+handleMenu is a method which allows you to act on a file menu choice. It returns false when Quit was
 chosen.
 
 Example:
@@ -412,7 +412,7 @@ func (shared *showcaseType) handleMenu() bool {
 }
 
 /*
-showAbout is a method which allows the showcase to show the About window on top.
+showAbout is a method which allows you to show the About window on top.
 
 Example:
 
@@ -424,7 +424,7 @@ func (shared *showcaseType) showAbout() {
 }
 
 /*
-handleButtons is a method which allows the showcase to act on the button pressed since the last tick, if any.
+handleButtons is a method which allows you to act on the button pressed since the last tick, if any.
 
 Example:
 
@@ -459,7 +459,7 @@ func (shared *showcaseType) handleButtons() {
 }
 
 /*
-advanceTask is a method which allows the showcase to move the running task's progress on by one tick, finishing it
+advanceTask is a method which allows you to move the running task's progress on by one tick, finishing it
 after about three seconds.
 
 Example:
@@ -481,7 +481,7 @@ func (shared *showcaseType) advanceTask() {
 }
 
 /*
-logChangedValues is a method which allows the showcase to write each control value that changed since the last tick
+logChangedValues is a method which allows you to write each control value that changed since the last tick
 to the log, and to put a chosen file's description in the notes.
 
 Example:
@@ -519,7 +519,7 @@ func (shared *showcaseType) logChangedValues() {
 }
 
 /*
-getSizeName is a method which allows the showcase to obtain the label of the selected size radio button.
+getSizeName is a method which allows you to obtain the label of the selected size radio button.
 
 Example:
 
@@ -535,7 +535,7 @@ func (shared *showcaseType) getSizeName() string {
 }
 
 /*
-drawStatusLine is a method which allows the showcase to draw the status line at the bottom of the screen: the name,
+drawStatusLine is a method which allows you to draw the status line at the bottom of the screen: the name,
 size, theme, and volume chosen, and the last button pressed.
 
 Example:
@@ -559,7 +559,7 @@ func (shared *showcaseType) drawStatusLine() {
 }
 
 /*
-logf is a method which allows the showcase to write a formatted line to the log and keep the newest line in view.
+logf is a method which allows you to write a formatted line to the log and keep the newest line in view.
 
 Example:
 
@@ -571,7 +571,7 @@ func (shared *showcaseType) logf(format string, arguments ...any) {
 }
 
 /*
-loadLogoImage is a method which allows the showcase to build its image in code, a shaded sphere over a gradient,
+loadLogoImage is a method which allows you to build the showcase's image in code, a shaded sphere over a gradient,
 and load it under logoAlias, so the showcase needs no image file.
 
 Example:
@@ -601,7 +601,7 @@ func loadLogoImage() error {
 }
 
 /*
-getLogoStyle is a method which allows the showcase to obtain the style its image is drawn in: half blocks, which
+getLogoStyle is a method which allows you to obtain the style its image is drawn in: half blocks, which
 give two pixels per cell.
 
 Example:

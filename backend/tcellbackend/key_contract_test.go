@@ -108,7 +108,8 @@ func (shared *fakeTtyType) WindowSize() (tcell.WindowSize, error) {
 }
 
 /*
-Read is a method which allows tcell to read the bytes the test has written as terminal input.
+Read is a method which allows you to read the bytes the test has written as terminal input. tcell calls it as its
+terminal's input.
 
 Example:
 
@@ -117,7 +118,8 @@ Example:
 func (shared *fakeTtyType) Read(buffer []byte) (int, error) { return shared.reader.Read(buffer) }
 
 /*
-Write is a method which allows tcell to send output to the terminal. The output is discarded.
+Write is a method which allows you to send output to the terminal. tcell calls it with its terminal output, which is
+discarded.
 
 Example:
 

@@ -46,7 +46,7 @@ DefaultBackgroundColor is the color a new resolver gives ColorDefault in the bac
 var DefaultBackgroundColor = color.RGBA{R: 0, G: 0, B: 0, A: 255}
 
 /*
-ColorResolverType is a class which allows a graphics backend to turn consolizer color values into the colors it draws.
+ColorResolverType is a class which allows you to turn consolizer color values into the colors a graphics backend draws.
 A terminal resolves palette indexes and the default colors itself; a graphics backend has to choose them, and this type
 holds that choice. In addition, the following should be noted:
 
