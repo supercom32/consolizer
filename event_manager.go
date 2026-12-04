@@ -213,7 +213,7 @@ func UpdateEventQueues() {
 			lastMouseMoveTime = time.Now()
 		}
 
-		SetMouseStatus(mouseXLocation, mouseYLocation, mouseButtonNumber, wheelState)
+		setMouseStatusWithSubCell(mouseXLocation, mouseYLocation, event.SubCellX, event.SubCellY, mouseButtonNumber, wheelState)
 		updatePressOrigins(getCellInformationUnderMouseCursor(mouseXLocation, mouseYLocation), mouseButtonNumber, lastRecordedButtonNumber)
 		reconcileFocus()
 		// While a modal layer is active, mouse input outside it is ignored, unless a drag that started inside it is

@@ -118,3 +118,61 @@ type CapabilitiesType struct {
 	IsItalicSupported    bool
 	IsPixelTileSupported bool
 }
+
+/*
+PixelTileBackend is a type which represents a backend that can draw pieces of images in cells, in pixels. consolizer
+uses it only when the backend also reports IsPixelTileSupported; every other backend draws the block-character
+picture consolizer composes for the same cells. Its implementations must follow these rules:
+
+  - SetCell clears the cell's piece, and SetCellImageTile, called after SetCell for the same cell, sets one. Like
+    SetCell, it is ignored outside Size, takes effect at the next Show, and is never called at the same time as
+    SetCell or Show.
+
+  - A tile that is not present, as types.ImageTileType.IsPresent reports, clears the cell's piece.
+
+  - The image a tile's source holds is never changed, so a backend may cache what it builds from it, keyed by the
+    source's pointer.
+*/
+type PixelTileBackend interface {
+	Backend
+
+	/*
+	   SetCellImageTile is a method which allows you to set the piece of an image a cell of the next frame shows.
+
+	   Example:
+
+	   	display.SetCellImageTile(0, 0, characterEntry.ImageTile)
+	*/
+	SetCellImageTile(column int, row int, tile types.ImageTileType)
+
+	/*
+	   GetCellPixelSize is a method which allows you to obtain the size of one cell in the backend's own pixels, the
+	   unit of MouseEvent's SubCellX and SubCellY.
+
+	   Example:
+
+	   	cellWidth, cellHeight := display.GetCellPixelSize()
+	*/
+	GetCellPixelSize() (width int, height int)
+}
+
+/*
+GetPixelTileBackend is a method which allows you to obtain a backend as a PixelTileBackend, and whether it draws
+pixel tiles: it implements the interface and reports IsPixelTileSupported.
+
+Example:
+
+	if tileBackend, isSupported := backend.GetPixelTileBackend(display); isSupported {
+		tileBackend.SetCellImageTile(0, 0, tile)
+	}
+*/
+func GetPixelTileBackend(display Backend) (PixelTileBackend, bool) {
+	if display == nil {
+		return nil, false
+	}
+	tileBackend, isImplemented := display.(PixelTileBackend)
+	if !isImplemented || !display.Capabilities().IsPixelTileSupported {
+		return nil, false
+	}
+	return tileBackend, true
+}

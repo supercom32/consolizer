@@ -18,19 +18,24 @@ import (
 )
 
 /*
-DefaultColumns and DefaultRows are the size used by New when no size is given.
+DefaultColumns and DefaultRows are the size used by New when no size is given, and DefaultCellWidth and
+DefaultCellHeight are the size of one cell in pixels that GetCellPixelSize reports until SetCellPixelSize changes it.
 */
 const (
-	DefaultColumns = 80
-	DefaultRows    = 25
+	DefaultColumns    = 80
+	DefaultRows       = 25
+	DefaultCellWidth  = 8
+	DefaultCellHeight = 16
 )
 
 /*
-CellType is a class which allows you to read one cell of a captured frame: the rune drawn there and its attributes.
+CellType is a class which allows you to read one cell of a captured frame: the rune drawn there, its attributes, and
+the piece of an image it shows, which is set only while pixel tiles are reported as supported.
 */
 type CellType struct {
 	Character rune
 	Attribute types.AttributeEntryType
+	ImageTile types.ImageTileType
 }
 
 /*
@@ -66,6 +71,8 @@ type BackendType struct {
 	showCount      int
 	syncCount      int
 	capabilities   backend.CapabilitiesType
+	cellWidth      int
+	cellHeight     int
 	isInitialized  bool
 	isFinished     bool
 }
@@ -73,7 +80,7 @@ type BackendType struct {
 /*
 New is a constructor which allows you to create a memory backend of the given size in cells. A size of 0 by 0 gives
 DefaultColumns by DefaultRows. Every capability except pixel tiles is reported as supported, which SetCapabilities can
-change.
+change, and a cell is DefaultCellWidth by DefaultCellHeight pixels, which SetCellPixelSize can change.
 
 Example:
 
@@ -91,6 +98,8 @@ func New(columns int, rows int) *BackendType {
 		rows:    rows,
 		capabilities: backend.CapabilitiesType{IsTrueColor: true, IsBlinkSupported: true,
 			IsItalicSupported: true},
+		cellWidth:  DefaultCellWidth,
+		cellHeight: DefaultCellHeight,
 	}
 	memoryBackend.eventAvailable = sync.NewCond(&memoryBackend.mutex)
 	return memoryBackend
@@ -172,6 +181,59 @@ func (shared *BackendType) SetCell(column int, row int, character rune, attribut
 		return
 	}
 	shared.workCells[row][column] = CellType{Character: character, Attribute: attribute}
+}
+
+/*
+SetCellImageTile is a method which allows you to set the piece of an image a cell of the next frame shows, as a backend
+that draws pixel tiles does. A tile that is not present clears the cell's piece, and writes outside the backend's size,
+or when it is not active, are ignored. SetCell clears the piece of the cell it writes.
+
+Example:
+
+	display.SetCellImageTile(0, 0, characterEntry.ImageTile)
+*/
+func (shared *BackendType) SetCellImageTile(column int, row int, tile types.ImageTileType) {
+	shared.mutex.Lock()
+	defer shared.mutex.Unlock()
+	if !shared.isActiveLocked() || column < 0 || row < 0 || column >= shared.columns || row >= shared.rows {
+		return
+	}
+	if !tile.IsPresent() {
+		tile = types.ImageTileType{}
+	}
+	shared.workCells[row][column].ImageTile = tile
+}
+
+/*
+GetCellPixelSize is a method which allows you to obtain the size of one cell in pixels, the unit of the SubCellX and
+SubCellY values a test injects.
+
+Example:
+
+	cellWidth, cellHeight := display.GetCellPixelSize()
+*/
+func (shared *BackendType) GetCellPixelSize() (int, int) {
+	shared.mutex.Lock()
+	defer shared.mutex.Unlock()
+	return shared.cellWidth, shared.cellHeight
+}
+
+/*
+SetCellPixelSize is a method which allows you to change the size of one cell in pixels that GetCellPixelSize reports.
+An error is returned, and nothing changes, if either size is less than 1.
+
+Example:
+
+	err := display.SetCellPixelSize(10, 20)
+*/
+func (shared *BackendType) SetCellPixelSize(width int, height int) error {
+	if width < 1 || height < 1 {
+		return fmt.Errorf("a cell needs a size of at least 1 by 1 pixels, but %d by %d was given", width, height)
+	}
+	shared.mutex.Lock()
+	defer shared.mutex.Unlock()
+	shared.cellWidth, shared.cellHeight = width, height
+	return nil
 }
 
 /*
@@ -540,3 +602,5 @@ func copyCells(cells [][]CellType) [][]CellType {
 	}
 	return copiedCells
 }
+
+var _ backend.PixelTileBackend = (*BackendType)(nil)

@@ -207,6 +207,8 @@ following should be noted:
   - When the resolved cell has a transparent background, its background colour is restored to whatever the cell held
     before the write, matching the historical renderCharacter behaviour.
 
+  - Every cell the write changes stops showing a piece of an image, so text drawn over a pixel image replaces it.
+
 :param characterMemory: The layer character grid to write into, indexed as characterMemory[y][x].
 :param xLocation: The column index of the lead cell.
 :param yLocation: The row index of the lead cell.
@@ -227,11 +229,13 @@ func putRune(characterMemory [][]types.CharacterEntryType, xLocation int, yLocat
 
 	if xLocation-1 >= 0 && stringformat.GetWidthOfRuneWhenPrinted(characterMemory[yLocation][xLocation-1].Character) == 2 {
 		characterMemory[yLocation][xLocation-1].Character = ' '
+		characterMemory[yLocation][xLocation-1].ImageTile = types.ImageTileType{}
 	}
 
 	originalBackgroundColor := characterMemory[yLocation][xLocation].AttributeEntry.BackgroundColor
 	characterMemory[yLocation][xLocation].AttributeEntry = types.NewAttributeEntry(&attributeEntry)
 	characterMemory[yLocation][xLocation].Character = character
+	characterMemory[yLocation][xLocation].ImageTile = types.ImageTileType{}
 
 	columnsConsumed := 1
 	transparencyCellXLocation := xLocation
@@ -240,6 +244,7 @@ func putRune(characterMemory [][]types.CharacterEntryType, xLocation int, yLocat
 		if placeholderXLocation < layerWidth {
 			characterMemory[yLocation][placeholderXLocation].AttributeEntry = types.NewAttributeEntry(&attributeEntry)
 			characterMemory[yLocation][placeholderXLocation].Character = ' '
+			characterMemory[yLocation][placeholderXLocation].ImageTile = types.ImageTileType{}
 			transparencyCellXLocation = placeholderXLocation
 			columnsConsumed = 2
 		}
@@ -830,6 +835,73 @@ func (shared *LayerInstanceType) DrawImage(fileName string, drawingStyle types.I
 	}
 	drawImageToLayer(currentLayer, imageLayer, xLocation, yLocation)
 	return err
+}
+
+/*
+DrawPixelImage is a method which allows you to draw an image on a text layer in pixels where the display can show
+them, and as the block-character picture DrawImage draws everywhere else. The layer always receives exactly the
+picture DrawImage gives for the same arguments, so a terminal shows the same screen; each covered cell also records
+the piece of the image it shows, which a backend that draws pixel tiles draws over that cell. It returns an error when
+the image cannot be loaded or has no pixel data. In addition, the following should be noted:
+
+  - The pieces belong to the cells, so they are hidden by layers above, clipped, and moved with the layer as its
+    characters are. Text printed over a cell replaces its piece.
+
+  - Cells the block-character picture leaves fully transparent show no piece, and what lay beneath them stays.
+
+  - The image's pixels are shared, not copied, so drawing a loaded image repeatedly costs no more memory than
+    drawing it once. An image that is not loaded is loaded for the call and unloaded after it.
+
+  - Cells keep the pixels they show even after the image is unloaded, until they are drawn over or cleared.
+
+Example:
+
+	err := layerInstance.DrawPixelImage("photo.png", style, 0, 0, 40, 20, 0)
+*/
+func (shared *LayerInstanceType) DrawPixelImage(fileName string, drawingStyle types.ImageStyleEntryType, xLocation int, yLocation int, widthInCharacters int, heightInCharacters int, blurSigma float64) error {
+	defer lockUIState()()
+	if !IsImageExists(fileName) {
+		if err := LoadImage(fileName); err != nil {
+			return err
+		}
+		defer UnloadImage(fileName)
+	}
+	imageEntry := getImage(fileName)
+	if imageEntry.ImageData == nil || imageEntry.TileSource == nil {
+		return fmt.Errorf("the image '%s' has no pixel data to draw in pixels", fileName)
+	}
+	imageLayer := getImageLayer(fileName, imageEntry.ImageData, drawingStyle, widthInCharacters, heightInCharacters, blurSigma)
+	currentLayer := layerRegistry.Get(shared.layerAlias)
+	drawImageToLayer(currentLayer, imageLayer, xLocation, yLocation)
+	setImageTiles(currentLayer, &imageLayer, imageEntry.TileSource, xLocation, yLocation)
+	return nil
+}
+
+/*
+setImageTiles is a method which allows you to record, in each cell of a layer an image layer was drawn over, the
+piece of the image that cell shows. The image is divided into one piece per cell of the image layer, and cells
+outside the layer or left fully transparent by the image layer are skipped.
+
+Example:
+
+	setImageTiles(layerEntry, &imageLayer, imageEntry.TileSource, 10, 5)
+*/
+func setImageTiles(layerEntry *types.LayerEntryType, imageLayer *types.LayerEntryType, tileSource *types.ImageTileSourceType, xLocation int, yLocation int) {
+	for imageRow := 0; imageRow < imageLayer.Height && imageRow < len(imageLayer.CharacterMemory); imageRow++ {
+		layerRow := yLocation + imageRow
+		if layerRow < 0 || layerRow >= layerEntry.Height {
+			continue
+		}
+		imageCells := imageLayer.CharacterMemory[imageRow]
+		for imageColumn := 0; imageColumn < imageLayer.Width && imageColumn < len(imageCells); imageColumn++ {
+			layerColumn := xLocation + imageColumn
+			if layerColumn < 0 || layerColumn >= layerEntry.Width || imageCells[imageColumn].Character == constants.NullRune {
+				continue
+			}
+			layerEntry.CharacterMemory[layerRow][layerColumn].ImageTile = types.ImageTileType{Source: tileSource,
+				Column: imageColumn, Row: imageRow, Columns: imageLayer.Width, Rows: imageLayer.Height}
+		}
+	}
 }
 
 /*

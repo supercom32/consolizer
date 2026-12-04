@@ -6,11 +6,13 @@ import (
 )
 
 /*
-ImageEntryType is a structure which represents an image and its associated layer entry.
+ImageEntryType is a structure which represents an image and its associated layer entry. TileSource is shared by every
+cell that shows a piece of the image in pixels, and is nil for an entry with no image data.
 */
 type ImageEntryType struct {
 	ImageData  image.Image
 	LayerEntry LayerEntryType
+	TileSource *ImageTileSourceType
 }
 
 /*
@@ -63,6 +65,7 @@ func NewImageEntry(existingImageEntry ...*ImageEntryType) ImageEntryType {
 	if existingImageEntry != nil {
 		imageEntry.ImageData = existingImageEntry[0].ImageData
 		imageEntry.LayerEntry = existingImageEntry[0].LayerEntry
+		imageEntry.TileSource = existingImageEntry[0].TileSource
 	}
 	return imageEntry
 }

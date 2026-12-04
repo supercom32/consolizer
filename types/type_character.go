@@ -9,6 +9,8 @@ CharacterEntryType is a structure which represents a single character cell in th
 
 - It contains the character rune, its visual attributes, and its layer and parent relationships.
 
+- ImageTile names the piece of an image the cell shows, if any, for backends that can draw pixels.
+
 Example:
 
 	var character types.CharacterEntryType
@@ -18,6 +20,7 @@ type CharacterEntryType struct {
 	AttributeEntry AttributeEntryType
 	LayerAlias     string
 	ParentAlias    string
+	ImageTile      ImageTileType
 }
 
 /*
@@ -92,6 +95,7 @@ func NewCharacterEntry(existingCharacterEntry ...*CharacterEntryType) CharacterE
 		characterEntry.AttributeEntry = NewAttributeEntry(&existingCharacterEntry[0].AttributeEntry)
 		characterEntry.LayerAlias = existingCharacterEntry[0].LayerAlias
 		characterEntry.ParentAlias = existingCharacterEntry[0].ParentAlias
+		characterEntry.ImageTile = existingCharacterEntry[0].ImageTile
 	} else {
 		characterEntry.AttributeEntry = NewAttributeEntry()
 	}

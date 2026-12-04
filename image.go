@@ -60,7 +60,8 @@ func init() {
 }
 
 /*
-addImage is a method which allows you to add an image entry to memory.
+addImage is a method which allows you to add an image entry to memory. An entry with image data is given the tile
+source that every pixel tile of the image shares.
 
 Example:
 
@@ -68,6 +69,9 @@ Example:
 */
 func addImage(imageAlias string, imageEntry types.ImageEntryType) {
 	// verify if any errors occurred?
+	if imageEntry.ImageData != nil {
+		imageEntry.TileSource = &types.ImageTileSourceType{Alias: imageAlias, Image: imageEntry.ImageData}
+	}
 	Image.Entries.Add(imageAlias, &imageEntry)
 }
 

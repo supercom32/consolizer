@@ -1,7 +1,10 @@
 package consolizer
 
 import (
+	"math"
 	"sync"
+
+	"github.com/supercom32/consolizer/backend"
 )
 
 /*
@@ -10,10 +13,13 @@ and wheel state.
 */
 type mouseMemoryType struct {
 	sync.Mutex
-	xLocation     int
-	yLocation     int
-	buttonPressed uint
-	wheelState    string
+	xLocation      int
+	yLocation      int
+	buttonPressed  uint
+	wheelState     string
+	subCellX       int
+	subCellY       int
+	isSubCellKnown bool
 }
 
 /*
@@ -55,6 +61,7 @@ func ClearMouseMemory() {
 	MouseMemory.yLocation = -1
 	MouseMemory.buttonPressed = 0
 	MouseMemory.wheelState = ""
+	MouseMemory.isSubCellKnown = false
 	mouseButtonsChanged.Broadcast()
 	PreviousMouseMemory.Lock()
 	defer func() {
@@ -81,6 +88,19 @@ Example:
 	SetMouseStatus(10, 5, 1, "Up")
 */
 func SetMouseStatus(xLocation int, yLocation int, buttonPressed uint, wheelState string) {
+	setMouseStatusWithSubCell(xLocation, yLocation, -1, -1, buttonPressed, wheelState)
+}
+
+/*
+setMouseStatusWithSubCell is a method which allows you to update the current mouse status, as SetMouseStatus does, and
+also record where in its cell the pointer is, in the backend's pixels. A negative offset records that the position
+within the cell is unknown, as in a terminal.
+
+Example:
+
+	setMouseStatusWithSubCell(10, 5, 3, 7, 1, "")
+*/
+func setMouseStatusWithSubCell(xLocation int, yLocation int, subCellX int, subCellY int, buttonPressed uint, wheelState string) {
 	PreviousMouseMemory.Lock()
 	defer func() {
 		PreviousMouseMemory.Unlock()
@@ -97,7 +117,66 @@ func SetMouseStatus(xLocation int, yLocation int, buttonPressed uint, wheelState
 	MouseMemory.yLocation = yLocation
 	MouseMemory.buttonPressed = buttonPressed
 	MouseMemory.wheelState = wheelState
+	MouseMemory.isSubCellKnown = subCellX >= 0 && subCellY >= 0
+	MouseMemory.subCellX, MouseMemory.subCellY = subCellX, subCellY
 	mouseButtonsChanged.Broadcast()
+}
+
+/*
+GetMouseSubCellLocation is a method which allows you to obtain where in its cell the pointer was at the latest mouse
+event, as a pixel offset from the cell's top left corner in the backend's own pixels. It returns -1, -1 when the
+backend cannot know it, as in a terminal, and before any mouse event.
+
+Example:
+
+	subCellX, subCellY := GetMouseSubCellLocation()
+*/
+func GetMouseSubCellLocation() (int, int) {
+	MouseMemory.Lock()
+	defer MouseMemory.Unlock()
+	if !MouseMemory.isSubCellKnown {
+		return -1, -1
+	}
+	return MouseMemory.subCellX, MouseMemory.subCellY
+}
+
+/*
+GetImagePixelUnderMouse is a method which allows you to obtain the alias of the image drawn in pixels under the
+pointer, and the pixel of that image under it, for things like clickable maps. It returns false when the cell under
+the pointer shows no piece of an image drawn with DrawPixelImage. In addition, the following should be noted:
+
+  - With a backend that reports where in a cell the pointer is and draws pixel tiles, the pixel is the one drawn
+    under the pointer. Otherwise, as in a terminal, it is the pixel at the centre of the cell.
+
+  - The cell is looked up on the latest composed screen, so the image must be visible there: a window covering it
+    makes the cell the window's.
+
+Example:
+
+	imageAlias, pixelX, pixelY, isFound := GetImagePixelUnderMouse()
+*/
+func GetImagePixelUnderMouse() (string, int, int, bool) {
+	xLocation, yLocation, _, _ := GetMouseStatus()
+	subCellX, subCellY := GetMouseSubCellLocation()
+	commonResource.displayUpdate.RLock()
+	display := commonResource.backend
+	commonResource.displayUpdate.RUnlock()
+	tile := getCellInformationUnderMouseCursor(xLocation, yLocation).ImageTile
+	if !tile.IsPresent() {
+		return "", 0, 0, false
+	}
+	fractionX, fractionY := 0.5, 0.5
+	if tileBackend, isSupported := backend.GetPixelTileBackend(display); isSupported && subCellX >= 0 {
+		if cellWidth, cellHeight := tileBackend.GetCellPixelSize(); cellWidth > 0 && cellHeight > 0 {
+			fractionX = math.Min(1, (float64(subCellX)+0.5)/float64(cellWidth))
+			fractionY = math.Min(1, (float64(subCellY)+0.5)/float64(cellHeight))
+		}
+	}
+	pixelX, pixelY, err := tile.GetSourcePixel(fractionX, fractionY)
+	if err != nil {
+		return "", 0, 0, false
+	}
+	return tile.Source.Alias, pixelX, pixelY, true
 }
 
 /*

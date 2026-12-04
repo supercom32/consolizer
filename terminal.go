@@ -1335,6 +1335,9 @@ func compositeCell(sourceEntry *types.CharacterEntryType, targetEntry *types.Cha
 			}
 			if sourceAttributeEntry.BackgroundAlphaValue < 1 {
 				resultEntry.AttributeEntry.BackgroundColor = GetTransitionedColor(targetAttributeEntry.BackgroundColor, GetRGBColor(0, 0, 0), backgroundShadowAlpha)
+				if resultEntry.ImageTile.IsPresent() {
+					resultEntry.ImageTile.Darkness = 1 - (1-resultEntry.ImageTile.Darkness)*(1-backgroundShadowAlpha)
+				}
 			}
 			resultEntry.AttributeEntry.CellType = constants.CellTypeShadow
 		}
@@ -1414,7 +1417,54 @@ func compositeCell(sourceEntry *types.CharacterEntryType, targetEntry *types.Cha
 	}
 
 	resultEntry.AttributeEntry = newAttributeEntry
+	resultEntry.ImageTile = getCompositedImageTile(sourceEntry, targetEntry, blendAlpha, strategy)
 	return resultEntry
+}
+
+/*
+getCompositedImageTile is a method which allows you to obtain the piece of an image a composited cell shows, from the
+source cell drawn over the target cell. A piece follows its cell as a character does, so it is hidden, clipped and
+moved with it. In addition, the following should be noted:
+
+  - Where Dissolve shows the target's character, the target's piece is kept.
+
+  - A source piece drawn at partial alpha becomes as transparent as its colors are faded.
+
+  - A source cell with no piece hides the target's piece, unless the source's background is transparent or the
+    source is drawn at partial alpha. Then the target's piece is drawn beneath the source's character, as its
+    background is, and faded as much as the source is opaque.
+
+Example:
+
+	resultEntry.ImageTile = getCompositedImageTile(sourceEntry, targetEntry, blendAlpha, strategy)
+*/
+func getCompositedImageTile(sourceEntry *types.CharacterEntryType, targetEntry *types.CharacterEntryType, blendAlpha float32, strategy constants.TransparencyStrategy) types.ImageTileType {
+	isDissolve := strategy == constants.TransparencyStrategyDissolve
+	if isDissolve && blendAlpha <= 0.5 {
+		return targetEntry.ImageTile
+	}
+	isFaded := blendAlpha < 1 && !isDissolve
+	if sourceEntry.ImageTile.IsPresent() {
+		tile := sourceEntry.ImageTile
+		if isFaded {
+			tile.Transparency = 1 - (1-tile.Transparency)*blendAlpha
+		}
+		return tile
+	}
+	if !targetEntry.ImageTile.IsPresent() {
+		return types.ImageTileType{}
+	}
+	tile := targetEntry.ImageTile
+	switch {
+	case sourceEntry.AttributeEntry.IsBackgroundTransparent:
+		tile.IsUnderText = true
+	case isFaded:
+		tile.IsUnderText = true
+		tile.Transparency = 1 - (1-tile.Transparency)*(1-blendAlpha)
+	default:
+		return types.ImageTileType{}
+	}
+	return tile
 }
 
 /*
@@ -1688,12 +1738,16 @@ never modified. In addition, the following should be noted:
 
   - If there is no backend, this method does nothing.
 
+  - A backend that draws pixel tiles also receives the piece of an image each cell shows, after the cell itself.
+    Every other backend receives only the cells, whose block-character picture stands in for the image.
+
 Example:
 
 	drawLayerToScreen(layerEntry, false)
 */
 func drawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired bool) {
 	if commonResource.backend != nil {
+		tileBackend, isTileSupported := backend.GetPixelTileBackend(commonResource.backend)
 		width := layerEntry.Width
 		height := layerEntry.Height
 		// Every cell is blitted, including the blank placeholder cell that putRune writes after a wide rune.
@@ -1705,6 +1759,9 @@ func drawLayerToScreen(layerEntry *types.LayerEntryType, isForcedRefreshRequired
 				character := getCharacterToDraw(characterRow, currentCharacter)
 				commonResource.backend.SetCell(currentCharacter, currentRow, character,
 					characterRow[currentCharacter].AttributeEntry)
+				if isTileSupported && characterRow[currentCharacter].ImageTile.IsPresent() {
+					tileBackend.SetCellImageTile(currentCharacter, currentRow, characterRow[currentCharacter].ImageTile)
+				}
 			}
 		}
 		commonResource.backend.Show(isForcedRefreshRequired)
