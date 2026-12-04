@@ -354,3 +354,31 @@ Example:
 func TestMemoryBackendImplementsBackend(test *testing.T) {
 	var _ backend.Backend = New(80, 25)
 }
+
+/*
+TestMemoryBackendClearEventsEmptiesQueue is a test which allows you to verify that ClearEvents discards every waiting
+event, interrupts included, reports how many it discarded, and leaves later events to be delivered normally.
+
+Example:
+
+	Expected inputs and outputs:
+	    InjectKey("a"), PostInterrupt, ClearEvents -> 2
+	    ClearEvents again -> 0
+	    InjectKey("b") -> PollEvent returns KeyEvent{"b"}
+*/
+func TestMemoryBackendClearEventsEmptiesQueue(test *testing.T) {
+	display := newInitializedBackend(test, 4, 2)
+	display.InjectKey("a", backend.ModNone)
+	display.PostInterrupt()
+	if discardedCount := display.ClearEvents(); discardedCount != 2 {
+		test.Errorf("ClearEvents discarded %d events, expected 2", discardedCount)
+	}
+	if discardedCount := display.ClearEvents(); discardedCount != 0 {
+		test.Errorf("a second ClearEvents discarded %d events, expected 0", discardedCount)
+	}
+	display.InjectKey("b", backend.ModNone)
+	expectedEvent := backend.KeyEvent{Keystroke: []rune("b")}
+	if event := pollEventWithTimeout(test, display); !reflect.DeepEqual(event, expectedEvent) {
+		test.Errorf("after ClearEvents, PollEvent returned %#v, expected %#v", event, expectedEvent)
+	}
+}

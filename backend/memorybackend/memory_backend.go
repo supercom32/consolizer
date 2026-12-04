@@ -275,6 +275,24 @@ func (shared *BackendType) InjectEvent(event backend.Event) {
 }
 
 /*
+ClearEvents is a method which allows you to discard every event waiting in the input queue, including interrupts,
+and obtain how many were discarded. A test that reads events itself uses it to start from an empty queue, for example
+after stopping consolizer's event goroutine, whose stop request may leave an interrupt behind.
+
+Example:
+
+	discardedCount := display.ClearEvents()
+*/
+func (shared *BackendType) ClearEvents() int {
+	shared.mutex.Lock()
+	defer shared.mutex.Unlock()
+	discardedCount := len(shared.events)
+	clear(shared.events)
+	shared.events = shared.events[:0]
+	return discardedCount
+}
+
+/*
 InjectKey is a method which allows you to inject one keystroke, named as the key-name contract names it: a single
 character such as "a", or a key name such as "enter", "esc", or "shift+up".
 

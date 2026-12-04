@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/gdamore/tcell/v2"
+	"github.com/supercom32/consolizer/backend/memorybackend"
+	"github.com/supercom32/consolizer/backend/tcellbackend"
 )
 
 /*
@@ -234,21 +236,26 @@ func getTraceStyleKey(style tcell.Style) string {
 /*
 traceSessionType is a class which allows you to drive one frame trace scenario: it owns the recording screen, gives
 scenario-local names to layer and control aliases so that traces do not contain random identifiers, and records the
-keyboard buffer and focus after every input step.
+keyboard buffer and focus after every input step. When memoryDisplay is set, the session runs on that memory backend
+instead: input is injected into it as the events the tcell backend would deliver, and the recording screen, which is
+not installed, only collects annotations.
 */
 type traceSessionType struct {
 	test           *testing.T
 	screen         *recordingScreenType
+	memoryDisplay  *memorybackend.BackendType
 	aliasNames     map[string]string
 	terminalWidth  int
 	terminalHeight int
 }
 
 /*
-runFrameTraceScenario is a method which allows you to run one frame trace scenario and compare its trace with the
-golden file of the same name, or rewrite the golden file when UPDATE_FRAME_TRACES is "true". The terminal is
-initialized at the given size and the recording screen may be larger, which exercises the dead zone outside the
-logical canvas. In addition, the following should be noted:
+runFrameTraceScenario is a method which allows you to run one frame trace scenario twice, as the subtests "tcell" and
+"memory". The tcell run compares its trace with the golden file of the same name, or rewrites the golden file when
+UPDATE_FRAME_TRACES is "true". The memory run replays the scenario on a memory backend and compares its annotations,
+which hold the keyboard buffer, focus, Inkey results, and widget values, with the annotation lines of the golden file,
+so input must behave identically on both backends. The terminal is initialized at the given size and the display may
+be larger, which exercises the dead zone outside the logical canvas. In addition, the following should be noted:
 
   - The background event goroutines are stopped before recording, so every frame comes from the scenario itself and
     traces do not depend on timing.
@@ -269,6 +276,27 @@ Example:
 func runFrameTraceScenario(test *testing.T, scenarioName string, terminalWidth int, terminalHeight int,
 	screenWidth int, screenHeight int, scenario func(session *traceSessionType)) {
 	test.Helper()
+	test.Run("tcell", func(test *testing.T) {
+		runTcellFrameTraceScenario(test, scenarioName, terminalWidth, terminalHeight, screenWidth, screenHeight,
+			scenario)
+	})
+	test.Run("memory", func(test *testing.T) {
+		runMemoryInputTraceScenario(test, scenarioName, terminalWidth, terminalHeight, screenWidth, screenHeight,
+			scenario)
+	})
+}
+
+/*
+runTcellFrameTraceScenario is a method which allows you to run a frame trace scenario through the tcell backend on a
+recording screen and compare the whole trace with its golden file.
+
+Example:
+
+	runTcellFrameTraceScenario(test, "button_states", 40, 20, 40, 20, runButtonScenario)
+*/
+func runTcellFrameTraceScenario(test *testing.T, scenarioName string, terminalWidth int, terminalHeight int,
+	screenWidth int, screenHeight int, scenario func(session *traceSessionType)) {
+	test.Helper()
 	resetInputState()
 	test.Cleanup(resetInputState)
 	initializeTestSession(test, terminalWidth, terminalHeight)
@@ -284,6 +312,108 @@ func runFrameTraceScenario(test *testing.T, scenarioName string, terminalWidth i
 	}
 	scenario(session)
 	compareWithFrameTraceGolden(test, scenarioName, recordingScreen.getTrace())
+}
+
+/*
+runMemoryInputTraceScenario is a method which allows you to run a frame trace scenario on a memory backend the size of
+the recording screen, with the logical canvas at the terminal size, and compare its annotations with the annotation
+lines of the golden file. Nothing is compared when UPDATE_FRAME_TRACES is "true", since the golden file is being
+rewritten by the tcell run. In addition, the following should be noted:
+
+  - Stopping the event goroutines can leave their interrupt in the backend's queue, so the queue is cleared before
+    the scenario starts. Otherwise the first input step would read the interrupt and every later step would be one
+    event behind.
+
+Example:
+
+	runMemoryInputTraceScenario(test, "button_states", 40, 20, 40, 20, runButtonScenario)
+*/
+func runMemoryInputTraceScenario(test *testing.T, scenarioName string, terminalWidth int, terminalHeight int,
+	screenWidth int, screenHeight int, scenario func(session *traceSessionType)) {
+	test.Helper()
+	if os.Getenv(frameTraceUpdateVariable) == "true" {
+		test.Skip("the golden files are being rewritten")
+	}
+	goldenBytes, err := os.ReadFile(filepath.Join(frameTraceDirectory, scenarioName+".trace"))
+	if err != nil {
+		test.Fatalf("could not read the golden trace: %v", err)
+	}
+	resetInputState()
+	test.Cleanup(resetInputState)
+	display := memorybackend.New(screenWidth, screenHeight)
+	if err := InitializeWithBackend(display, terminalWidth, terminalHeight); err != nil {
+		test.Fatalf("InitializeWithBackend failed: %v", err)
+	}
+	test.Cleanup(RestoreTerminalSettings)
+	stopEventGoroutines()
+	display.ClearEvents()
+	annotationScreen := newRecordingScreen()
+	session := &traceSessionType{
+		test:           test,
+		screen:         annotationScreen,
+		memoryDisplay:  display,
+		aliasNames:     map[string]string{},
+		terminalWidth:  terminalWidth,
+		terminalHeight: terminalHeight,
+	}
+	scenario(session)
+	expectedLines := getAnnotationLines(string(goldenBytes))
+	obtainedLines := getAnnotationLines(annotationScreen.getTrace())
+	for lineIndex := 0; lineIndex < len(expectedLines) || lineIndex < len(obtainedLines); lineIndex++ {
+		expectedLine, obtainedLine := "<end of annotations>", "<end of annotations>"
+		if lineIndex < len(expectedLines) {
+			expectedLine = expectedLines[lineIndex]
+		}
+		if lineIndex < len(obtainedLines) {
+			obtainedLine = obtainedLines[lineIndex]
+		}
+		if expectedLine != obtainedLine {
+			test.Fatalf("on the memory backend, annotation %d of %s differs from the golden trace:\n  expected: %s\n"+
+				"  obtained: %s", lineIndex+1, scenarioName, expectedLine, obtainedLine)
+		}
+	}
+}
+
+/*
+getAnnotationLines is a method which allows you to obtain the annotation lines of a trace, the lines starting with
+"# ", in order.
+
+Example:
+
+	annotations := getAnnotationLines(trace)
+*/
+func getAnnotationLines(trace string) []string {
+	var annotations []string
+	for _, line := range strings.Split(trace, "\n") {
+		if strings.HasPrefix(line, "# ") {
+			annotations = append(annotations, line)
+		}
+	}
+	return annotations
+}
+
+/*
+injectTraceEvent is a method which allows you to deliver a tcell event to the session's display: on the recording
+screen it is posted as tcell input, and on a memory backend the event the tcell backend would deliver for it is
+injected.
+
+Example:
+
+	session.injectTraceEvent(tcell.NewEventKey(tcell.KeyTab, 0, tcell.ModNone))
+*/
+func (shared *traceSessionType) injectTraceEvent(event tcell.Event) {
+	shared.test.Helper()
+	if shared.memoryDisplay == nil {
+		if err := shared.screen.PostEvent(event); err != nil {
+			shared.test.Fatalf("could not post %T to the recording screen: %v", event, err)
+		}
+		return
+	}
+	translatedEvent, isTranslated := tcellbackend.TranslateEvent(event)
+	if !isTranslated {
+		shared.test.Fatalf("the tcell backend does not deliver %T", event)
+	}
+	shared.memoryDisplay.InjectEvent(translatedEvent)
 }
 
 /*
@@ -404,7 +534,7 @@ Example:
 */
 func (shared *traceSessionType) key(key tcell.Key, character rune, modifiers tcell.ModMask) {
 	shared.note("KEY %s", tcell.NewEventKey(key, character, modifiers).Name())
-	shared.screen.InjectKey(key, character, modifiers)
+	shared.injectTraceEvent(tcell.NewEventKey(key, character, modifiers))
 	UpdateEventQueues()
 	shared.recordInputState()
 }
@@ -434,7 +564,7 @@ Example:
 func (shared *traceSessionType) mouse(xLocation int, yLocation int, buttons tcell.ButtonMask) {
 	shared.note("MOUSE %d %d %d", xLocation, yLocation, buttons)
 	lastMouseMoveTime = time.Time{}
-	shared.screen.InjectMouse(xLocation, yLocation, buttons, tcell.ModNone)
+	shared.injectTraceEvent(tcell.NewEventMouse(xLocation, yLocation, buttons, tcell.ModNone))
 	UpdateEventQueues()
 	shared.recordInputState()
 }

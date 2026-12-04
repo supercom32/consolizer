@@ -278,6 +278,19 @@ func getCellStyle(attribute types.AttributeEntryType) tcell.Style {
 }
 
 /*
+TranslateEvent is a method which allows you to obtain the backend event the tcell backend delivers for a tcell event,
+such as the key name it gives a key press. It is useful for feeding the same input to another backend, for example a
+memory backend in a test. The second return value is false for an event the backend does not deliver.
+
+Example:
+
+	translatedEvent, isTranslated := tcellbackend.TranslateEvent(tcell.NewEventKey(tcell.KeyTab, 0, tcell.ModNone))
+*/
+func TranslateEvent(event tcell.Event) (backend.Event, bool) {
+	return translateEvent(event)
+}
+
+/*
 translateEvent is a method which allows you to translate a tcell event into a backend event. The second return value
 is false for an event consolizer does not use.
 
