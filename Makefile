@@ -41,7 +41,9 @@ api-snapshot:
 	scripts/api_snapshot.sh update
 
 goldens-update:
-	UPDATE_FRAME_TRACES=true UPDATE_KEY_CONTRACT=true $(GO) test -count=1 -run 'TestFrameTraces|TestKeyNameContract' .
+	UPDATE_FRAME_TRACES=true $(GO) test -count=1 -run 'TestFrameTraces' .
+	UPDATE_KEY_CONTRACT=true $(GO) test -count=1 -run 'TestKeyNameContract' ./backend/tcellbackend/
+	UPDATE_KEY_CONTRACT=true $(GO) test -count=1 -run 'TestKeyContractTableIsCurrent' ./backend/tcellbackend/
 
 # Benchmark results only compare meaningfully on the machine that recorded the baseline.
 bench:
