@@ -234,22 +234,22 @@ const VirtualFileSystemZip = 1
 VARIABLES
 
 var AnsiColorByIndex = map[int]ColorType{
-	ColorBlack:         ColorType(tcell.NewRGBColor(0, 0, 0)),
-	ColorRed:           ColorType(tcell.GetColor("maroon")),
-	ColorGreen:         ColorType(tcell.GetColor("green")),
-	ColorYellow:        ColorType(tcell.GetColor("olive")),
-	ColorBlue:          ColorType(tcell.GetColor("navy")),
-	ColorMagenta:       ColorType(tcell.GetColor("purple")),
-	ColorCyan:          ColorType(tcell.GetColor("teal")),
-	ColorWhite:         ColorType(tcell.GetColor("silver")),
-	ColorBrightBlack:   ColorType(tcell.GetColor("gray")),
-	ColorBrightRed:     ColorType(tcell.GetColor("red")),
-	ColorBrightGreen:   ColorType(tcell.GetColor("lime")),
-	ColorBrightYellow:  ColorType(tcell.GetColor("yellow")),
-	ColorBrightBlue:    ColorType(tcell.GetColor("blue")),
-	ColorBrightMagenta: ColorType(tcell.GetColor("fuchsia")),
-	ColorBrightCyan:    ColorType(tcell.GetColor("aqua")),
-	ColorBrightWhite:   ColorType(tcell.GetColor("white")),
+	ColorBlack:         NewRGBColor(0, 0, 0),
+	ColorRed:           PaletteColor(1),
+	ColorGreen:         PaletteColor(2),
+	ColorYellow:        PaletteColor(3),
+	ColorBlue:          PaletteColor(4),
+	ColorMagenta:       PaletteColor(5),
+	ColorCyan:          PaletteColor(6),
+	ColorWhite:         PaletteColor(7),
+	ColorBrightBlack:   PaletteColor(8),
+	ColorBrightRed:     PaletteColor(9),
+	ColorBrightGreen:   PaletteColor(10),
+	ColorBrightYellow:  PaletteColor(11),
+	ColorBrightBlue:    PaletteColor(12),
+	ColorBrightMagenta: PaletteColor(13),
+	ColorBrightCyan:    PaletteColor(14),
+	ColorBrightWhite:   PaletteColor(15),
 }
 var BayerMatrix2x2 = [2][2]float32{
 	{0.0, 0.5},
@@ -327,30 +327,87 @@ var CharBlockBitmasks = map[rune]uint64{
 	CharBlockLowerOneEighth:                 0b1111111100000000000000000000000000000000000000000000000000000000,
 }
 var TdfToRgbMap = []ColorType{
-	ColorType(tcell.NewRGBColor(0, 0, 0)),
-	ColorType(tcell.NewRGBColor(0, 0, 170)),
-	ColorType(tcell.NewRGBColor(0, 170, 0)),
-	ColorType(tcell.NewRGBColor(0, 170, 170)),
-	ColorType(tcell.NewRGBColor(170, 0, 0)),
-	ColorType(tcell.NewRGBColor(170, 0, 170)),
-	ColorType(tcell.NewRGBColor(170, 85, 0)),
-	ColorType(tcell.NewRGBColor(170, 170, 170)),
-	ColorType(tcell.NewRGBColor(85, 85, 85)),
-	ColorType(tcell.NewRGBColor(85, 85, 255)),
-	ColorType(tcell.NewRGBColor(85, 255, 85)),
-	ColorType(tcell.NewRGBColor(85, 255, 255)),
-	ColorType(tcell.NewRGBColor(255, 85, 85)),
-	ColorType(tcell.NewRGBColor(255, 85, 255)),
-	ColorType(tcell.NewRGBColor(255, 255, 85)),
-	ColorType(tcell.NewRGBColor(255, 255, 255)),
+	NewRGBColor(0, 0, 0),
+	NewRGBColor(0, 0, 170),
+	NewRGBColor(0, 170, 0),
+	NewRGBColor(0, 170, 170),
+	NewRGBColor(170, 0, 0),
+	NewRGBColor(170, 0, 170),
+	NewRGBColor(170, 85, 0),
+	NewRGBColor(170, 170, 170),
+	NewRGBColor(85, 85, 85),
+	NewRGBColor(85, 85, 255),
+	NewRGBColor(85, 255, 85),
+	NewRGBColor(85, 255, 255),
+	NewRGBColor(255, 85, 85),
+	NewRGBColor(255, 85, 255),
+	NewRGBColor(255, 255, 85),
+	NewRGBColor(255, 255, 255),
 }
     TdfToRgbMap maps the 16-color TDF palette to 24-bit RGB ColorType values.
+
+
+FUNCTIONS
+
+func GetRGBComponents(color ColorType) (int32, int32, int32)
+    GetRGBComponents is a method which allows you to obtain the red, green,
+    and blue components of a color, each from 0 to 255. An RGB color returns
+    its own components, and a palette color returns the components of its xterm
+    palette entry. ColorDefault, special colors, and palette indexes outside
+    0 to 255 have no RGB value, and return -1 for every component, exactly as
+    tcell's Color.RGB does.
+
+    Example:
+
+        red, green, blue := constants.GetRGBComponents(constants.PaletteColor(1))
+        // red is 128, green is 0, and blue is 0.
 
 
 TYPES
 
 type ColorType uint64
     ColorType is a type which represents a 64-bit color value.
+
+const ColorDefault ColorType = 0
+    ColorDefault is the color value that asks for the default foreground
+    or background color: the terminal's own default in a terminal, and the
+    configured default color in a graphics backend.
+
+const ColorIsRGB ColorType = 1 << 33
+    ColorIsRGB is the bit that marks a color value as 24-bit RGB, held in the
+    low 24 bits. Without it, a valid color is an index into the 256-color
+    palette.
+
+const ColorSpecial ColorType = 1 << 34
+    ColorSpecial is the bit that marks a special color value, such as tcell's
+    reset and none colors. Special colors have no RGB value.
+
+const ColorValid ColorType = 1 << 32
+    ColorValid is the bit set in every color value other than ColorDefault.
+    It has the same value as tcell's ColorValid, so a ColorType converts to and
+    from a tcell color with a plain cast.
+
+func NewRGBColor(redComponent int32, greenComponent int32, blueComponent int32) ColorType
+    NewRGBColor is a constructor which allows you to create a 24-bit RGB color
+    value from its red, green, and blue components. Only the low 8 bits of each
+    component are used, exactly as tcell's NewRGBColor uses them, so a component
+    outside 0 to 255 wraps rather than being rejected.
+
+    Example:
+
+        orange := constants.NewRGBColor(255, 165, 0)
+
+func PaletteColor(index int) ColorType
+    PaletteColor is a constructor which allows you to create a color value that
+    refers to an entry of the 256-color palette. A terminal draws palette colors
+    with its own theme, so they can look different on different terminals;
+    a graphics backend resolves them through its configured palette. The value
+    is built exactly as tcell's PaletteColor builds it, so an index outside 0 to
+    255 produces a color with no RGB value rather than an error.
+
+    Example:
+
+        maroon := constants.PaletteColor(1)
 
 type DitheringStyle int
     DitheringStyle is a type which represents the dithering method used for

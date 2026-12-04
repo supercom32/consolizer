@@ -545,8 +545,9 @@ func GetScrambledPassword(password string, scrambleKey string) string
         scrambled := GetScrambledPassword("mySecret", "myKey")
 
 func GetTerminalSize() (int, int)
-    GetTerminalSize is a method which allows you to obtain width and height of
-    the current terminal characters.
+    GetTerminalSize is a method which allows you to obtain the width and height
+    of the display in characters, which can be larger than the area consolizer
+    draws. It returns 0 by 0 when no session is running.
 
     Example:
 
@@ -628,15 +629,19 @@ func HistogramEqualization(inputImage *image.Gray) *image.Gray
         equalized := HistogramEqualization(grayImg)
 
 func InitializeTerminal(width int, height int)
-    InitializeTerminal is a method which allows you to initialize consolizer for
-    the first time. This method must be called first before any operations take
-    place. The parameters width and height represent the display size of the
-    terminal instance you wish to create. In addition, the following should be
-    noted:
+    InitializeTerminal is a method which allows you to initialize consolizer
+    for the first time, drawing in the terminal the program is running in. This
+    method must be called first before any operations take place. The parameters
+    width and height represent the display size of the terminal instance
+    you wish to create. It is InitializeWithBackend with the tcell backend.
+    In addition, the following should be noted:
 
       - If you pass in a negative value for either width or height, or a value
         of zero while the physical terminal size cannot be detected, a panic
         will be generated to fail as fast as possible.
+
+      - If the terminal cannot be opened, the error is printed and the program
+        exits with status 1.
 
       - Passing zero for both width and height enables auto size mode, where the
         logical drawing area starts at the detected physical terminal size and
@@ -666,6 +671,39 @@ func InitializeTimerMemory()
     Example:
 
         InitializeTimerMemory()
+
+func InitializeWithBackend(display backend.Backend, width int, height int) error
+    InitializeWithBackend is a method which allows you to initialize consolizer
+    on a backend you choose, such as a graphics window or a memory backend,
+    instead of the terminal. It initializes the backend, which must not have
+    been initialized yet, and then behaves exactly as InitializeTerminal,
+    except that problems are returned as errors and the program is never ended.
+    In addition, the following should be noted:
+
+      - Width and height are the logical drawing area. Passing zero for both
+        uses the backend's own size and follows it when the backend reports a
+        resize; passing explicit values pins the drawing area to that size.
+
+      - An error is returned if the backend is nil, either size is negative,
+        the backend cannot be initialized, or a size of zero is given while
+        the backend reports a size of zero. A backend that was initialized is
+        finished again before the error is returned, so nothing is left to clean
+        up.
+
+      - A previous session is torn down first, exactly as InitializeTerminal
+        does, even when an error is then returned.
+
+      - SIGINT, SIGTERM, SIGQUIT, and SIGHUP, and the user closing the display,
+        are handled by the close policy described for SetCloseRequestedHandler,
+        as they are for InitializeTerminal.
+
+    Example:
+
+        display := memorybackend.New(80, 25)
+        if err := InitializeWithBackend(display, 80, 25); err != nil {
+        	return err
+        }
+        defer RestoreTerminalSettings()
 
 func Inkey() []rune
     Inkey is a method which allows you to read keyboard input from the
@@ -715,12 +753,29 @@ func IsImageExists(imageAlias string) bool
         exists := IsImageExists("myImage")
 
 func IsModifierKeyPressed(modifier tcell.ModMask) bool
-    IsModifierKeyPressed is a method which checks if a specific modifier key is
-    currently pressed.
+    IsModifierKeyPressed is a method which allows you to check whether any
+    of the given modifier keys was held during the most recent key event.
+    It is kept so that existing applications keep compiling, and behaves exactly
+    as IsModifierPressed, because tcell's modifier bits have the same values as
+    backend.ModifierMask.
+
+    Deprecated: Use IsModifierPressed, which takes a backend.ModifierMask and
+    does not need tcell. This function will not be removed before consolizer
+    v1.0.0.
 
     Example:
 
-        IsModifierKeyPressed(tcell.ModShift)
+        isShiftPressed := IsModifierKeyPressed(tcell.ModShift)
+
+func IsModifierPressed(modifier backend.ModifierMask) bool
+    IsModifierPressed is a method which allows you to check whether any
+    of the given modifier keys was held during the most recent key event.
+    Pass one modifier, such as backend.ModShift, or several combined with "|",
+    in which case the result is true if any of them was held.
+
+    Example:
+
+        isShiftOrCtrlPressed := IsModifierPressed(backend.ModShift | backend.ModCtrl)
 
 func IsMouseInBoundingBox(xLocation int, yLocation int, width int, height int) bool
     IsMouseInBoundingBox is a method which checks if the current mouse position
@@ -1185,8 +1240,9 @@ func ReadImage(filePath string) (image.Image, error)
         img, err := ReadImage("path/to/image.png")
 
 func RefreshDisplay()
-    RefreshDisplay is a method which allows you to sync the terminal screen.
-    In addition, the following should be noted:
+    RefreshDisplay is a method which allows you to redraw the whole display,
+    which repairs anything another program wrote over the terminal. In addition,
+    the following should be noted:
 
       - Once RestoreTerminalSettings has torn the screen down, this becomes a
         silent no-op instead of touching the freed screen, so it remains safe to
@@ -1211,7 +1267,7 @@ func RestoreTerminalSettings()
     noted:
 
       - Safe to call more than once, and safe to call concurrently with itself,
-        with the signal handler installed by setupCloseHandler, or with
+        with the signal handler installed by startSignalWatcher, or with
         any other goroutine still calling UpdateDisplay, RefreshDisplay,
         or DrawLayerToScreen: the teardown below runs under displayUpdate,
         the same lock those methods take, and marks the session terminated
@@ -1230,6 +1286,36 @@ func SaveImageToFile(filePath string, img image.Image) error
     Example:
 
         err := SaveImageToFile("output.jpg", img)
+
+func SetCloseRequestedHandler(handler func() bool)
+    SetCloseRequestedHandler is a method which allows you to decide what
+    happens when the user asks to close the program: by closing its window,
+    or by sending it SIGINT, SIGTERM, SIGQUIT, or SIGHUP, as pressing Ctrl+C
+    in a terminal does. The handler is called once for each request. If it
+    returns true the request is cancelled and the program keeps running; if it
+    returns false, or no handler is set, consolizer restores the display with
+    RestoreTerminalSettings and ends the program. In addition, the following
+    should be noted:
+
+      - Closing a window ends the program with status 0, since it is a normal
+        action. A signal ends it with status 1, as consolizer has always done.
+
+      - The program is ended with os.Exit, so deferred calls do not run.
+        An application that must save its state on close does so in the handler,
+        before returning false.
+
+      - The handler is called on its own goroutine with no consolizer lock held,
+        so it may call any consolizer function, including showing a dialog that
+        asks the user to confirm.
+
+      - Passing nil removes the handler. The handler stays set across sessions.
+
+    Example:
+
+        SetCloseRequestedHandler(func() bool {
+        	saveDocument()
+        	return false
+        })
 
 func SetFocus(control FocusableControlType) error
     SetFocus is a method which allows you to give keyboard focus to a control,
@@ -1435,15 +1521,18 @@ func UpdatePeriodicEvents()
         UpdatePeriodicEvents()
 
 func WaitForClickRelease()
-    WaitForClickRelease is a method which pauses execution until the user
-    releases any currently pressed mouse buttons. In addition, the following
+    WaitForClickRelease is a method which allows you to pause execution until
+    the user releases every mouse button. It returns at once when no button is
+    pressed, and otherwise sleeps until the mouse state reports that none is.
+    This is useful for drag and drop operations. In addition, the following
     should be noted:
 
-    - This method will block until the button pressed state becomes 0 (no
-    buttons pressed).
+      - It must not be called on consolizer's event goroutine, such as from a
+        callback run while an event is handled, because that goroutine is the
+        one that records the release.
 
-    - This is useful for implementing drag and drop operations or waiting for
-    user input.
+      - A call waiting when the session ends keeps waiting until
+        ClearMouseMemory or SetMouseStatus reports that no button is pressed.
 
     Example:
 

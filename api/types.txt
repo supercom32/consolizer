@@ -1172,6 +1172,24 @@ func NewLayerEntry(layerAlias string, parentAlias string, width int, height int,
 
         layerEntry := NewLayerEntry(layerAlias, parentAlias, width, height, existingLayerEntry)
 
+func (shared *LayerEntryType) CopyFrom(source *LayerEntryType)
+    CopyFrom is a method which allows you to make this layer entry an
+    independent copy of another, exactly as NewLayerEntry does when given an
+    existing entry, while reusing this entry's character memory when it is large
+    enough. This lets a renderer that copies the same layers every frame avoid
+    allocating new character memory each time. In addition, the following should
+    be noted:
+
+      - Each row holds exactly the source's width. Where a source row is
+        shorter, the rest of the row is left as zero entries, as a new copy
+        would be.
+
+      - The source must not share character memory with this entry.
+
+    Example:
+
+        scratchLayerEntry.CopyFrom(&layerEntry)
+
 func (shared LayerEntryType) GetAnsiBackgroundColorString(color constants.ColorType) string
     GetAnsiBackgroundColorString is a method which returns an ANSI background
     color string.

@@ -1,0 +1,221 @@
+package backend // import "github.com/supercom32/consolizer/backend"
+
+Package backend defines the boundary between consolizer and whatever displays
+its cells and supplies its input: a terminal through tcell, an in-memory surface
+for tests, or a graphics window. consolizer composes its layers into cells and
+hands them to a Backend, and reads input from the Backend as the events defined
+here. Nothing in this package depends on tcell or on any graphics library.
+
+CONSTANTS
+
+const (
+	WheelUp    = "Up"
+	WheelDown  = "Down"
+	WheelLeft  = "Left"
+	WheelRight = "Right"
+)
+    WheelUp, WheelDown, WheelLeft, and WheelRight are the values of
+    MouseEvent.WheelState for a wheel movement. A mouse event with no wheel
+    movement has an empty WheelState.
+
+
+TYPES
+
+type Backend interface {
+	//	   Init is a method which allows you to prepare the backend for drawing and input, such as opening the terminal or
+	//	   the window. An error is returned, and nothing is left to clean up, if the display cannot be opened.
+	//
+	//	   Example:
+	//
+	//	   	err := display.Init()
+
+	Init() error
+
+	//	   Fini is a method which allows you to release the display and restore whatever state the backend changed, such as
+	//	   the terminal's modes. It can be called more than once, and every later call to any method does nothing.
+	//
+	//	   Example:
+	//
+	//	   	display.Fini()
+
+	Fini()
+
+	//	   Size is a method which allows you to obtain the current size of the display in cells. It can be larger than the
+	//	   area consolizer draws, in which case consolizer blanks the rest.
+	//
+	//	   Example:
+	//
+	//	   	columns, rows := display.Size()
+
+	Size() (columns int, rows int)
+
+	//	   SetCell is a method which allows you to write one cell of the next frame: the rune to draw, and its colors and
+	//	   styles. A write outside Size is ignored.
+	//
+	//	   Example:
+	//
+	//	   	display.SetCell(0, 0, 'A', attributeEntry)
+
+	SetCell(column int, row int, character rune, attribute types.AttributeEntryType)
+
+	//	   Show is a method which allows you to publish every cell written since the last Show, all at once. When
+	//	   isForcedSync is true, the whole display is redrawn even if the backend believes it is already up to date.
+	//
+	//	   Example:
+	//
+	//	   	display.Show(false)
+
+	Show(isForcedSync bool)
+
+	//	   PollEvent is a method which allows you to wait for and obtain the next input event. After Fini it returns an
+	//	   InterruptEvent at once.
+	//
+	//	   Example:
+	//
+	//	   	event := display.PollEvent()
+
+	PollEvent() Event
+
+	//	   PostInterrupt is a method which allows you to make a PollEvent call that is waiting, or the next one if none is,
+	//	   return an InterruptEvent. It can be called from any goroutine.
+	//
+	//	   Example:
+	//
+	//	   	display.PostInterrupt()
+
+	PostInterrupt()
+
+	//	   Capabilities is a method which allows you to find out which optional features the backend draws.
+	//
+	//	   Example:
+	//
+	//	   	capabilities := display.Capabilities()
+
+	Capabilities() CapabilitiesType
+}
+    Backend is a type which represents a display and input source for
+    consolizer. consolizer composes its layers into cells, writes them with
+    SetCell, publishes them with Show, and reads input with PollEvent.
+    Every implementation must follow these rules, which the conformance suite in
+    backend/conformance checks:
+
+      - PollEvent blocks until an event is available, and returns an
+        InterruptEvent promptly after PostInterrupt is called from any
+        goroutine.
+
+      - SetCell, Show, and Fini may be called from any goroutine, but never at
+        the same time as one another; consolizer serializes them. PollEvent and
+        PostInterrupt may be called at any time, including during Fini.
+
+      - Cells written by SetCell become visible only on Show, and Show publishes
+        the whole frame at once.
+
+      - A backend never calls back into consolizer.
+
+      - Writes outside Size are ignored. A wide rune followed by its placeholder
+        cell is drawn once, across two columns.
+
+      - Fini can be called more than once, and every method after it is a
+        harmless no-op. PollEvent then returns an InterruptEvent.
+
+      - KeyEvent keystrokes follow the key-name contract recorded from tcell.
+
+      - MouseEvent SubCellX and SubCellY are the pointer's pixel offset inside
+        the cell, or -1 when the backend cannot know it.
+
+type ButtonMask uint16
+    ButtonMask is a type which represents the mouse buttons held during a
+    mouse event, as a set of bits. Button1 is the primary button, Button2
+    the secondary button, and Button3 the middle button. The bit values are
+    the same as tcell's ButtonMask. Wheel movement is not part of the mask;
+    it is reported in MouseEvent.WheelState.
+
+const (
+	ButtonNone ButtonMask = 0
+	Button1    ButtonMask = 1 << 0
+	Button2    ButtonMask = 1 << 1
+	Button3    ButtonMask = 1 << 2
+	Button4    ButtonMask = 1 << 3
+	Button5    ButtonMask = 1 << 4
+	Button6    ButtonMask = 1 << 5
+	Button7    ButtonMask = 1 << 6
+	Button8    ButtonMask = 1 << 7
+)
+    ButtonNone through Button8 are the mouse button bits. ButtonNone means no
+    button was held.
+
+type CapabilitiesType struct {
+	IsTrueColor          bool
+	IsBlinkSupported     bool
+	IsItalicSupported    bool
+	IsPixelTileSupported bool
+}
+    CapabilitiesType is a type which represents the optional features a
+    backend draws. A feature that is not supported is ignored, not emulated:
+    for example, a cell marked as blinking is drawn without blinking.
+
+type CloseRequestedEvent struct{}
+    CloseRequestedEvent is a type which represents the user asking to close the
+    display, such as by closing its window. consolizer applies its close policy
+    when it receives one.
+
+type Event interface {
+	// Has unexported methods.
+}
+    Event is a type which represents anything a Backend reports through
+    PollEvent: a KeyEvent, MouseEvent, ResizeEvent, InterruptEvent, or
+    CloseRequestedEvent. No other type can be an Event.
+
+type InterruptEvent struct{}
+    InterruptEvent is a type which represents a wake-up requested with
+    PostInterrupt. It carries nothing; it only makes a blocked PollEvent return.
+    PollEvent also returns it after Fini.
+
+type KeyEvent struct {
+	Keystroke []rune
+	Modifiers ModifierMask
+}
+    KeyEvent is a type which represents one keystroke. Keystroke is a single
+    rune for a character key, and otherwise the key's name in lower case,
+    such as "enter", "ctrl+a", or "shift+up", exactly as the key-name contract
+    records it. Modifiers holds every modifier key that was held, including for
+    character keys, whose Keystroke never names them.
+
+type ModifierMask uint16
+    ModifierMask is a type which represents the modifier keys held during a key
+    or mouse event, as a set of bits. The bit values are the same as tcell's
+    ModMask, so the terminal backend converts between them with a plain cast.
+
+const (
+	ModNone  ModifierMask = 0
+	ModShift ModifierMask = 1 << 0
+	ModCtrl  ModifierMask = 1 << 1
+	ModAlt   ModifierMask = 1 << 2
+	ModMeta  ModifierMask = 1 << 3
+)
+    ModNone, ModShift, ModCtrl, ModAlt, and ModMeta are the modifier key bits.
+    ModNone means no modifier key was held.
+
+type MouseEvent struct {
+	Column     int
+	Row        int
+	SubCellX   int
+	SubCellY   int
+	Buttons    ButtonMask
+	Modifiers  ModifierMask
+	WheelState string
+}
+    MouseEvent is a type which represents the mouse moving, a button changing
+    state, or the wheel moving. Column and Row are the cell under the pointer.
+    SubCellX and SubCellY are the pointer's offset in pixels inside that cell,
+    or -1 when the backend cannot know it, as a terminal cannot. Buttons holds
+    every button that is down, and WheelState is one of WheelUp, WheelDown,
+    WheelLeft, and WheelRight, or empty when the wheel did not move.
+
+type ResizeEvent struct {
+	Columns int
+	Rows    int
+}
+    ResizeEvent is a type which represents the display changing size. Columns
+    and Rows are the new size in cells.
+

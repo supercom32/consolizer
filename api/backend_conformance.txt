@@ -1,0 +1,58 @@
+package conformance // import "github.com/supercom32/consolizer/backend/conformance"
+
+Package conformance checks that a backend.Backend follows the rules every
+consolizer backend must follow. A backend runs it from its own tests:
+
+    func TestConformance(test *testing.T) {
+    	conformance.Run(test, func() backend.Backend { return mybackend.New() })
+    }
+
+The rules about input that depend on a real device, such as the key-name
+contract and the mouse bits, cannot be produced from here; each backend tests
+them against its own input source.
+
+CONSTANTS
+
+const WakeTimeout = 2 * time.Second
+    WakeTimeout is how long the suite waits for PollEvent to return after
+    something that must wake it, such as PostInterrupt or Fini. A backend that
+    takes longer fails the "promptly" part of the rules.
+
+
+FUNCTIONS
+
+func Run(test *testing.T, factory func() backend.Backend)
+    Run is a method which allows you to check every backend rule against
+    the backend the factory returns. Each check runs as a subtest on a new,
+    uninitialized backend from the factory; the suite initializes it,
+    and finishes it when the subtest ends. In addition, the following should be
+    noted:
+
+      - The factory is called once for each subtest and must return a backend
+        that has not been initialized.
+
+      - Events the backend delivers on its own, such as the resize event a
+        terminal reports at start, are read and skipped while the suite waits
+        for the event it expects.
+
+      - Run the suite with -race: one subtest draws, interrupts, and polls from
+        three goroutines at once.
+
+    Example:
+
+        conformance.Run(test, func() backend.Backend { return memorybackend.New(20, 5) })
+
+
+TYPES
+
+type Inspector interface {
+	//		GetShownRune is a method which allows you to obtain the rune the last Show published at a cell, and whether
+	//		the cell is inside the display.
+
+	GetShownRune(column int, row int) (rune, bool)
+}
+    Inspector is an interface which a backend, or a test wrapper around one, may
+    implement so the suite can read what the last Show published. Without it,
+    the rules about which cells are visible are skipped and only reported in the
+    log.
+

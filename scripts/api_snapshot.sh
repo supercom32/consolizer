@@ -18,6 +18,10 @@ readonly MODULE_PATH="github.com/supercom32/consolizer"
 readonly SNAPSHOT_DIRECTORY="api"
 readonly PACKAGES=(
 	"."
+	"backend"
+	"backend/conformance"
+	"backend/memorybackend"
+	"backend/tcellbackend"
 	"constants"
 	"math"
 	"memory"
@@ -37,7 +41,7 @@ snapshot_name() {
 	if [[ "$1" == "." ]]; then
 		echo "consolizer"
 	else
-		echo "$1"
+		echo "${1//\//_}"
 	fi
 }
 

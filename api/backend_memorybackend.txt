@@ -1,0 +1,271 @@
+package memorybackend // import "github.com/supercom32/consolizer/backend/memorybackend"
+
+Package memorybackend implements a consolizer backend that keeps its frames
+in memory and takes its input from the program itself. It displays nothing,
+needs no terminal, and is meant for tests, for running consolizer headless,
+and for checking what a frame contains.
+
+CONSTANTS
+
+const (
+	DefaultColumns = 80
+	DefaultRows    = 25
+)
+    DefaultColumns and DefaultRows are the size used by New when no size is
+    given.
+
+
+TYPES
+
+type BackendType struct {
+	// Has unexported fields.
+}
+    BackendType is a class which allows you to run consolizer without a display.
+    It implements backend.Backend: cells written with SetCell are published to
+    the captured frame by Show, and PollEvent returns the events the program
+    injects. In addition, the following should be noted:
+
+      - Every method is safe to call from any goroutine at any time.
+
+      - A BackendType is used for one session: once Fini has run, Init returns
+        an error, PollEvent returns InterruptEvent at once, and the other
+        methods do nothing.
+
+      - The frame captured before Fini can still be read with GetFrame after it.
+
+func New(columns int, rows int) *BackendType
+    New is a constructor which allows you to create a memory backend of the
+    given size in cells. A size of 0 by 0 gives DefaultColumns by DefaultRows.
+    Every capability except pixel tiles is reported as supported, which
+    SetCapabilities can change.
+
+    Example:
+
+        display := memorybackend.New(80, 25)
+        if err := display.Init(); err != nil {
+        	return err
+        }
+
+func (shared *BackendType) Capabilities() backend.CapabilitiesType
+    Capabilities is a method which allows you to find out which optional
+    features the backend reports as supported.
+
+    Example:
+
+        capabilities := display.Capabilities()
+
+func (shared *BackendType) ClearEvents() int
+    ClearEvents is a method which allows you to discard every event waiting in
+    the input queue, including interrupts, and obtain how many were discarded.
+    A test that reads events itself uses it to start from an empty queue,
+    for example after stopping consolizer's event goroutine, whose stop request
+    may leave an interrupt behind.
+
+    Example:
+
+        discardedCount := display.ClearEvents()
+
+func (shared *BackendType) Fini()
+    Fini is a method which allows you to finish the backend. A PollEvent call
+    that is waiting returns InterruptEvent. It can be called more than once.
+
+    Example:
+
+        display.Fini()
+
+func (shared *BackendType) GetFrame() FrameType
+    GetFrame is a method which allows you to obtain a copy of the frame most
+    recently published by Show. Before the first Show, every cell of the frame
+    is blank.
+
+    Example:
+
+        frame := display.GetFrame()
+        firstRow := frame.GetRowText(0)
+
+func (shared *BackendType) GetShowCount() (int, int)
+    GetShowCount is a method which allows you to obtain how many times Show has
+    published a frame, and how many of those calls asked for a forced sync.
+
+    Example:
+
+        showCount, syncCount := display.GetShowCount()
+
+func (shared *BackendType) Init() error
+    Init is a method which allows you to prepare the backend: its cells are
+    created, blank, at its size. An error is returned if the size is not at
+    least 1 by 1, or if the backend was already initialized or finished.
+
+    Example:
+
+        err := display.Init()
+
+func (shared *BackendType) InjectClick(column int, row int)
+    InjectClick is a method which allows you to inject a press of the primary
+    button at a cell, followed by its release.
+
+    Example:
+
+        display.InjectClick(10, 4)
+
+func (shared *BackendType) InjectEvent(event backend.Event)
+    InjectEvent is a method which allows you to add an event to the end of the
+    input queue, for PollEvent to return. It does nothing when the backend is
+    not initialized or has been finished.
+
+    Example:
+
+        display.InjectEvent(backend.CloseRequestedEvent{})
+
+func (shared *BackendType) InjectKey(keystroke string, modifiers backend.ModifierMask)
+    InjectKey is a method which allows you to inject one keystroke, named as the
+    key-name contract names it: a single character such as "a", or a key name
+    such as "enter", "esc", or "shift+up".
+
+    Example:
+
+        display.InjectKey("enter", backend.ModNone)
+
+func (shared *BackendType) InjectMouse(column int, row int, buttons backend.ButtonMask,
+	modifiers backend.ModifierMask)
+    InjectMouse is a method which allows you to inject the mouse at a cell with
+    the given buttons held. The position inside the cell is unknown, as in a
+    terminal.
+
+    Example:
+
+        display.InjectMouse(10, 4, backend.Button1, backend.ModNone)
+
+func (shared *BackendType) InjectText(text string)
+    InjectText is a method which allows you to inject one key event for each
+    rune of the text, as if it were typed.
+
+    Example:
+
+        display.InjectText("Hello 世界")
+
+func (shared *BackendType) InjectWheel(column int, row int, direction string)
+    InjectWheel is a method which allows you to inject one movement of
+    the mouse wheel over a cell. The direction is one of backend.WheelUp,
+    backend.WheelDown, backend.WheelLeft, and backend.WheelRight.
+
+    Example:
+
+        display.InjectWheel(10, 4, backend.WheelDown)
+
+func (shared *BackendType) PollEvent() backend.Event
+    PollEvent is a method which allows you to wait for the next injected event
+    and obtain it, in the order the events were injected. InterruptEvent is
+    returned at once when the backend is not initialized, and as soon as it is
+    finished.
+
+    Example:
+
+        event := display.PollEvent()
+
+func (shared *BackendType) PostInterrupt()
+    PostInterrupt is a method which allows you to make a waiting PollEvent,
+    or the next one, return an InterruptEvent.
+
+    Example:
+
+        display.PostInterrupt()
+
+func (shared *BackendType) Resize(columns int, rows int) error
+    Resize is a method which allows you to change the backend's size, as a
+    terminal window being resized would, and inject the matching ResizeEvent.
+    Cells that are still inside the new size keep their content in the next
+    frame, and new cells are blank. An error is returned, and nothing changes,
+    if the size is not at least 1 by 1 or the backend is not active.
+
+    Example:
+
+        err := display.Resize(132, 50)
+
+func (shared *BackendType) SetCapabilities(capabilities backend.CapabilitiesType)
+    SetCapabilities is a method which allows you to choose the capabilities the
+    backend reports, so a test can check how consolizer behaves on a display
+    without a feature.
+
+    Example:
+
+        display.SetCapabilities(backend.CapabilitiesType{IsTrueColor: false})
+
+func (shared *BackendType) SetCell(column int, row int, character rune, attribute types.AttributeEntryType)
+    SetCell is a method which allows you to write one cell of the next frame.
+    A write outside the backend's size is ignored, as is any write when it is
+    not initialized or has been finished.
+
+    Example:
+
+        display.SetCell(0, 0, 'A', attributeEntry)
+
+func (shared *BackendType) Show(isForcedSync bool)
+    Show is a method which allows you to publish every cell written since the
+    last Show as the captured frame, all at once. The number of calls, and how
+    many of them asked for a forced sync, are counted for tests.
+
+    Example:
+
+        display.Show(false)
+
+func (shared *BackendType) Size() (int, int)
+    Size is a method which allows you to obtain the backend's size in cells,
+    or 0 by 0 when it is not initialized or has been finished.
+
+    Example:
+
+        columns, rows := display.Size()
+
+func (shared *BackendType) WaitForShowCount(showCount int, timeout time.Duration) bool
+    WaitForShowCount is a method which allows you to wait until Show has
+    published at least the given number of frames, for a test whose drawing
+    happens on another goroutine. It returns false if that has not happened
+    within the timeout.
+
+    Example:
+
+        isShown := display.WaitForShowCount(3, time.Second)
+
+type CellType struct {
+	Character rune
+	Attribute types.AttributeEntryType
+}
+    CellType is a class which allows you to read one cell of a captured frame:
+    the rune drawn there and its attributes.
+
+type FrameType struct {
+	Columns int
+	Rows    int
+	Cells   [][]CellType
+}
+    FrameType is a class which allows you to read a frame captured from the
+    memory backend. Cells are indexed by row and then column.
+
+func (shared FrameType) GetCell(column int, row int) (CellType, bool)
+    GetCell is a method which allows you to obtain one cell of the frame.
+    The second return value is false if the cell is outside the frame.
+
+    Example:
+
+        cell, isFound := frame.GetCell(0, 0)
+
+func (shared FrameType) GetRowText(row int) string
+    GetRowText is a method which allows you to obtain the text of one row of
+    the frame, as a terminal would show it. A wide rune is drawn once across
+    two columns, so the placeholder cell after it is skipped, and a cell that
+    was never written reads as a space. An empty string is returned for a row
+    outside the frame.
+
+    Example:
+
+        text := frame.GetRowText(0)
+
+func (shared FrameType) GetText() string
+    GetText is a method which allows you to obtain the text of every row of the
+    frame, one line per row, as GetRowText reads it.
+
+    Example:
+
+        text := frame.GetText()
+
