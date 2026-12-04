@@ -6,6 +6,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/supercom32/consolizer/backend"
+	"github.com/supercom32/consolizer/backend/memorybackend"
 	"github.com/supercom32/consolizer/backend/tcellbackend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
@@ -51,6 +52,40 @@ func LoadMasterImage(testSuiteName string, testCaseName string) string {
 }
 
 /*
+initializeTestSession is a method which allows you to start a session of the given size on a new memory backend, the
+headless display every test that does not need a real terminal draws on. The session is restored when the test ends,
+and the backend is returned so the test can inject input and read the frames it shows.
+
+Example:
+
+	display := initializeTestSession(test, 80, 25)
+*/
+func initializeTestSession(test testing.TB, width int, height int) *memorybackend.BackendType {
+	test.Helper()
+	display := memorybackend.New(getSizeOrDefault(width, memorybackend.DefaultColumns),
+		getSizeOrDefault(height, memorybackend.DefaultRows))
+	if err := InitializeWithBackend(display, width, height); err != nil {
+		test.Fatalf("could not start a test session: %v", err)
+	}
+	test.Cleanup(RestoreTerminalSettings)
+	return display
+}
+
+/*
+getSizeOrDefault is a method which allows you to obtain a size, or the given default when the size is zero.
+
+Example:
+
+	columns := getSizeOrDefault(width, memorybackend.DefaultColumns)
+*/
+func getSizeOrDefault(size int, defaultSize int) int {
+	if size == 0 {
+		return defaultSize
+	}
+	return size
+}
+
+/*
 CommonTestSetup is a method which initializes a standard testing environment with multiple layers and a
 default TUI style. In addition, the following should be noted:
 
@@ -64,14 +99,12 @@ Example:
 */
 func CommonTestSetup(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *LayerInstanceType, types.TuiStyleEntryType) {
 	test.Helper()
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
 	styleEntry.Window.LineDrawingTextForegroundColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingTextBackgroundColor = GetRGBColor(0, 0, 255)
-	InitializeTerminal(layerWidth, layerHeight)
-	test.Cleanup(RestoreTerminalSettings)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer2 := AddLayer(3, 10, layerWidth, layerHeight, 2, nil)
 	layer3 := AddLayer(0, 0, layerWidth, layerHeight, 3, nil)
@@ -96,14 +129,12 @@ Example:
 */
 func CommonTestSetupImages(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *LayerInstanceType, types.TuiStyleEntryType) {
 	test.Helper()
-	commonResource.isDebugEnabled = true
 	layerWidth := 50
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
 	styleEntry.Window.LineDrawingTextForegroundColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingTextBackgroundColor = GetRGBColor(0, 0, 255)
-	InitializeTerminal(layerWidth, layerHeight)
-	test.Cleanup(RestoreTerminalSettings)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer2 := AddLayer(0, 0, layerWidth, layerHeight, 2, nil)
 	layer3 := AddLayer(0, 0, layerWidth, layerHeight, 3, nil)
@@ -124,14 +155,12 @@ Example:
 */
 func CommonTestSetupHighResolutionImages(test testing.TB) (*LayerInstanceType, *LayerInstanceType, *LayerInstanceType, types.TuiStyleEntryType) {
 	test.Helper()
-	commonResource.isDebugEnabled = true
 	layerWidth := 140
 	layerHeight := 50
 	styleEntry := types.NewTuiStyleEntry()
 	styleEntry.Window.LineDrawingTextForegroundColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingTextBackgroundColor = GetRGBColor(0, 0, 255)
-	InitializeTerminal(layerWidth, layerHeight)
-	test.Cleanup(RestoreTerminalSettings)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer2 := AddLayer(0, 0, layerWidth, layerHeight, 2, nil)
 	layer3 := AddLayer(0, 0, layerWidth, layerHeight, 3, nil)

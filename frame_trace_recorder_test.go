@@ -253,8 +253,9 @@ logical canvas. In addition, the following should be noted:
   - The background event goroutines are stopped before recording, so every frame comes from the scenario itself and
     traces do not depend on timing.
 
-  - Debug mode is switched off while the recording screen is installed, so drawLayerToScreen and blankDeadZoneCells
-    take the same path as on a real terminal. Both are restored when the test finishes.
+  - The session starts on a memory backend, which the recording screen then replaces through the tcell backend, so
+    drawing takes the same path as on a real terminal. The memory backend is put back and the session restored when
+    the test finishes.
 
   - On a mismatch the obtained trace is written next to the golden file with the suffix ".obtained", and the first
     differing line is reported.
@@ -270,20 +271,10 @@ func runFrameTraceScenario(test *testing.T, scenarioName string, terminalWidth i
 	test.Helper()
 	resetInputState()
 	test.Cleanup(resetInputState)
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(terminalWidth, terminalHeight)
-	test.Cleanup(RestoreTerminalSettings)
+	initializeTestSession(test, terminalWidth, terminalHeight)
 	stopEventGoroutines()
 	recordingScreen := newRecordingScreen()
-	test.Cleanup(func() {
-		commonResource.displayUpdate.Lock()
-		commonResource.isDebugEnabled = true
-		commonResource.displayUpdate.Unlock()
-	})
 	installSimulationBackend(test, recordingScreen, screenWidth, screenHeight)
-	commonResource.displayUpdate.Lock()
-	commonResource.isDebugEnabled = false
-	commonResource.displayUpdate.Unlock()
 	session := &traceSessionType{
 		test:           test,
 		screen:         recordingScreen,

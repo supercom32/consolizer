@@ -50,19 +50,9 @@ Example:
 func setUpBenchmarkScreen(benchmark *testing.B, width int, height int) {
 	benchmark.Helper()
 	resetInputState()
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(width, height)
-	benchmark.Cleanup(RestoreTerminalSettings)
+	initializeTestSession(benchmark, width, height)
 	stopEventGoroutines()
-	benchmark.Cleanup(func() {
-		commonResource.displayUpdate.Lock()
-		commonResource.isDebugEnabled = true
-		commonResource.displayUpdate.Unlock()
-	})
 	installSimulationBackend(benchmark, tcell.NewSimulationScreen("UTF-8"), width, height)
-	commonResource.displayUpdate.Lock()
-	commonResource.isDebugEnabled = false
-	commonResource.displayUpdate.Unlock()
 }
 
 /*

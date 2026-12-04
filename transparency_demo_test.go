@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/supercom32/consolizer/backend/memorybackend"
 	"github.com/supercom32/consolizer/constants"
 )
 
@@ -30,10 +31,9 @@ Example:
 	    and the final alpha zero screen is written to an ansi file for inspection.
 */
 func TestTransparencyVisualDemo(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(test, 80, 25)
 	demoSleep := func(duration time.Duration) {
-		if commonResource.backend != nil {
+		if _, isMemoryBackend := commonResource.backend.(*memorybackend.BackendType); !isMemoryBackend {
 			time.Sleep(duration)
 		}
 	}

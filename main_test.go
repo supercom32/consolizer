@@ -43,7 +43,6 @@ Example:
 	testProgressBar()
 */
 func testProgressBar() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(20, 15, 40, 20, 1, layer1)
@@ -110,7 +109,6 @@ Example:
 	testRadioButtons()
 */
 func testRadioButtons() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(20, 15, 40, 20, 1, layer1)
@@ -157,7 +155,6 @@ Example:
 	testTextboxes()
 */
 func testTextboxes() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(25, 15, 40, 20, 1, layer1)
@@ -209,7 +206,6 @@ Example:
 	testCheckboxes()
 */
 func testCheckboxes() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(20, 15, 40, 20, 1, layer1)
@@ -244,7 +240,6 @@ Example:
 	testDropdown()
 */
 func testDropdown() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(20, 15, 40, 20, 1, layer1)
@@ -305,7 +300,6 @@ Example:
 	testScrollBars()
 */
 func testScrollBars() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(20, 15, 40, 20, 1, layer1)
@@ -355,7 +349,6 @@ Example:
 	testSelector()
 */
 func testSelector() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(20, 15, 40, 20, 1, layer1)
@@ -402,7 +395,6 @@ Example:
 	testTextField()
 */
 func testTextField() {
-	commonResource.isDebugEnabled = false
 	InitializeTerminal(80, 40)
 	layer1 := AddLayer(0, 0, 80, 40, 1, nil)
 	layer2 := AddLayer(20, 15, 40, 20, 1, layer1)
@@ -442,7 +434,6 @@ Example:
 	testWindowMovement()
 */
 func testWindowMovement() {
-	commonResource.isDebugEnabled = false
 	xLocation := 1
 	yLocation := 1
 	InitializeTerminal(80, 40)
@@ -475,7 +466,6 @@ Example:
 	testButtonPressAction()
 */
 func testButtonPressAction() {
-	commonResource.isDebugEnabled = false
 	xLocation := 0
 	yLocation := 0
 	InitializeTerminal(80, 40)

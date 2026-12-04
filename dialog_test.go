@@ -23,11 +23,10 @@ Example:
 	    Output: Screen content matches expected ANSI string (Base64 encoded).
 */
 func TestPrintDialogWithTextStyles(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 10
 	textStyleAlias := "redColor"
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	layerAlias1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layerAlias1.Color(4, 6)

@@ -146,11 +146,10 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) showing both normal and pressed button visuals.
 */
 func TestDrawButton(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer2 := AddLayer(3, 2, 30, 20, 2, layer1)
 	layer1.Color(4, 6)
@@ -184,11 +183,10 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) showing correctly formatted and clipped labels.
 */
 func TestDrawFrameLabel(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(4, 6)
 	layer1.FillLayer("a1a2a3a4a5")
@@ -224,7 +222,6 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) with correct frame highlights and shadows.
 */
 func TestDrawFrame(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
@@ -232,7 +229,7 @@ func TestDrawFrame(test *testing.T) {
 	styleEntry.Window.LineDrawingRaisedColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingSunkenColor = GetRGBColor(0, 0, 0)
 
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(4, 6)
 	layer1.FillLayer("a1a2a3a4a5")
@@ -262,13 +259,12 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) showing the single-line border.
 */
 func TestDrawBorder(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
 	styleEntry.Window.LineDrawingTextForegroundColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingTextBackgroundColor = GetRGBColor(0, 0, 255)
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(4, 6)
 	layer1.FillLayer("a1a2a3a4a5")
@@ -297,13 +293,12 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) with correct transparency and overlap.
 */
 func TestDrawWindow(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
 	styleEntry.Window.LineDrawingTextForegroundColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingTextBackgroundColor = GetRGBColor(0, 0, 255)
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer2 := AddLayer(2, 2, layerWidth, layerHeight, 2, nil)
 	layer3 := AddLayer(4, 4, layerWidth, layerHeight, 3, nil)
@@ -340,13 +335,12 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) showing the darkening effect on underlying layers.
 */
 func TestDrawShadow(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
 	styleEntry.Window.LineDrawingTextForegroundColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingTextBackgroundColor = GetRGBColor(0, 0, 255)
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer2 := AddLayer(2, 2, layerWidth, layerHeight, 2, nil)
 	layer3 := AddLayer(4, 4, layerWidth, layerHeight, 3, nil)
@@ -383,13 +377,12 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) showing all lines and intersections.
 */
 func TestDrawLines(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 20
 	styleEntry := types.NewTuiStyleEntry()
 	styleEntry.Window.LineDrawingTextForegroundColor = GetRGBColor(255, 0, 255)
 	styleEntry.Window.LineDrawingTextBackgroundColor = GetRGBColor(0, 0, 255)
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(4, 13)
 	layer1.FillLayer("a1a2a3a4a5")

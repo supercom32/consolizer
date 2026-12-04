@@ -118,7 +118,7 @@ Example:
 	UpdateEventQueues()
 */
 func UpdateEventQueues() {
-	// Skip event processing if there is no display (e.g., in debug mode or tests)
+	// Skip event processing when no session is running.
 	if commonResource.backend == nil {
 		return
 	}

@@ -29,8 +29,7 @@ Example:
 	    All layers are correctly retrieved and their aliases match the input parameters.
 */
 func TestTerminalAddLayer(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, 20, 20, 1, nil)
 	layer2 := AddLayer(0, 0, 20, 20, 2, layer1)
@@ -55,8 +54,7 @@ Example:
 	    Both foreground and background alpha values in the layer's default attributes are exactly 50.
 */
 func TestTerminalSetAlpha(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, 20, 20, 1, nil)
 	layer1.SetAlpha(50.0)
@@ -97,8 +95,7 @@ Example:
 	    Correct ColorType values are created and deconstructed back into their original red, green, and blue components.
 */
 func TestTerminalGetRGBColor(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	inputRedIndex := int32(0)
 	inputGreenIndex := int32(0)
@@ -135,8 +132,7 @@ Example:
 	    The layer's default foreground and background colors match ANSI indices 3 and 12 respectively.
 */
 func TestTerminalColor(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, 20, 20, 1, nil)
 	layer1.Color(3, 12)
@@ -158,8 +154,7 @@ Example:
 	    The layer's default foreground and background colors match the constructed 24-bit ColorType values.
 */
 func TestTerminalColorRGB(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	foregroundRedIndex := int32(75)
 	foregroundGreenIndex := int32(101)
@@ -187,8 +182,7 @@ Example:
 	    The layer's screen coordinates match the specified absolute positions after each move.
 */
 func TestTerminalMoveLayerByAbsoluteValue(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, 20, 20, 1, nil)
 	xLocation := 9
@@ -218,8 +212,7 @@ Example:
 	    The final screen coordinates (19, -21) correctly reflect the sum of all relative movements.
 */
 func TestTerminalMoveLayerByRelativeValue(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, 20, 20, 1, nil)
 	xLocation := 9
@@ -249,10 +242,9 @@ Example:
 	    The layer's CursorXLocation and CursorYLocation match the specified coordinates after each call.
 */
 func TestTerminalLocate(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	xLocation := 9
 	yLocation := 10
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, 20, 20, 1, nil)
 	layer1.Locate(xLocation, yLocation)
@@ -280,10 +272,9 @@ Example:
 	    Screen content matches expected ANSI string (Base64 encoded) reflecting the final state of the layer memory.
 */
 func TestTerminalPrint(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 20
 	layerHeight := 8
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(10, 7)
@@ -319,10 +310,9 @@ Example:
 	    Screen content matches the master ANSI string for a filled layer (before) and a blank layer (after).
 */
 func TestTerminalClear(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 14
 	layerHeight := 8
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(13, 14)
@@ -362,10 +352,9 @@ Example:
 	    The final screen content matches the master ANSI string showing only the last few lines printed.
 */
 func TestTerminalScrollCharacterMemory(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 8
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(10, 7)
@@ -396,10 +385,9 @@ Example:
 	    Correct cell ID (999) and NullCellId for adjacent unprinted locations.
 */
 func TestTerminalGetRuneOnLayer(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 8
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer1.Color(10, 7)
@@ -433,8 +421,7 @@ Example:
 	    GetCharacterOnScreen(1, 2) returns 'Z', and GetCharacterOnScreen(2, 1) returns a blank space.
 */
 func TestGetCharacterOnScreenIndexing(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(5, 3)
+	initializeTestSession(test, 5, 3)
 	defer RestoreTerminalSettings()
 
 	sourceLayer := AddLayer(0, 0, 5, 3, 1, nil)
@@ -459,10 +446,9 @@ Example:
 	    Screen content matches the master ANSI string showing correctly layered and overlapping content.
 */
 func TestTerminalUpdateDisplay(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 40
 	layerHeight := 8
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	layer2 := AddLayer(3, 2, layerWidth, layerHeight, 2, nil)
@@ -499,10 +485,9 @@ Example:
 	    Screen content matches the master ANSI string with all parent-child relationships correctly rendered.
 */
 func TestTerminalRenderParentLayer(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 80
 	layerHeight := 20
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	// First set of nested text layers.
 	layer1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
@@ -563,10 +548,9 @@ Example:
 	    The total number of active layers in the system decreases correctly after each branch deletion.
 */
 func TestDeleteLayer(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	layerWidth := 20
 	layerHeight := 20
-	InitializeTerminal(layerWidth, layerHeight)
+	initializeTestSession(test, layerWidth, layerHeight)
 	defer RestoreTerminalSettings()
 	p1 := AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
 	AddLayer(0, 0, layerWidth, layerHeight, 1, nil)
@@ -666,25 +650,24 @@ func TestRestoreTerminalSettingsDoesNotHangWithNilUpdateDisplayChannel(test *tes
 }
 
 /*
-TestRestoreTerminalSettingsStopsGoroutinesInDebugMode is a test which verifies that InitializeTerminal creates
-updateDisplayChannel in debug mode too, and that RestoreTerminalSettings actually stops setupEventUpdater and
+TestRestoreTerminalSettingsStopsGoroutinesInDebugMode is a test which verifies that a session on the memory backend
+creates updateDisplayChannel, and that RestoreTerminalSettings actually stops setupEventUpdater and
 setupPeriodicEventUpdater instead of leaking them, by waiting on the same eventGoroutines WaitGroup those goroutines
 call Done on. In addition, the following should be noted:
 
-  - Without this, a debug-mode session left un-restored keeps its two background goroutines running into whatever
+  - Without this, a headless session left un-restored keeps its two background goroutines running into whatever
     test or code runs next in the same process, which is exactly the cross-test race this test guards against.
 
 Example:
 
 	Expected Inputs:
-	    commonResource.isDebugEnabled true, InitializeTerminal already called.
+	    A 20x20 memory backend session.
 	Expected Outputs:
 	    updateDisplayChannel is non-nil, and RestoreTerminalSettings returns only once eventGoroutines.Wait would
 	    return immediately, confirming both background goroutines have already exited.
 */
 func TestRestoreTerminalSettingsStopsGoroutinesInDebugMode(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(20, 20)
+	initializeTestSession(test, 20, 20)
 	assert.NotNil(test, commonResource.updateDisplayChannel, "Expected updateDisplayChannel to be created in debug mode!")
 
 	finished := make(chan bool, 1)
@@ -716,10 +699,8 @@ setupPinnedCanvasOnLargerSimulationScreen is a method which allows you to initia
 canvas is pinned smaller than a real tcell.SimulationScreen behind it, so that UpdateDisplay's reconciliation between
 the two sizes can be exercised without a real terminal attached. In addition, the following should be noted:
 
-  - commonResource.isDebugEnabled is switched off for the duration of the returned session, since that flag is what
-    normally makes drawLayerToScreen and blankDeadZoneCells treat the terminal as virtual and skip the real screen
-    entirely. Test cleanup switches it back on and tears the simulation screen down, so later tests in this file keep
-    running against the virtual terminal the rest of the suite assumes.
+  - Test cleanup marks the session terminated and tears the simulation screen down, putting back whatever backend
+    was installed before, so later tests in this file are not drawn onto it.
 
 Example:
 
@@ -732,11 +713,9 @@ func setupPinnedCanvasOnLargerSimulationScreen(test *testing.T, canvasWidth int,
 	DeleteAllLayers()
 	test.Cleanup(func() {
 		commonResource.isTerminated = true
-		commonResource.isDebugEnabled = true
 		DeleteAllLayers()
 	})
 	installSimulationBackend(test, simulationScreen, realWidth, realHeight)
-	commonResource.isDebugEnabled = false
 	commonResource.isTerminated = false
 	commonResource.terminalWidth = canvasWidth
 	commonResource.terminalHeight = canvasHeight

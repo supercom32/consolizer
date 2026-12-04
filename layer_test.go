@@ -24,8 +24,7 @@ Example:
 	    Layers manager is not nil, and no errors occur during initialization.
 */
 func TestLayerInitialization(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	// Test initialization
 	layer.ReInitializeScreenMemory()
@@ -47,8 +46,7 @@ Example:
 	    The valid layer exists in the system, and adding the invalid layer triggers a panic.
 */
 func TestLayerAdd(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	// Test valid layer creation
 	layer.ReInitializeScreenMemory()
@@ -80,8 +78,7 @@ Example:
 	    The child layer is successfully deleted while the parent layer remains.
 */
 func TestLayerDelete(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -121,8 +118,7 @@ Example:
 	    The parent is correctly identified as a parent, and GetRootParentAlias returns the correct root.
 */
 func TestLayerParentChild(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -159,8 +155,7 @@ Example:
 	    the sum of its own offset plus every ancestor's offset.
 */
 func TestLayerGetAbsoluteLocation(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -198,8 +193,7 @@ Example:
 	    offset summed with the parent's offset, and GetLocation matches GetRelativeLocation.
 */
 func TestLayerInstanceLocationMethods(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -240,8 +234,7 @@ Example:
 	    The layers are returned in the correct z-order sequence, and SetHighestZOrderNumber correctly updates the topmost layer.
 */
 func TestLayerZOrder(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -284,8 +277,7 @@ Example:
 	    The layer's state (visibility, position) matches the values specified in the commands.
 */
 func TestLayerInstanceMethods(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -335,8 +327,7 @@ Example:
 	    All drawing commands complete without errors or panics.
 */
 func TestLayerDrawingMethods(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -379,8 +370,7 @@ Example:
 	    The character memory reflects the correctly rendered text with applied colors and proper line wrapping.
 */
 func TestPrintMethod(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -490,8 +480,7 @@ Example:
 	    The created controls contain the correct layer alias and match the input parameters.
 */
 func TestLayerControlMethods(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -549,8 +538,7 @@ Example:
 	    The system-wide layer memory correctly reflects the addition, movement, and eventual clearing of all layers.
 */
 func TestLayerGlobalMethods(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 	// Test AddLayer
@@ -610,8 +598,7 @@ Example:
 	    Deleting an intermediate parent correctly removes all its descendants while leaving root and sibling branches intact.
 */
 func TestComplexLayerHierarchy(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -724,8 +711,7 @@ Example:
 	    Deleting a parent layer correctly cleans up all its child layers and their respective controls.
 */
 func TestComplexControlManagement(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -835,8 +821,7 @@ Example:
 	    The properties are correctly maintained and correctly inherited by new layers after deletion and recreation.
 */
 func TestLayerAndControlPropertyStability(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -919,8 +904,7 @@ Example:
 	    No layer or control entries remain in the global memory managers after all deletions.
 */
 func TestLayerAndControlMemoryLeaks(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -1000,8 +984,7 @@ Example:
 	    Each branch of the layer hierarchy maintains its specific control properties and styles throughout the operations.
 */
 func TestComplexInterleavedOperations(t *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
+	initializeTestSession(t, 80, 25)
 	defer RestoreTerminalSettings()
 	layer.ReInitializeScreenMemory()
 
@@ -1333,9 +1316,7 @@ Example:
 	    foreground colour.
 */
 func TestPrintMarkupWithMultiByteRunes(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(80, 25)
-	test.Cleanup(RestoreTerminalSettings)
+	initializeTestSession(test, 80, 25)
 	layer.ReInitializeScreenMemory()
 	test.Cleanup(DeleteAllLayers)
 	warnColor := GetRGBColor(255, 0, 0)
@@ -1592,10 +1573,9 @@ Example:
 	    was displayed before the delete.
 */
 func TestCaptureScreenCopiesCompositedFrame(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	width := 20
 	height := 8
-	InitializeTerminal(width, height)
+	initializeTestSession(test, width, height)
 	defer RestoreTerminalSettings()
 
 	bottomLayer := AddLayer(0, 0, width, height, 1, nil)
@@ -1650,10 +1630,9 @@ Example:
 	    button's former screen position reports CellType NullCellType and an empty CellControlAlias.
 */
 func TestCaptureScreenClearsControlMetadata(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	width := 20
 	height := 6
-	InitializeTerminal(width, height)
+	initializeTestSession(test, width, height)
 	defer RestoreTerminalSettings()
 
 	buttonLayer := AddLayer(0, 0, width, height, 1, nil)
@@ -1704,10 +1683,9 @@ Example:
 	    the capture layer at 50% progress, the leftmost column shows 'N' and the rightmost column still shows 'O'.
 */
 func TestCaptureScreenIsOpaqueAndTransitionable(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	width := 10
 	height := 4
-	InitializeTerminal(width, height)
+	initializeTestSession(test, width, height)
 	defer RestoreTerminalSettings()
 
 	oldLayer := AddLayer(0, 0, width, height, 1, nil)
@@ -1757,10 +1735,9 @@ Example:
 	    layer, including its bottom and right edges past the screen, still holds the sentinel 'X'.
 */
 func TestCaptureScreenClipsToOverlapWithScreen(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	width := 12
 	height := 6
-	InitializeTerminal(width, height)
+	initializeTestSession(test, width, height)
 	defer RestoreTerminalSettings()
 
 	backgroundLayer := AddLayer(0, 0, width, height, 1, nil)
@@ -1808,8 +1785,7 @@ Example:
 	    CaptureScreen returns a non-nil error.
 */
 func TestCaptureScreenErrorsWithoutADisplayedFrame(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(10, 4)
+	initializeTestSession(test, 10, 4)
 	defer RestoreTerminalSettings()
 	// commonResource.screenLayer is process-wide state that earlier tests in this binary may have already
 	// populated, so it is reset directly here to reliably simulate a session with no displayed frame yet.
@@ -1835,8 +1811,7 @@ Example:
 	    CaptureScreen returns a non-nil error.
 */
 func TestCaptureScreenErrorsAfterTerminalTornDown(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(10, 4)
+	initializeTestSession(test, 10, 4)
 	defer RestoreTerminalSettings()
 
 	captureLayer := AddLayer(0, 0, 10, 4, 1, nil)
@@ -1862,10 +1837,9 @@ Example:
 	    the wide rune's lead cell holding '中' and its placeholder cell holding a blank space.
 */
 func TestCaptureScreenPreservesWideRunePlaceholders(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	width := 10
 	height := 3
-	InitializeTerminal(width, height)
+	initializeTestSession(test, width, height)
 	defer RestoreTerminalSettings()
 
 	sourceLayer := AddLayer(0, 0, width, height, 1, nil)
@@ -1901,10 +1875,9 @@ Example:
 	    Both goroutines finish without the race detector reporting a data race.
 */
 func TestCaptureScreenConcurrentWithUpdateDisplayRace(test *testing.T) {
-	commonResource.isDebugEnabled = true
 	width := 20
 	height := 8
-	InitializeTerminal(width, height)
+	initializeTestSession(test, width, height)
 	defer RestoreTerminalSettings()
 
 	backgroundLayer := AddLayer(0, 0, width, height, 1, nil)

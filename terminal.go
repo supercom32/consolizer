@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/supercom32/consolizer/backend"
-	"github.com/supercom32/consolizer/backend/memorybackend"
 	"github.com/supercom32/consolizer/backend/tcellbackend"
 	"github.com/supercom32/consolizer/constants"
 	"github.com/supercom32/consolizer/stringformat"
@@ -28,7 +27,7 @@ defaultValueType is a structure which holds common information about the current
 shared.
 */
 type defaultValueType struct {
-	// backend draws the composed cells and supplies input. It is nil in debug mode, where nothing is displayed.
+	// backend draws the composed cells and supplies input. It is nil when no session is running.
 	backend           backend.Backend
 	terminalWidth     int
 	terminalHeight    int
@@ -38,7 +37,6 @@ type defaultValueType struct {
 	// lock and then read its cells without the lock, which is only safe because those cells can never change.
 	screenLayer             types.LayerEntryType
 	debugDirectory          string
-	isDebugEnabled          bool
 	displayUpdate           sync.RWMutex
 	updateDisplayChannel    chan bool
 	eventGoroutines         sync.WaitGroup
@@ -97,15 +95,7 @@ Example:
 	InitializeTerminal(80, 25)
 */
 func InitializeTerminal(width int, height int) {
-	var display backend.Backend
-	isTerminal := !commonResource.isDebugEnabled
-	if isTerminal {
-		display = tcellbackend.New()
-	} else {
-		display = memorybackend.New(getSizeOrDefault(width, memorybackend.DefaultColumns),
-			getSizeOrDefault(height, memorybackend.DefaultRows))
-	}
-	err := initializeSession(display, width, height, isTerminal)
+	err := initializeSession(tcellbackend.New(), width, height, true)
 	var sizeError *invalidSizeError
 	if errors.As(err, &sizeError) {
 		safeSttyPanic(sizeError.Error())
@@ -167,20 +157,6 @@ Example:
 */
 func (shared *invalidSizeError) Error() string {
 	return fmt.Sprintf("The specified terminal width and height of '%d, %d' is invalid!", shared.width, shared.height)
-}
-
-/*
-getSizeOrDefault is a method which allows you to obtain a size, or the given default when the size is zero.
-
-Example:
-
-	columns := getSizeOrDefault(width, memorybackend.DefaultColumns)
-*/
-func getSizeOrDefault(size int, defaultSize int) int {
-	if size == 0 {
-		return defaultSize
-	}
-	return size
 }
 
 /*
@@ -296,9 +272,9 @@ since setupEventUpdater and setupPeriodicEventUpdater call into the screen (SetC
 and periodic tick, and Fini frees the screen's internal buffers without their knowledge, so a still-running redraw
 racing that teardown can crash inside tcell with an out-of-range index. In addition, the following should be noted:
 
-  - This does real work in debug mode too, not just with a real screen: InitializeTerminal creates updateDisplayChannel
-    unconditionally and spawns both background goroutines unconditionally, so a debug-mode session left un-restored
-    would otherwise leak them into whatever runs next in the same process.
+  - This does real work on every backend, not just the terminal: every session creates updateDisplayChannel and
+    spawns both background goroutines, so a headless session left un-restored would otherwise leak them into
+    whatever runs next in the same process.
 
   - Safe to call more than once, for example once from RestoreTerminalSettings and once from the signal handler
     started by startSignalWatcher: later callers simply block until the first call's shutdown has completed.
@@ -404,7 +380,7 @@ func getOsType() int {
 
 /*
 GetTerminalSize is a method which allows you to obtain the width and height of the display in characters, which can be
-larger than the area consolizer draws. It returns 0 by 0 when there is no display, as in debug mode.
+larger than the area consolizer draws. It returns 0 by 0 when no session is running.
 
 Example:
 

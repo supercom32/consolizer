@@ -287,18 +287,16 @@ goroutines before the new session is set up. In addition, the following should b
 Example:
 
 	Expected Inputs:
-		InitializeTerminal(40, 20), then InitializeTerminal(40, 20) again with no RestoreTerminalSettings between.
+		A 40x20 memory backend session, then a second one with no RestoreTerminalSettings between.
 
 	Expected Outputs:
 		The first session's updateDisplayChannel is closed, and the second session's is a different, open channel.
 */
 func TestInitializeTerminalStopsUnrestoredSession(test *testing.T) {
-	commonResource.isDebugEnabled = true
-	InitializeTerminal(40, 20)
-	test.Cleanup(RestoreTerminalSettings)
+	initializeTestSession(test, 40, 20)
 	firstSessionChannel := commonResource.updateDisplayChannel
 
-	InitializeTerminal(40, 20)
+	initializeTestSession(test, 40, 20)
 	secondSessionChannel := commonResource.updateDisplayChannel
 
 	select {
